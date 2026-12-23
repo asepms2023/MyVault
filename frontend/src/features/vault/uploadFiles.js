@@ -7,7 +7,7 @@ import { encryptBytes } from './vaultCrypto.js'
 export const nMAX_BYTES = 25 * 1024 * 1024
 export const aEXTS = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'heic', 'heif', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt', 'log', 'csv']
 export const sACCEPT = aEXTS.map((s) => `.${s}`).join(',')
-const nTHUMB_PX = 320
+const nTHUMB_PX = 480 // cukup tajam untuk tampilan kotak di layar HP
 
 // Alasan file ditolak (kunci teks), atau '' bila boleh
 export function rejectReason(pFile) {

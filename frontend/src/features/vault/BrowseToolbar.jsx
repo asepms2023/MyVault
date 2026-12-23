@@ -5,11 +5,11 @@ import filterChips from './filterChips.js'
 import { DateFields, KindPills, SizeSelect } from './FilterFields.jsx'
 import Toolbar from './Toolbar.jsx'
 
-export default function BrowseToolbar({ sText, setText, vFilter, setFilter, sSort, setSort, vCounts }) {
+export default function BrowseToolbar({ sText, setText, vFilter, setFilter, sSort, setSort, vCounts, vEnd }) {
   const { t, sLang } = usePrefs()
   const vFields = { vFilter, setFilter }
   return (
-    <Toolbar {...{ sText, setText, sSort, setSort }} sHint={t('searchHint')} aChips={filterChips(vFilter, setFilter, t, sLang)} onReset={() => setFilter(vNO_FILTER)} aSorts={Object.keys(vSORTS).filter((s) => s !== sNO_SORT).map((s) => [s, t(s)])}>
+    <Toolbar {...{ sText, setText, sSort, setSort, vEnd }} sHint={t('searchHint')} aChips={filterChips(vFilter, setFilter, t, sLang)} onReset={() => setFilter(vNO_FILTER)} aSorts={Object.keys(vSORTS).filter((s) => s !== sNO_SORT).map((s) => [s, t(s)])}>
       <KindPills {...vFields} vCounts={vCounts} />
       <div className="filter-fields">
         <DateFields {...vFields} />

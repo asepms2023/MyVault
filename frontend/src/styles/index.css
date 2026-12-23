@@ -21,3 +21,4 @@
 @import "./notice.css" layer(components);
 @import "./animation.css" layer(components);
 @import "./responsive.css" layer(components);
+@import "./grid.css" layer(components);

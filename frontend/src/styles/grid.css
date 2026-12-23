@@ -1,0 +1,58 @@
+/* =========================
+   TAMPILAN KOTAK (berkas). Baris yang sama dengan tampilan daftar, hanya disusun ulang.
+   ========================= */
+.view-toggle { @apply flex h-12 shrink-0 overflow-hidden rounded-xl border border-line bg-panel; }
+.view-toggle button { @apply flex min-w-13 items-center justify-center gap-1.5 px-3.5 text-muted; }
+.view-toggle button + button { @apply border-l border-l-line; }
+.view-toggle button[aria-pressed="true"] { @apply bg-accent-soft text-accent-text; }
+
+@media (hover: hover) {
+  .view-toggle button:hover:not([aria-pressed="true"]) { @apply bg-sunken; }
+}
+
+.items.as-grid { @apply border-0 bg-transparent; }
+.as-grid .list-head { @apply hidden; }
+.as-grid ul { @apply grid grid-cols-[repeat(auto-fill,minmax(186px,1fr))] gap-3.5; }
+
+.as-grid .item,
+.as-grid .item:first-child,
+.as-grid .item:last-child,
+.as-grid .item:only-child { @apply relative block rounded-[18px] border border-line bg-panel p-0; }
+.as-grid .item.picked { @apply border-accent-text bg-accent-soft; }
+
+.as-grid .item-link { @apply block h-full min-h-0 rounded-[17px] p-2.5; }
+.as-grid .item-main { @apply block; }
+.as-grid .thumb { @apply w-full h-auto aspect-[4/3] rounded-[11px]; }
+.as-grid .thumb-icon { @apply w-13; }
+.as-grid .thumb-ext { @apply bottom-auto mt-6 text-[0.875rem]; }
+
+.as-grid .item-text { @apply block pt-2.5 pr-9 pb-1 pl-1; }
+.as-grid .item-name { @apply [display:-webkit-box] overflow-hidden [-webkit-box-orient:vertical] [-webkit-line-clamp:2]; }
+.as-grid .item-sub { @apply text-[0.8125rem]; }
+.as-grid .phone-inline { @apply inline; }
+.as-grid .phone-inline .tag { @apply absolute top-4.5 right-4.5 m-0; }
+.as-grid .cell,
+.as-grid .laptop-inline,
+.as-grid .row-share { @apply hidden; }
+
+.as-grid .item > .pop { @apply absolute right-1 bottom-1; }
+
+/* Kotak centang: saat diarahkan, saat sudah memilih, atau lewat keyboard */
+.as-grid .item-check { @apply absolute top-3.5 left-3.5 z-1 w-9 h-9 justify-center rounded-[10px] bg-panel opacity-0; }
+.as-grid .item:hover .item-check,
+.as-grid .item-check:focus-within,
+.as-grid .picking .item-check { @apply opacity-100; }
+
+@media (max-width: 767px) {
+  .toolbar { @apply gap-2; }
+  .as-grid ul { @apply grid-cols-[repeat(auto-fill,minmax(134px,1fr))] gap-2.5; }
+  .as-grid .item-link { @apply p-2; }
+  .view-check { @apply hidden; }
+  .view-toggle button { @apply min-w-11 px-0; }
+  .toolbar .btn { @apply px-3.5; }
+  .as-grid .phone-inline .tag { @apply top-3.5 right-3.5 gap-0 p-1.5 text-[0px]; } /* cukup ikon perisai */
+}
+
+@media (max-width: 359px) {
+  .toolbar .sort .truncate { @apply hidden; }
+}

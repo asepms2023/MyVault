@@ -30,6 +30,7 @@ import useDropZone from './useDropZone.js'
 import useItemActions from './useItemActions.jsx'
 import useListing from './useListing.js'
 import useSelection, { keyOf, toRefs } from './useSelection.js'
+import ViewToggle, { savedView } from './ViewToggle.jsx'
 import useShortcuts from './useShortcuts.js'
 
 export default function BrowsePage({ sSpace: sRoot }) {
@@ -41,6 +42,7 @@ export default function BrowsePage({ sSpace: sRoot }) {
   const { vClip, setClip } = useClipboard()
   const startAsk = useConflict()
   const { vData, load, bSearch, sQuery, sText, setText, vFilter, setFilter, sSort, setSort, vCounts, aFolders, aFiles } = useListing({ iFolder, sRoot, runLoad, nVersion })
+  const [sView, setView] = useState(savedView)
   const [bNewFolder, setNewFolder] = useState(false)
   const [vUndo, setUndo] = useState(null)
   const [aIssues, setIssues] = useState([]) // sebagian berkas gagal diproses
@@ -204,7 +206,7 @@ export default function BrowsePage({ sSpace: sRoot }) {
         <input ref={vPickFolder} type="file" hidden webkitdirectory="" data-testid="pick-folder" onChange={(e) => (send(readInput(e.target.files)), (e.target.value = ''))} />
       </div>
 
-      <BrowseToolbar {...{ sText, setText, vFilter, setFilter, sSort, setSort, vCounts }} />
+      <BrowseToolbar {...{ sText, setText, vFilter, setFilter, sSort, setSort, vCounts }} vEnd={<ViewToggle {...{ sView, setView }} />} />
 
       <div className="mt-4 space-y-3">
         <Notice>{sError || aIssues.join('. ')}</Notice>
@@ -218,7 +220,7 @@ export default function BrowsePage({ sSpace: sRoot }) {
 
       {vData?.Partial && <p className="mt-4 text-muted">{t('partial')}</p>}
       {vData && (nTotal > 0 || bNarrowed) && (
-        <div className="card items">
+        <div className={`card items ${sView === 'GRID' ? 'as-grid' : ''}`}>
           <ListHead {...{ sSort, setSort, vFilter, setFilter }} nPicked={aPicked.length} nAll={nTotal} onAll={selectAll} onClear={clear} />
           {nTotal > 0 && (
             <ul>

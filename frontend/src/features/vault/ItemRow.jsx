@@ -65,7 +65,7 @@ export default function ItemRow({ vItem, bFolder, bPicked, bPicking, bFaded, onP
         <span className="item-main">
           <Thumb vItem={vItem} bFolder={bFolder} />
           <span className="item-text">
-            <span className="item-name">{vItem.Name}</span>
+            <span className="item-name" title={vItem.Name}>{vItem.Name}</span>
             <span className="item-sub">
               <span className="phone-inline">
                 {vItem.Sensitive && vTag}

@@ -8,8 +8,8 @@ import { usePrefs } from '../../shared/PrefsContext.jsx'
 import { TextButton } from '../../shared/ui.jsx'
 import { sNO_SORT } from './browseRules.js'
 
-// aChips: { sKey, sLabel, onRemove }; aSorts: [kunci, teks]; children: isi panel Filter
-export default function Toolbar({ sText, setText, sHint, aChips, onReset, sSort, setSort, aSorts, children }) {
+// aChips: { sKey, sLabel, onRemove }; aSorts: [kunci, teks]; vEnd: tombol di ujung kanan; children: isi panel Filter
+export default function Toolbar({ sText, setText, sHint, aChips, onReset, sSort, setSort, aSorts, vEnd, children }) {
   const { t } = usePrefs()
   const [bOpen, setOpen] = useState(false)
   const vInput = useRef(null)
@@ -51,6 +51,7 @@ export default function Toolbar({ sText, setText, sHint, aChips, onReset, sSort,
             ...(!sSorted ? [] : [{ sIcon: 'close', sLabel: t('sortOff'), onPick: () => setSort(sNO_SORT) }]),
           ]}
         />
+        {vEnd}
       </div>
 
       {bOpen && <div className="card filter-panel">{children}</div>}
