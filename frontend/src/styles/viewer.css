@@ -1,0 +1,51 @@
+/* =========================
+   PDF (link & teks) dan PENAMPIL LAYAR PENUH
+   ========================= */
+.pdf-link { @apply absolute z-2 rounded-xs; }
+
+@media (hover: hover) {
+  .pdf-link:hover { @apply bg-[rgba(0,90,220,0.16)]; }
+}
+
+/* Aturan yang dibutuhkan lapisan teks pdf.js */
+.pdf-text {
+  /* Selalu seukuran halaman; ukuran dari pdf.js memakai fungsi CSS yang belum dikenal browser lama */
+  @apply absolute top-0 left-0 w-full! h-full! overflow-hidden leading-[1] [transform-origin:0_0]
+    [-webkit-text-size-adjust:none] [text-size-adjust:none] [--min-font-size:1]
+    [--text-scale-factor:calc(var(--total-scale-factor)_*_var(--min-font-size))]
+    [--min-font-size-inv:calc(1_/_var(--min-font-size))];
+}
+
+.pdf-text span,
+.pdf-text br { @apply absolute text-transparent cursor-text whitespace-pre [transform-origin:0_0]; }
+.pdf-text .markedContent { @apply contents; }
+
+.pdf-text > :not(.markedContent),
+.pdf-text .markedContent span:not(.markedContent) {
+  @apply text-[calc(var(--text-scale-factor)_*_var(--font-height,0))]
+    [transform:rotate(var(--rotate,0deg))_scaleX(var(--scale-x,1))_scale(var(--min-font-size-inv))];
+}
+
+.pdf-text ::selection { @apply bg-[rgba(0,90,220,0.28)]; }
+
+.viewer { @apply min-h-screen bg-sunken; }
+
+.viewer-bar {
+  @apply sticky top-0 left-0 z-20 flex min-h-15 items-center gap-3.5 border-b border-b-line bg-panel
+    pt-[max(6px,env(safe-area-inset-top))] pr-3.5 pb-1.5 pl-5;
+}
+
+.viewer-name { @apply min-w-0 flex-1 overflow-hidden font-semibold text-ellipsis whitespace-nowrap; }
+.viewer-page { @apply shrink-0 text-muted tabular-nums; }
+.viewer-zoom { @apply flex shrink-0 items-center; }
+.viewer-zoom > span { @apply w-12 text-center; }
+.viewer-zoom button:disabled { @apply opacity-35; }
+.viewer-main { @apply overflow-x-auto pt-6 px-4 pb-12; }
+.viewer-sheet { @apply w-[calc(min(900px,100%)_*_var(--zoom))] my-0 mx-auto; }
+.viewer-sheet .text-view { @apply min-h-[60vh] rounded-xl; }
+
+@media (max-width: 767px) {
+  .viewer-bar { @apply gap-1.5 pr-2 pl-3.5; }
+  .viewer-zoom > span { @apply hidden; }
+  .viewer-main { @apply pt-2.5 px-0 pb-10; }
+}

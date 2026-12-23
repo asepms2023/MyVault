@@ -1,0 +1,12 @@
+/* =========================
+   ANIMASI
+   ========================= */
+.pop { @apply animate-pop; }
+.breathe { @apply animate-breathe; }
+.out-menu { @apply animate-drop; }
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after { @apply [animation:none]! [transition:none]!; }
+}

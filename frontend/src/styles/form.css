@@ -1,0 +1,59 @@
+/* =========================
+   ISIAN: teks, password, kode 6 digit, pilihan, geseran warna
+   ========================= */
+
+/* Minimal 16px agar Safari iOS tidak auto-zoom saat input disentuh */
+input,
+select,
+textarea { @apply text-[16px]; }
+
+.field { @apply relative mt-1.5; }
+
+.field-input { @apply block w-full h-12 border border-line rounded-xl bg-panel text-ink py-0 px-4 outline-none; }
+
+.field-input:focus { @apply border-accent-text [box-shadow:0_0_0_3px_var(--accent-soft)]; }
+
+textarea.field-input { @apply h-auto min-h-22 py-3 px-4; }
+
+.field-input.has-eye { @apply pr-12; }
+.field-input::-ms-reveal { @apply hidden; }
+
+.field-eye { @apply absolute top-0 right-0 flex w-12 h-12 items-center justify-center text-muted; }
+
+/* ---- Kode 6 digit (OTP & PIN) ---- */
+.code { @apply relative block mt-1.5; }
+
+.code-cells { @apply grid grid-cols-[repeat(6,minmax(0,1fr))] gap-2; }
+
+.code-cell { @apply flex h-14 items-center justify-center border border-line rounded-xl bg-panel text-[1.5rem] font-semibold; }
+
+.code-cell.active { @apply border-accent-text [box-shadow:0_0_0_3px_var(--accent-soft)]; }
+
+.code-dot { @apply w-3 h-3 rounded-full bg-ink; }
+
+.code-input { @apply absolute top-0 left-0 w-full h-full opacity-0; }
+
+/* ---- Pilihan dua opsi ---- */
+.segmented { @apply grid grid-cols-[repeat(2,minmax(0,1fr))] gap-1 mt-1.5 rounded-xl bg-sunken p-1; }
+
+.segmented button { @apply min-h-11 rounded-[9px] text-muted; }
+
+.segmented button[aria-pressed="true"] { @apply bg-panel text-ink font-semibold [box-shadow:0_1px_3px_rgba(0,0,0,0.12)]; }
+
+/* ---- Geseran warna: --slide diisi AccentPicker ---- */
+input[type="range"] { @apply appearance-none w-full h-11 bg-transparent; }
+
+input[type="range"]::-webkit-slider-runnable-track {
+  @apply h-1.5 rounded-full [background:linear-gradient(to_right,transparent,var(--slide))_var(--sunken)];
+}
+
+input[type="range"]::-moz-range-track {
+  @apply h-1.5 rounded-full [background:linear-gradient(to_right,transparent,var(--slide))_var(--sunken)];
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  @apply appearance-none w-6 h-6 -mt-2.25 border-3 border-panel rounded-full [background:var(--slide)]
+    [box-shadow:0_0_0_1px_var(--line)];
+}
+
+input[type="range"]::-moz-range-thumb { @apply w-4.5 h-4.5 border-3 border-panel rounded-full [background:var(--slide)]; }

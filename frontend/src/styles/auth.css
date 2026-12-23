@@ -1,0 +1,17 @@
+/* =========================
+   LAYAR MASUK, DAFTAR, KODE, PIN
+   ========================= */
+.auth { @apply flex flex-col pt-[env(safe-area-inset-top)] px-0 pb-[env(safe-area-inset-bottom)]; }
+
+.auth-main { @apply flex w-full max-w-256 flex-1 flex-col justify-center my-0 mx-auto pt-0 px-5 pb-8; }
+
+.auth-card { @apply grid min-h-136 grid-cols-[repeat(2,minmax(0,1fr))] overflow-hidden; }
+
+.auth-side { @apply flex flex-col items-center justify-center gap-8 bg-accent-soft p-10 text-[1.125rem] text-center; }
+
+.auth-side .svg-image { @apply w-full max-w-72; }
+.auth-side p { @apply max-w-72; }
+
+.auth-form { @apply flex min-w-0 flex-col justify-center p-10; }
+
+.auth-art-phone { @apply hidden; }

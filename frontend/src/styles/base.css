@@ -1,0 +1,37 @@
+/* =========================
+   DASAR
+   ========================= */
+html,
+body,
+#root { @apply min-h-full; }
+
+body {
+  @apply bg-page text-ink [font-family:system-ui,-apple-system,"Segoe_UI",Roboto,sans-serif]
+    [-webkit-tap-highlight-color:transparent];
+}
+
+button:not(:disabled) { @apply cursor-pointer; }
+
+:focus-visible { @apply [outline:2px_solid_var(--accent-text)] [outline-offset:2px]; }
+
+/* 100vh = cadangan untuk browser lama yang belum mengenal dvh */
+.screen { @apply min-h-screen supports-[height:100dvh]:min-h-dvh; }
+
+.svg-image { @apply block; }
+
+.svg-image svg { @apply block w-full h-auto; }
+
+.icon { @apply w-5 shrink-0; }
+
+.icon-sm { @apply w-4 shrink-0; }
+
+.logo { @apply w-9 shrink-0; }
+
+.title-page { @apply text-[1.875rem] leading-[1.15] font-bold tracking-[-0.02em]; }
+
+.card { @apply border border-line rounded-3xl bg-panel; }
+
+.notice { @apply rounded-xl bg-sunken py-3 px-4; }
+
+.notice-error { @apply text-danger; }
+.notice-ok { @apply text-success; }

@@ -1,0 +1,68 @@
+// =========================
+// PERANGKAT SAYA: daftar, cabut, keluar
+// =========================
+import { useCallback, useEffect, useState } from 'react'
+import { apiFetch, apiPost } from '../../shared/api.service.js'
+import { useAuth } from '../../shared/AuthContext.jsx'
+import { usePrefs } from '../../shared/PrefsContext.jsx'
+import { Button, Notice, TextButton } from '../../shared/ui.jsx'
+import useAction from '../../shared/useAction.js'
+import PasswordConfirm from './PasswordConfirm.jsx'
+import Section from './Section.jsx'
+
+export default function DevicesSection() {
+  const { t, sLang } = usePrefs()
+  const { logout } = useAuth()
+  const { bBusy, sError, run, runLoad } = useAction()
+  const [aDevices, setDevices] = useState(null)
+  const [vTarget, setTarget] = useState(null) // perangkat yang akan dicabut
+  const [bSure, setSure] = useState(false)
+  const [bDone, setDone] = useState(false)
+
+  const load = useCallback(() => runLoad(async () => setDevices(await apiFetch('/account/devices'))), [runLoad])
+  useEffect(() => {
+    load()
+  }, [load])
+
+  async function revoke(pPassword) {
+    await apiPost(`/account/devices/${vTarget.DeviceId}/revoke`, { password: pPassword })
+    setTarget(null)
+    setDone(true)
+    await load()
+  }
+
+  const when = (pDate) =>
+    new Date(pDate).toLocaleString(sLang === 'EN' ? 'en-GB' : 'id-ID', { day: 'numeric', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+
+  return (
+    <Section sTitle={t('devices')}>
+      {bDone && <Notice sType="ok">{t('revoked')}</Notice>}
+      <Notice>{sError}</Notice>
+      <ul className="rows">
+        {aDevices?.map((v) => (
+          <li key={v.DeviceId}>
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="font-semibold">{v.Name}</p>
+                <p className="text-sm text-muted">
+                  {t(v.Trusted ? 'trusted' : 'untrusted')}. {v.Current ? t('thisDevice') : t('lastUsed', { t: when(v.LastUsed) })}.
+                </p>
+              </div>
+              {!v.Current && <TextButton onClick={() => (setDone(false), setTarget(v))}>{t('revoke')}</TextButton>}
+            </div>
+            {vTarget?.DeviceId === v.DeviceId && (
+              <div className="pt-3">
+                <PasswordConfirm sTitle={t('revokeNamed', { name: v.Name })} sAction={t('revoke')} onConfirm={revoke} onCancel={() => setTarget(null)} />
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+      <div className="flex flex-col gap-3 sm:flex-row">
+        <Button sKind="plain" bBusy={bBusy} onClick={() => run(() => logout(false))}>{t('outDevice')}</Button>
+        <Button sKind="danger" bBusy={bBusy} onClick={() => (bSure ? run(() => logout(true)) : setSure(true))}>{t(bSure ? 'outAllSure' : 'outAll')}</Button>
+      </div>
+      <p className="text-sm text-muted">{t('outAllHint')}.</p>
+    </Section>
+  )
+}

@@ -1,0 +1,69 @@
+/* =========================
+   WARNA (terang = default, gelap)
+   --accent* dan --onaccent diganti oleh shared/accent.js sesuai pilihan warna pengguna.
+   ========================= */
+:root {
+  color-scheme: light;
+  --bg: #f5f6f8;
+  --panel: #ffffff;
+  --sunken: #eceef2;
+  --ink: #16181d;
+  --muted: #59606c;
+  --line: #dde0e6;
+  --danger: #b3261e;
+  --success: #1b6e3c;
+  --accent: #ff4f00;
+  --onaccent: #16181d;
+  --accent-text: #bf3b00;
+  --accent-soft: #ffe6db;
+  --accent-mid: #ffaf8c;
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #131417;
+  --panel: #1d1f24;
+  --sunken: #282b31;
+  --ink: #f2f3f5;
+  --muted: #a4aab5;
+  --line: #3a3e46;
+  --danger: #ff8f85;
+  --success: #74d39a;
+}
+
+/* Nama warna untuk kelas Tailwind, misalnya text-muted atau border-line */
+@theme inline {
+  --color-*: initial;
+  --color-page: var(--bg);
+  --color-panel: var(--panel);
+  --color-sunken: var(--sunken);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --color-danger: var(--danger);
+  --color-success: var(--success);
+  --color-accent: var(--accent);
+  --color-onaccent: var(--onaccent);
+  --color-accent-text: var(--accent-text);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-mid: var(--accent-mid);
+}
+
+/* Animasi: dipakai sebagai kelas animate-pop, animate-breathe, animate-drop */
+@theme {
+  --animate-pop: pop 0.16s ease-out;
+  --animate-breathe: breathe 1s ease-in-out infinite;
+  --animate-drop: drop 0.14s ease-out;
+
+  @keyframes pop {
+    from { transform: scale(0.4); }
+  }
+
+  @keyframes breathe {
+    50% { opacity: 0.45; }
+  }
+
+  @keyframes drop {
+    from { opacity: 0; transform: translateY(-6px); }
+  }
+}

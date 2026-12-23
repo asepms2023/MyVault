@@ -1,0 +1,31 @@
+/* =========================
+   TOMBOL
+   ========================= */
+.btn {
+  @apply min-h-12 border border-transparent rounded-xl py-0 px-5 font-semibold
+    [transition:filter_0.15s,background-color_0.15s];
+}
+
+.btn:disabled { @apply cursor-not-allowed opacity-45; }
+
+.btn-primary { @apply bg-accent text-onaccent; }
+
+.btn-plain { @apply border-line bg-panel; }
+
+.btn-danger { @apply border-danger text-danger; }
+
+.link { @apply inline-flex min-h-11 items-center text-accent-text font-medium text-left [text-underline-offset:4px]; }
+
+.link:disabled { @apply text-muted; }
+
+.icon-btn { @apply flex w-11 h-11 shrink-0 items-center justify-center rounded-full; }
+
+.icon-btn.active { @apply bg-accent-soft text-accent-text; }
+
+@media (hover: hover) {
+  .btn-primary:hover:not(:disabled) { @apply [filter:brightness(0.95)]; }
+  .btn-plain:hover:not(:disabled),
+  .btn-danger:hover:not(:disabled),
+  .icon-btn:hover:not(.active) { @apply bg-sunken; }
+  .link:hover:not(:disabled) { @apply underline; }
+}

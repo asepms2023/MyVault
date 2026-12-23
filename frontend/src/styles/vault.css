@@ -1,0 +1,210 @@
+/* =========================
+   BERKAS: kepala halaman, pencarian, daftar, halaman file
+   ========================= */
+.page-head { @apply flex items-start justify-between gap-4; }
+
+.page-head .add { @apply ml-auto; }
+
+.crumbs { @apply flex flex-wrap items-center text-muted; }
+
+.crumbs span { @apply flex items-center; }
+
+.crumbs a { @apply inline-flex min-h-11 items-center rounded-lg pr-1.5 wrap-anywhere; }
+
+.crumbs a:hover { @apply text-ink underline; }
+
+.toolbar { @apply flex flex-wrap gap-2.5 mt-4; }
+
+.search { @apply relative flex-[1_1_240px]; }
+.search .icon { @apply absolute top-3.5 left-3.5 text-muted; }
+.search .field-input { @apply pl-11; }
+
+.search kbd {
+  @apply absolute top-2.75 right-2.5 border border-line rounded-md bg-sunken text-muted py-px px-1.75 [font-family:inherit]
+    text-[0.75rem] pointer-events-none;
+}
+
+.toolbar .sort .btn { @apply w-55; }
+.toolbar .sort .pop-menu { @apply w-55; }
+.badge { @apply rounded-full bg-accent text-onaccent py-px px-2.25 text-[0.8125rem] font-semibold; }
+.toolbar .btn.on { @apply border-accent-text bg-accent-soft text-accent-text; }
+
+.filter-panel { @apply grid gap-4 mt-2.5 p-4; }
+
+.filter-fields { @apply grid grid-cols-[repeat(auto-fit,minmax(170px,1fr))] gap-3; }
+
+.applied { @apply flex flex-wrap items-center gap-2 mt-2.5; }
+
+.applied-chip {
+  @apply flex max-w-full min-h-11 items-center gap-1.5 rounded-full bg-accent-soft text-accent-text py-0 px-3.5
+    font-medium;
+}
+
+.chips { @apply flex flex-wrap gap-2; }
+.chip-count { @apply opacity-75 tabular-nums; }
+
+.chip { @apply inline-flex min-h-11 items-center gap-1.75 border border-line rounded-full py-0 px-4; }
+
+.chip[aria-pressed="true"] { @apply border-accent bg-accent text-onaccent font-semibold; }
+
+.chip-soft[aria-pressed="true"] { @apply border-accent-text bg-accent-soft text-accent-text; }
+
+/* ---- Judul kolom ---- */
+.list-head { @apply flex items-center border-b border-b-line pr-26; }
+
+.cols,
+.item-link { @apply [--cols:minmax(0,1fr)_180px_110px_130px]; }
+
+.cols { @apply grid flex-1 grid-cols-[var(--cols)] gap-3 pl-4; }
+.col { @apply relative; }
+
+.col-btn {
+  @apply inline-flex min-h-12 items-center gap-1.5 -ml-2.5 rounded-[10px] py-0 px-2.5 text-muted text-[0.875rem]
+    font-semibold;
+}
+
+.col-btn.on { @apply text-accent-text; }
+
+.col-pop {
+  @apply absolute top-12 -left-2.5 z-15 w-62.5 border border-line rounded-2xl bg-panel
+    [box-shadow:0_12px_32px_rgba(0,0,0,0.18)] p-1.5;
+}
+
+.col:last-child .col-pop { @apply -right-12 left-auto; }
+.col-filter { @apply grid gap-3 p-2.5; }
+.col-filter.line { @apply mt-1.5 border-t border-t-line; }
+
+@media (hover: hover) {
+  .col-btn:hover { @apply bg-sunken; }
+}
+
+/* ---- Daftar ---- */
+.items { @apply mt-3; }
+
+.item { @apply flex items-center gap-1 pr-2; }
+
+.item + .item { @apply border-t border-t-line; }
+ul.items .item:first-child { @apply rounded-tl-[23px] rounded-tr-[23px] rounded-br-none rounded-bl-none; }
+.item:last-child { @apply rounded-tl-none rounded-tr-none rounded-br-[23px] rounded-bl-[23px]; }
+ul.items .item:only-child { @apply rounded-[23px]; }
+.item.over { @apply bg-accent-soft [box-shadow:inset_0_0_0_2px_var(--accent-text)]; }
+
+.item-link {
+  @apply grid min-w-0 min-h-18 flex-1 grid-cols-[var(--cols)] items-center gap-3 rounded-[inherit] pt-2.5 pr-0 pb-2.5
+    pl-4;
+}
+
+.item-main { @apply flex min-w-0 items-center gap-3.5; }
+.item-text { @apply min-w-0 flex-1; }
+.cell { @apply text-muted text-[0.9375rem] tabular-nums; }
+.phone-inline { @apply hidden; }
+
+.item-name { @apply block wrap-anywhere font-semibold leading-[1.35]; }
+.item-sub { @apply block mt-0.5 text-muted text-[0.875rem]; }
+
+.tag {
+  @apply inline-flex items-center gap-1 mr-2 rounded-full bg-accent-soft text-accent-text pt-px pr-2.25 pb-px pl-1.75
+    text-[0.8125rem] font-semibold [vertical-align:bottom];
+}
+
+.thumb { @apply relative flex w-12 h-12 shrink-0 items-center justify-center rounded-xl bg-sunken text-muted object-cover; }
+
+.thumb-folder { @apply bg-accent-soft text-accent-text; }
+.thumb-red { @apply bg-[#fbe6e5] text-[#b3261e]; }
+.thumb-blue { @apply bg-[#e3ebfc] text-[#1d4fbf]; }
+.thumb-green { @apply bg-[#e2f2e9] text-[#17693a]; }
+.thumb-gold { @apply bg-[#f9eddc] text-[#8a4f00]; }
+:root[data-theme="dark"] .thumb-red { @apply bg-[#43262a] text-[#ff9c94]; }
+:root[data-theme="dark"] .thumb-blue { @apply bg-[#243152] text-[#9dbdff]; }
+:root[data-theme="dark"] .thumb-green { @apply bg-[#1f3a2b] text-[#84d8a4]; }
+:root[data-theme="dark"] .thumb-gold { @apply bg-[#43331c] text-[#f3bd70]; }
+.thumb-icon { @apply w-6.5; }
+
+.thumb-ext {
+  @apply absolute bottom-0.75 rounded-sm [background-color:inherit] py-0 px-0.75 text-[0.6875rem] font-bold
+    leading-[1.25];
+}
+
+.col-plain { @apply self-center text-muted text-[0.875rem] font-semibold; }
+
+/* ---- Sampah ---- */
+.in-trash .cols,
+.in-trash .item-link { @apply [--cols:minmax(0,1fr)_170px_80px_90px]; }
+.in-trash .list-head { @apply pr-70.5; }
+.trash-actions { @apply flex w-67.5 shrink-0 justify-end gap-2; }
+.trash-actions .btn { @apply pr-3.5 pl-3.5 whitespace-nowrap; }
+.ask-list { @apply mt-3.5 rounded-[14px] bg-sunken py-2.5 px-4; }
+
+/* ---- Aktivitas ---- */
+.in-activity .cols,
+.activity-item { @apply [--cols:minmax(0,1fr)_minmax(0,1fr)_180px]; }
+.in-activity .list-head { @apply py-0 px-4.5; }
+.in-activity .cols { @apply pl-0; }
+.activity-item { @apply grid min-h-15 grid-cols-[var(--cols)] gap-3 py-2.5 px-4.5; }
+.activity-what { @apply flex min-w-0 items-center gap-3.5; }
+.activity-name { @apply min-w-0 wrap-anywhere; }
+.activity-date { @apply text-muted text-[0.9375rem] tabular-nums; }
+
+/* ---- Dialog nama sama ---- */
+.compare { @apply grid grid-cols-[1fr_1fr] gap-2.5 mt-3.5; }
+.compare > div { @apply rounded-[14px] bg-sunken py-2.5 px-3.5; }
+.compare dt { @apply text-muted text-[0.875rem]; }
+.choices { @apply mt-3 -mx-2 mb-0; }
+
+/* ---- Memilih banyak ---- */
+.item-check { @apply flex w-11 self-stretch shrink-0 items-center justify-end cursor-pointer; }
+
+.item-check input { @apply w-5 h-5 accent-accent cursor-pointer; }
+.item.picked { @apply bg-accent-soft; }
+.item.faded { @apply opacity-50; }
+
+.action-bar {
+  @apply fixed right-4 bottom-[max(16px,env(safe-area-inset-bottom))] left-4 z-25 flex max-w-190 min-h-15 items-center
+    gap-2.5 my-0 mx-auto border border-line rounded-[18px] bg-panel [box-shadow:0_12px_32px_rgba(0,0,0,0.2)]
+    py-1.5 px-2;
+}
+
+.action-count { @apply pl-1 font-semibold; }
+.action-buttons { @apply flex gap-0.5 ml-auto; }
+
+.action { @apply flex min-h-12 items-center gap-2 rounded-xl py-0 px-3 font-medium; }
+
+.action.danger { @apply text-danger; }
+.action:disabled { @apply opacity-45; }
+
+@media (hover: hover) {
+  .action:hover:not(:disabled) { @apply bg-sunken; }
+}
+
+/* Ruang kosong supaya baris terakhir tidak tertutup bar */
+.page:has(.action-bar) { @apply pb-27.5; }
+
+/* ---- Halaman file ---- */
+.file-view { @apply grid grid-cols-[minmax(0,1fr)_280px] items-start gap-5 mt-4; }
+
+.preview { @apply min-h-50 overflow-hidden bg-sunken; }
+.preview-note { @apply py-18 px-6 text-muted text-center; }
+
+.pdf-page { @apply relative bg-[#fff]; }
+.pdf-page + .pdf-page { @apply mt-2.5; }
+.pdf-page canvas { @apply absolute top-0 left-0 w-full h-full; }
+
+.zoom { @apply flex items-center justify-end gap-1 py-1 px-2; }
+.zoom button:disabled { @apply opacity-35; }
+.doc-frame { @apply max-w-[none] block w-full h-0 border-0 bg-[#fff]; }
+.preview-foot { @apply py-3 px-4.5 text-muted text-[0.875rem]; }
+.text-view { @apply overflow-x-auto p-5 bg-panel text-[0.9375rem] whitespace-pre-wrap wrap-anywhere; }
+
+.sheet { @apply max-h-[72vh] overflow-auto bg-panel; }
+.sheet table { @apply border-collapse text-[0.875rem]; }
+.sheet td,
+.sheet th { @apply border border-line py-1.5 px-2.5 align-top; }
+.sheet td { @apply min-w-18 max-w-80; }
+.sheet th { @apply sticky left-0 bg-sunken text-muted font-normal; }
+.sheet .num { @apply text-right tabular-nums; }
+
+.facts { @apply py-1.5 px-4; }
+.facts > div { @apply flex justify-between gap-4 py-2.25 px-0; }
+.facts > .block { @apply block; }
+.facts dt { @apply text-muted; }
+.facts dd { @apply min-w-0 wrap-anywhere; }

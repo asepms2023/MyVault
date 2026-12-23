@@ -1,0 +1,23 @@
+/* =========================
+   PINTU MASUK CSS. Satu file per bagian, urutan menentukan prioritas.
+   Seluruh gaya memakai kelas Tailwind: langsung di komponen, atau lewat @apply di file-file ini untuk bagian yang
+   dipakai berulang. Jangan menulis properti CSS biasa di sini. Warna dan animasi didefinisikan di theme.css.
+   ========================= */
+@import "tailwindcss";
+@import "./theme.css";
+@import "./base.css" layer(components);
+@import "./button.css" layer(components);
+@import "./form.css" layer(components);
+@import "./navbar.css" layer(components);
+@import "./drawer.css" layer(components);
+@import "./auth.css" layer(components);
+@import "./home.css" layer(components);
+@import "./settings.css" layer(components);
+@import "./modal.css" layer(components);
+@import "./vault.css" layer(components);
+@import "./upload.css" layer(components);
+@import "./viewer.css" layer(components);
+@import "./share.css" layer(components);
+@import "./notice.css" layer(components);
+@import "./animation.css" layer(components);
+@import "./responsive.css" layer(components);

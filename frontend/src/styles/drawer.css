@@ -1,0 +1,35 @@
+/* =========================
+   MENU GESER DARI KIRI (HP), sama seperti myfinaa dan wedding-invitation
+   ========================= */
+.drawer { @apply fixed top-0 right-0 bottom-0 left-0 z-50 invisible [transition:visibility_0s_0.22s]; }
+
+.drawer.open { @apply visible [transition-delay:0s]; }
+
+.drawer-shade { @apply absolute top-0 right-0 bottom-0 left-0 bg-[rgba(0,0,0,0.45)] opacity-0 [transition:opacity_0.22s]; }
+
+.drawer.open .drawer-shade { @apply opacity-100; }
+
+.drawer-panel {
+  @apply absolute top-0 bottom-0 left-0 flex w-75 max-w-[84vw] flex-col overflow-y-auto bg-panel
+    pt-[max(12px,env(safe-area-inset-top))] px-3 pb-[max(12px,env(safe-area-inset-bottom))]
+    [transform:translateX(-100%)] [transition:transform_0.22s_ease-out];
+}
+
+.drawer.open .drawer-panel { @apply [transform:none]; }
+
+.drawer-head { @apply flex items-center gap-3 border-b border-b-line pt-1 pr-0 pb-3 pl-2; }
+
+.drawer-group { @apply pt-4 px-3 pb-1.5 text-muted text-[0.875rem]; }
+
+/* Dipakai juga oleh menu samping Pengaturan di laptop */
+.menu-item { @apply flex w-full min-h-12 items-center gap-3.5 rounded-xl py-0 px-3 text-ink text-left; }
+
+.menu-item .icon { @apply text-muted; }
+
+.menu-item.active { @apply bg-accent-soft text-accent-text font-semibold; }
+
+.menu-item.active .icon { @apply text-inherit; }
+
+@media (hover: hover) {
+  .menu-item:hover:not(.active) { @apply bg-sunken; }
+}

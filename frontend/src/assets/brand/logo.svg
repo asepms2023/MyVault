@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <rect width="64" height="64" rx="14" style="fill: var(--accent, #FF4F00)" />
+  <path d="M13.5 13.5h37v37h-37z" fill="none" stroke-width="6" stroke-linejoin="round" style="stroke: var(--onaccent, #16181D)" />
+  <path d="M26 26h12v25H26z" style="fill: var(--onaccent, #16181D)" />
+</svg>

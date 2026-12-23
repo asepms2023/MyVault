@@ -1,0 +1,28 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 280 230" stroke-width="3" stroke-linejoin="round" stroke-linecap="round" style="stroke: var(--accent-text, #BF3B00)">
+  <!-- dokumen -->
+  <g transform="translate(46 60) rotate(-20)">
+    <path d="M0 6a6 6 0 0 1 6-6h36l16 16v66H0z" style="fill: var(--panel, #FFFFFF)" />
+    <path d="M42 0v16h16" fill="none" />
+    <path d="M11 28h36M11 39h36" fill="none" opacity=".55" />
+  </g>
+  <g transform="translate(180 40) rotate(20)">
+    <path d="M0 6a6 6 0 0 1 6-6h36l16 16v66H0z" style="fill: var(--panel, #FFFFFF)" />
+    <path d="M42 0v16h16" fill="none" />
+    <path d="M11 28h36M11 39h36" fill="none" opacity=".55" />
+  </g>
+  <g transform="translate(111 12)">
+    <path d="M0 6a6 6 0 0 1 6-6h36l16 16v66H0z" style="fill: var(--panel, #FFFFFF)" />
+    <path d="M42 0v16h16" fill="none" />
+    <path d="M11 28h36M11 39h36M11 50h24" fill="none" opacity=".55" />
+  </g>
+  <!-- lantai & kaki -->
+  <path d="M24 216h232" fill="none" style="stroke: var(--line, #DDE0E6)" />
+  <path d="M84 204h18v12H84zM178 204h18v12h-18z" style="fill: var(--accent-mid, #FFAF90)" />
+  <!-- brankas -->
+  <rect x="62" y="76" width="156" height="130" rx="18" style="fill: var(--accent-mid, #FFAF90)" />
+  <rect x="78" y="92" width="124" height="98" rx="10" style="fill: var(--accent-soft, #FFE3D7)" />
+  <circle cx="126" cy="141" r="28" style="fill: var(--panel, #FFFFFF)" />
+  <path d="M126 119v7M126 156v7M104 141h7M141 141h7M110.400 125.400l5 5M136.600 151.600l5 5M141.600 125.400l-5 5M115.400 151.600l-5 5" fill="none" />
+  <circle cx="126" cy="141" r="8" style="fill: var(--accent-mid, #FFAF90)" />
+  <rect x="172" y="118" width="12" height="46" rx="6" style="fill: var(--panel, #FFFFFF)" />
+</svg>

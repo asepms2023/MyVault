@@ -1,0 +1,44 @@
+/* =========================
+   LONCENG NOTIFIKASI
+   ========================= */
+.bell { @apply relative; }
+.bell > .icon-btn { @apply relative; }
+
+.bell-count {
+  @apply absolute top-0.75 right-0.5 min-w-4.5 rounded-full bg-danger text-panel py-0 px-1 text-[0.6875rem] font-bold
+    leading-[18px] text-center;
+}
+
+.bell-pop {
+  @apply absolute top-13 right-0 z-30 flex w-100 max-h-[min(560px,calc(100vh_-_90px))] flex-col border border-line
+    rounded-[18px] bg-panel [box-shadow:0_14px_36px_rgba(0,0,0,0.2)] overflow-hidden;
+}
+
+.bell-head { @apply flex min-h-14 items-center py-1.5 px-4.5; }
+.bell-pop .tabs { @apply flex shrink-0 mt-0 mx-3.5 mb-3; }
+.bell-pop .tabs button { @apply flex-[1_1_auto] py-0 px-1.5 text-[0.8125rem]; }
+.bell-empty { @apply py-9 px-5 text-muted text-center; }
+.bell-list { @apply overflow-y-auto border-t border-t-line; }
+.bell-list li,
+.notices li { @apply flex items-center; }
+.bell-list li + li,
+.notices li + li { @apply border-t border-t-line; }
+.bell-list li.new,
+.notices li.new { @apply bg-accent-soft; }
+.bell-item { @apply flex min-w-0 flex-1 items-start gap-3 pt-3 pr-0 pb-3 pl-4 text-left leading-[1.4]; }
+.bell-item small { @apply block mt-0.5 text-muted text-[0.8125rem]; }
+.bell-icon { @apply shrink-0 text-accent-text; }
+
+.bell-dot { @apply flex w-11 h-11 shrink-0 items-center justify-center; }
+.bell-dot span { @apply w-2.5 h-2.5 border-2 border-muted rounded-full; }
+.new .bell-dot span { @apply border-accent-text bg-accent-text; }
+
+.bell-foot { @apply flex min-h-13 shrink-0 items-center justify-between border-t border-t-line pt-1 pr-2 pb-1 pl-4.5; }
+.pager { @apply flex items-center gap-1 text-muted; }
+.pager button:disabled { @apply opacity-35; }
+.notices { @apply overflow-hidden; }
+.notices li { @apply pr-1.5; }
+
+@media (max-width: 767px) {
+  .bell-pop { @apply fixed top-[calc(66px_+_env(safe-area-inset-top))] right-2 left-2 w-auto; }
+}

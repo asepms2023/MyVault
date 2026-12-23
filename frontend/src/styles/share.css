@@ -1,0 +1,71 @@
+/* =========================
+   BAGIKAN: dialog, daftar link, halaman penerima
+   ========================= */
+.checks { @apply max-h-75 overflow-y-auto mt-3 border border-line rounded-[14px]; }
+.checks li + li { @apply border-t border-t-line; }
+.checks label { @apply flex min-h-15 items-center gap-3 py-2 px-3.5 cursor-pointer leading-[1.35]; }
+.checks .thumb { @apply w-9.5 h-9.5 rounded-[9px]; }
+.checks .thumb-icon { @apply w-5; }
+.checks .thumb-ext { @apply bottom-px text-[0.5625rem]; }
+
+/* ---- Label kecil ---- */
+.pill {
+  @apply inline-flex max-w-full items-center gap-1.5 rounded-full bg-accent-soft text-accent-text py-0.75 px-2.75
+    text-[0.8125rem] font-semibold leading-[1.4];
+}
+
+.pill.ok { @apply bg-sunken text-success; }
+.pill.mute { @apply bg-sunken text-muted; }
+.pill.bad,
+.pill.warn { @apply bg-sunken text-danger; }
+
+/* ---- Dialog ---- */
+.choice { @apply flex w-full items-center gap-3.5 border border-line rounded-2xl p-3.5 text-left; }
+
+.choice b { @apply block font-semibold; }
+.choice small { @apply block text-muted text-[0.875rem]; }
+.choice .pill { @apply mt-2; }
+.choice:disabled { @apply opacity-50; }
+
+@media (hover: hover) {
+  .choice:hover:not(:disabled) { @apply border-accent-text bg-accent-soft; }
+}
+
+.part-title { @apply flex items-center gap-2.5 font-semibold; }
+.part-title .icon { @apply text-accent-text; }
+
+.link-box { @apply mt-3 border border-line rounded-xl bg-sunken py-2.5 px-3.5 text-[0.875rem] wrap-anywhere select-all; }
+.copy-row { @apply grid grid-cols-[repeat(auto-fit,minmax(130px,1fr))] gap-2.5 mt-3; }
+
+.request { @apply border-l-5 border-l-accent p-5; }
+
+.share-row { @apply flex min-w-0 min-h-18 flex-1 items-center gap-3.5 rounded-[inherit] pt-2.5 pr-3.5 pb-2.5 pl-4; }
+label.share-row { @apply cursor-pointer pr-0; }
+.big-check { @apply w-5.5 h-5.5 shrink-0 accent-accent cursor-pointer; }
+.faded-soft .item-name,
+.faded-soft .thumb { @apply opacity-55; }
+
+.row-copy { @apply shrink-0 mr-1.5; }
+
+.tabs { @apply inline-flex max-w-full gap-1 overflow-x-auto rounded-[14px] bg-sunken p-1; }
+.tabs button { @apply min-h-11 shrink-0 rounded-[11px] py-0 px-4 text-muted; }
+.tabs button[aria-pressed="true"] { @apply bg-panel [box-shadow:0_1px_3px_rgba(0,0,0,0.12)] text-ink font-semibold; }
+
+.share-files { @apply mt-3.5 border border-line rounded-2xl; }
+.share-files .item:first-child { @apply rounded-tl-[15px] rounded-tr-[15px] rounded-br-none rounded-bl-none; }
+.share-files .item:last-child { @apply rounded-tl-none rounded-tr-none rounded-br-[15px] rounded-bl-[15px]; }
+.share-files .item:only-child { @apply rounded-[15px]; }
+
+/* ---- Halaman penerima ---- */
+.guest { @apply max-w-180; }
+.guest-title { @apply text-[1.5rem] font-bold leading-[1.25] wrap-anywhere; }
+
+.guest-split { @apply grid max-w-340 grid-cols-[330px_minmax(0,1fr)] items-start gap-7; }
+.guest-nav { @apply max-w-340; }
+.guest-side { @apply sticky top-21 max-h-[calc(100vh_-_100px)] overflow-y-auto p-0.5; }
+.guest-doc { @apply border border-line rounded-[20px] bg-sunken; }
+.guest-doc .viewer { @apply min-h-[calc(100vh_-_124px)] rounded-[inherit] bg-transparent; }
+.guest-doc .viewer-bar { @apply top-15.25 rounded-tl-[19px] rounded-tr-[19px] rounded-br-none rounded-bl-none; }
+.guest-doc .viewer-main { @apply pt-4.5 px-4.5 pb-8; }
+.nav-link .badge { @apply py-0 px-1.75 text-[0.75rem]; }
+.trash-actions a.btn { @apply inline-flex items-center justify-center; }

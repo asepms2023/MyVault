@@ -1,0 +1,58 @@
+/* =========================
+   NAVBAR, tombol bahasa, menu keluar
+   ========================= */
+.nav { @apply sticky top-0 z-20 border-b border-b-line bg-panel pt-[env(safe-area-inset-top)]; }
+
+.nav-row { @apply flex h-15 max-w-300 items-center my-0 mx-auto py-0 px-5; }
+
+.nav-brand { @apply flex min-h-11 items-center gap-3 text-[1.125rem] font-bold; }
+
+.nav-link { @apply flex min-h-11 items-center gap-2 rounded-xl py-0 px-3.5 text-muted; }
+
+.nav-link.active { @apply bg-accent-soft text-accent-text font-semibold; }
+
+.nav-links { @apply flex gap-0.5 ml-5; }
+
+.nav-title { @apply min-w-0 overflow-hidden font-semibold text-ellipsis whitespace-nowrap; }
+
+.nav-right { @apply flex shrink-0 items-center gap-1 ml-auto; }
+
+/* ---- Bahasa (pil seperti di portofolio) ---- */
+.lang-toggle { @apply relative flex border border-line rounded-full bg-sunken p-0.75; }
+
+.lang-toggle button { @apply relative w-8.5 h-8 text-muted text-[12px] font-bold [transition:color_0.25s]; }
+
+.lang-toggle button[aria-pressed="true"] { @apply text-onaccent; }
+
+.lang-thumb {
+  @apply absolute top-0.75 left-0.75 w-8.5 h-8 rounded-full bg-accent
+    [transition:transform_0.3s_cubic-bezier(0.34,1.4,0.64,1)];
+}
+
+.lang-thumb.right { @apply [transform:translateX(34px)]; }
+
+/* ---- Menu keluar ---- */
+.out { @apply relative; }
+
+.out-menu {
+  @apply absolute top-13 right-0 w-72.5 max-w-[calc(100vw_-_24px)] border border-line rounded-2xl bg-panel
+    [box-shadow:0_12px_32px_rgba(0,0,0,0.18)] p-1.5;
+}
+
+.out-item { @apply flex w-full min-h-15 items-center gap-3.5 rounded-xl py-2 px-3 text-left; }
+
+.out-item .icon { @apply text-muted; }
+.out-item b { @apply block font-semibold; }
+.out-item small { @apply block text-muted text-[0.8125rem]; }
+.out-item.danger b,
+.out-item.danger .icon { @apply text-danger; }
+
+@media (hover: hover) {
+  .out-item:hover { @apply bg-sunken; }
+}
+
+/* ---- Peringatan sebelum terkunci ---- */
+.lock-warning {
+  @apply fixed right-4 bottom-[max(16px,env(safe-area-inset-bottom))] left-4 z-40 flex max-w-110 items-center
+    justify-between gap-4 my-0 mx-auto rounded-2xl bg-ink text-page pt-3 pr-3 pb-3 pl-5;
+}

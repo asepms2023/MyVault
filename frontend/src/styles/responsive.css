@@ -1,0 +1,98 @@
+/* =========================
+   HP & TABLET KECIL (di bawah 768px)
+   ========================= */
+.phone-only { @apply hidden; }
+
+@media (max-width: 1099px) {
+  .nav-name,
+  .nav-link .icon { @apply hidden; }
+}
+
+@media (max-width: 899px) {
+  .nav-name { @apply hidden; }
+  .nav-links { @apply gap-0 ml-1; }
+  .nav-right { @apply gap-0; }
+  .nav-link { @apply py-0 px-2; }
+  .cols,
+  .item-link { @apply [--cols:minmax(0,1fr)_160px_84px_110px]; }
+  .in-trash .cols,
+  .in-trash .item-link { @apply [--cols:minmax(0,1fr)_150px]; }
+  .in-trash .cols > :nth-child(n + 3),
+  .in-trash .cell:nth-child(n + 3) { @apply hidden; }
+}
+
+@media (max-width: 767px) {
+  .phone-only { @apply flex; }
+  .laptop-only { @apply hidden; }
+
+  .nav-row { @apply py-0 px-2; }
+  .auth .nav-row { @apply py-0 px-5; }
+  .nav-right { @apply gap-0; }
+
+  .auth-main { @apply justify-start pt-1 px-4 pb-6; }
+  .auth-card { @apply min-h-0 grid-cols-[minmax(0,1fr)]; }
+  .auth-side { @apply hidden; }
+  .auth-form { @apply py-6 px-5; }
+  .auth-art-phone { @apply block w-34 mt-0 mx-auto mb-3; }
+
+  .page { @apply pt-4 px-4 pb-[max(28px,env(safe-area-inset-bottom))]; }
+  .settings { @apply block mt-0; }
+  .section { @apply py-5 px-4; }
+  .code-cells { @apply gap-1.5; }
+
+  /* Tabel menjadi daftar biasa: urutkan dan filter lewat tombol di atas */
+  .list-head,
+  .cell,
+  .laptop-inline { @apply hidden; }
+  .phone-inline { @apply inline; }
+  .item-link { @apply grid-cols-[minmax(0,1fr)]; }
+  .share-files .share-row { @apply flex-wrap; }
+  .share-files .share-row > .min-w-0 { @apply flex-[1_0_50%]! max-w-[calc(100%_-_98px)]; }
+  .share-files .pill { @apply ml-9; }
+  .checks label { @apply flex-wrap; }
+  .checks label > .min-w-0 { @apply flex-[1_0_50%]! max-w-[calc(100%_-_86px)]; }
+  .checks .pill { @apply ml-8.5; }
+  .in-trash .item-link { @apply [--cols:minmax(0,1fr)]; }
+  .trash-item { @apply flex-wrap pb-3; }
+  .trash-item .item-link { @apply [flex-basis:calc(100%_-_64px)]; }
+  .trash-actions { @apply w-full pt-0 pr-2 pb-0 pl-4; }
+  .trash-actions .btn { @apply flex-[1_1_auto]; }
+  .activity-item { @apply block py-3.5 px-4.5; }
+  .activity-name { @apply block mt-0.5 pl-8.5; }
+  .activity-date { @apply block pl-8.5 text-[0.875rem]; }
+  .items .item:first-child { @apply rounded-tl-[23px] rounded-tr-[23px] rounded-br-none rounded-bl-none; }
+  .items .item:only-child { @apply rounded-[23px]; }
+  .toolbar .sort { @apply min-w-0 flex-1; }
+  .toolbar .sort .btn { @apply w-full; }
+  .toolbar .sort .pop-menu { @apply w-60; }
+
+  /* Kotak centang baru muncul setelah "Pilih" ditekan di menu titik tiga */
+  .item:not(.picking) .item-check { @apply hidden; }
+  .trash-item:not(.picking) .item-check { @apply flex; } /* Sampah tidak punya menu titik tiga */
+  .modal-foot { @apply -bottom-5; }
+  .action-bar { @apply right-2 left-2 flex-wrap gap-y-1 gap-x-2; }
+  .action-buttons { @apply w-full justify-between m-0; }
+  .action { @apply flex-1 flex-col justify-center gap-0.5 min-h-13 py-0 px-1 text-[0.8125rem]; }
+  .page:has(.action-bar) { @apply pb-40; }
+
+  .file-view { @apply grid-cols-[minmax(0,1fr)]; }
+  .toolbar .search { @apply [flex-basis:100%]; }
+  .modal { @apply items-end p-0; }
+  .modal-box {
+    @apply max-w-[none] rounded-tl-[20px] rounded-tr-[20px] rounded-br-none rounded-bl-none
+      pb-[max(20px,env(safe-area-inset-bottom))];
+  }
+}
+
+/* HP sangat kecil (320px) */
+@media (max-width: 359px) {
+  .row-share { @apply hidden; } /* tetap ada di menu titik tiga */
+  .nav-right .icon-btn { @apply w-9.5; }
+  .auth-form { @apply py-5 px-3.5; }
+  .code-cells { @apply gap-1; }
+}
+
+/* HP dimiringkan: ilustrasi disembunyikan supaya isian langsung terlihat */
+@media (max-height: 480px) {
+  .auth-art-phone { @apply hidden; }
+}

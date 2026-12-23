@@ -1,0 +1,29 @@
+/* =========================
+   UNGGAH: penutup saat menyeret, panel kemajuan, batang
+   ========================= */
+.drop-cover {
+  @apply fixed top-0 right-0 bottom-0 left-0 z-45 flex items-center justify-center border-4 border-dashed
+    border-accent-text bg-accent-soft opacity-95 p-6 text-accent-text text-[1.5rem] font-bold text-center
+    pointer-events-none;
+}
+
+.uploads {
+  @apply fixed right-4 bottom-[max(16px,env(safe-area-inset-bottom))] z-30 w-90 max-w-[calc(100vw_-_32px)] border
+    border-line rounded-[18px] bg-panel [box-shadow:0_12px_32px_rgba(0,0,0,0.2)];
+}
+
+.uploads-head { @apply flex min-h-14 items-center pt-2 pr-2 pb-2 pl-4.5; }
+
+.uploads-list { @apply max-h-[36vh] overflow-y-auto border-t border-t-line; }
+.uploads-list li { @apply py-2.5 px-4.5; }
+
+.bar { @apply block h-1.5 overflow-hidden mt-1.5 rounded-full bg-sunken; }
+.bar span { @apply block h-full rounded-[inherit] bg-accent [transition:width_0.2s]; }
+.bar.full span { @apply bg-danger; }
+
+/* Naik sedikit bila ada bar tindakan di bawah, supaya tombolnya tidak tertutup */
+body:has(.action-bar) .uploads { @apply bottom-23; }
+
+@media (max-width: 767px) {
+  body:has(.action-bar) .uploads { @apply bottom-35; }
+}
