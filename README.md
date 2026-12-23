@@ -25,6 +25,7 @@ Buka http://localhost:5190
 | `python -m scripts.cadangan` | Mencadangkan database sekarang. `--daftar` untuk melihat semuanya, `--unduh "D:\folder"` untuk menyalin yang terbaru |
 | `python -m scripts.pulihkan` | Memulihkan seluruh database. Hanya bila database hilang atau tidak bisa masuk (lihat di bawah) |
 | `python -m scripts.siap_vercel` | Persiapan Vercel: `cek`, `env`, dan `api` (lihat di bawah) |
+| `python -m scripts.kosongkan --online` | Mengosongkan data percobaan sebelum dipakai sungguhan. Hanya bisa sekali |
 | `python -m scripts.init_db` | Membuat tabel dan index (aman diulang) |
 | `python -m pytest -q` | Tes otomatis. Mengosongkan database `DVMYVLT`, dan hanya jalan bila `TEST_MONGODB_URI` diisi dan server S3 tes berjalan (`TEST_S3`) |
 
@@ -41,10 +42,20 @@ Dibuat otomatis sekali sehari saat MyVault dibuka, dikunci dengan `MASTER_KEY`, 
 - **Database hilang atau tidak bisa masuk:**
   1. Matikan backend.
   2. Bila cluster MongoDB ikut hilang, buat yang baru lalu ganti `MONGODB_URI` di `backend/.env`. Kunci lain jangan diubah.
-  3. Dari folder `backend`: `python -m scripts.pulihkan`, pilih nomornya, lalu ketik `YA`.
+  3. Dari folder `backend`: `python -m scripts.pulihkan --online`, pilih nomornya, lalu ketik `YA`.
   4. Nyalakan backend dan masuk dengan password.
 
 Yang wajib tersimpan di luar laptop: `MASTER_KEY`, `JWT_SECRET_KEY`, dan akses ke akun B2. Tanpa `MASTER_KEY`, cadangan tidak bisa dibuka.
+
+## Dua database
+
+| Database | Dipakai oleh | Isi |
+|---|---|---|
+| `DBMYVLT` | Vercel (online) | Data asli |
+| `DVMYVLT` | Laptop | Data percobaan |
+
+Diatur di `MONGODB_DB` pada `backend/.env`. Skrip di laptop memakai database laptop; tambahkan `--online` untuk data asli
+(`cadangan`, `pulihkan`, `kosongkan`). Cadangan keduanya disimpan terpisah.
 
 ## Vercel
 
@@ -61,6 +72,8 @@ Jadwal harian (cadangan, bersih-bersih, pengingat) ada di `backend/vercel.json`:
 Aturan keamanan halaman (CSP) ada di `frontend/vercel.json`. Layanan luar yang baru harus ditambahkan di sana.
 
 ## Aturan kode
+
+Halaman yang berada di dalam halaman lain memakai `shared/BackTitle.jsx` sebagai judulnya, supaya selalu ada tombol kembali.
 
 Gambar: `frontend/src/assets` (lihat README di dalamnya). Gaya: hanya Tailwind. Bagian yang dipakai berulang ada di `frontend/src/styles` (satu file per bagian) dengan `@apply`,
 bukan properti CSS biasa. Warna dan animasi ada di `theme.css`.

@@ -1,5 +1,5 @@
 # =========================
-# CADANGAN DATABASE: isi tabel -> JSON -> dipadatkan -> dikunci MASTER_KEY -> disimpan di B2 (folder "b/")
+# CADANGAN DATABASE: isi tabel -> JSON -> dipadatkan -> dikunci MASTER_KEY -> disimpan di B2 (folder "b/", atau "b-dev/" untuk database uji coba)
 # - Daftarnya dibaca dari B2, bukan dari database, sehingga tetap terlihat walaupun database hilang.
 # - Jenis: A = otomatis harian, M = dibuat sendiri, R = dibuat tepat sebelum memulihkan.
 # - Disimpan 30 hari. Tiga yang terbaru tidak pernah dihapus, walaupun MyVault lama tidak dibuka.
@@ -37,10 +37,15 @@ vKINDS = {"A": "AUTO", "M": "MANUAL", "R": "BEFORE"}
 _vJSON = json_util.JSONOptions(json_mode=json_util.JSONMode.CANONICAL, tz_aware=True, tzinfo=timezone.utc)
 
 
-def _path(pName: str) -> str:
+def folder() -> str:
+    """Dipisah per database, supaya cadangan percobaan di laptop tidak muncul di aplikasi yang online."""
+    return "b/" if get_settings().MONGODB_DB == "DBMYVLT" else "b-dev/"
+
+
+def path(pName: str) -> str:
     if not _reNAME.match(pName):  # nama lain (mis. objek file) tidak boleh dibuka lewat fitur ini
         raise AppError(404, "NOT_FOUND")
-    return f"b/{pName}.myv"
+    return f"{folder()}{pName}.myv"
 
 
 def jwt_print() -> str:
@@ -81,7 +86,7 @@ def unpack(pData: bytes) -> dict:
 
 
 def load(pName: str) -> dict:
-    return unpack(objectstore.get_object(_path(pName)))
+    return unpack(objectstore.get_object(path(pName)))
 
 
 def save(pDb, pKind: str) -> dict:
@@ -89,7 +94,7 @@ def save(pDb, pKind: str) -> dict:
     bData, vInfo = pack(pDb)
     sStamp = now_utc().strftime("%Y%m%dT%H%M%SZ")
     sName = f"{sStamp}-{pKind}-{vInfo['Files']}-{vInfo['Folders']}-{vInfo['Shares']}-{secrets.token_hex(4)}"
-    objectstore.put_object(_path(sName), bData)
+    objectstore.put_object(path(sName), bData)
     load(sName)  # dibaca kembali: cadangan yang tidak bisa dibuka dianggap gagal sekarang, bukan saat dibutuhkan
     pDb[sCOL_CONFIGS].update_one({"ICONFIGID": 0}, {"$set": {"DLASTBACKUP": now_utc()}, "$unset": {"DBACKUPWARN": ""}})
     return show(sName, len(bData))
@@ -104,15 +109,15 @@ def show(pName: str, pSize: int) -> dict:
 def list_backups() -> list[dict]:
     """Terbaru di atas."""
     aOut = []
-    for sKey, nSize in objectstore.list_objects("b/").items():
-        sName = sKey[2:].removesuffix(".myv")
+    for sKey, nSize in objectstore.list_objects(folder()).items():
+        sName = sKey.removeprefix(folder()).removesuffix(".myv")
         if _reNAME.match(sName):
             aOut.append(show(sName, nSize))
     return sorted(aOut, key=lambda v: v["Name"], reverse=True)
 
 
 def url(pName: str) -> str:
-    return objectstore.get_url(_path(pName))
+    return objectstore.get_url(path(pName))
 
 
 def make(pDb, pUserId: int) -> dict:
@@ -153,7 +158,7 @@ def run(pDb) -> bool:
     dLimit = now_utc() - timedelta(days=nKEEP_DAYS)
     for v in list_backups()[nKEEP_MIN:]:
         if v["At"] < dLimit:
-            objectstore.delete_object(_path(v["Name"]))
+            objectstore.delete_object(path(v["Name"]))
     return True
 
 

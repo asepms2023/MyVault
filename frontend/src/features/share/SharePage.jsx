@@ -5,6 +5,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { apiFetch, apiPost, apiPut } from '../../shared/api.service.js'
 import { formatBytes, formatDate } from '../../shared/format.js'
+import BackTitle from '../../shared/BackTitle.jsx'
 import Icon from '../../shared/Icon.jsx'
 import Modal from '../../shared/Modal.jsx'
 import PopMenu from '../../shared/PopMenu.jsx'
@@ -85,8 +86,7 @@ export default function SharePage() {
 
   return (
     <>
-      <nav className="crumbs"><Link to="/shares">{t('shares')}</Link></nav>
-      <h1 className="title-page break-words">{vShare.Title}</h1>
+      <BackTitle sTo="/shares" sToName={t('shares')}>{vShare.Title}</BackTitle>
       <div className="mt-2 flex flex-wrap gap-2">
         <span className={`pill ${bLive ? 'ok' : 'bad'}`}>{t(bLive ? 'tabLive' : vShare.State === 'ENDED' ? 'tabEnded' : 'deleted')}</span>
         {vShare.State !== 'DELETED' && <span className={`pill ${vShare.Expires ? '' : 'warn'}`}><Icon sName="clock" className="icon-sm" />{timeLeft(vShare, t, sLang)}</span>}

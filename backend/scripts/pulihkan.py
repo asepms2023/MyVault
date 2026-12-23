@@ -4,6 +4,7 @@
 # Matikan backend dulu, lalu jalankan dari folder backend:
 #   python -m scripts.pulihkan                       (memilih dari daftar di B2)
 #   python -m scripts.pulihkan "D:\\cadangan\\xxx.myv"   (dari file yang pernah diunduh)
+# Tambahkan --online untuk database asli bila .env laptop memakai database uji coba.
 # .env harus berisi MASTER_KEY yang sama dengan saat dicadangkan.
 # =========================
 import sys
@@ -15,7 +16,7 @@ from core import objectstore
 from core.database import get_db, sCOL_DEVICES, sCOL_FILES, sCOL_FOLDERS, sCOL_NOTICES, sCOL_OTPS, sCOL_SHARES, sCOL_USERS
 from core.errors import AppError
 from core.i18n import tr
-from core.settings import get_settings
+from core.settings import get_settings, pick_database
 from core.timeutil import to_wib
 from scripts.cadangan import line
 from scripts.init_db import setup_collections
@@ -76,6 +77,7 @@ def apply(pSnap: dict, pDb) -> None:
 
 
 def main() -> int:
+    pick_database()
     try:
         vDb = get_db()
         vDb.command("ping")

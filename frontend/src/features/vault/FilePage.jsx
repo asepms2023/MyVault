@@ -5,6 +5,7 @@ import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { apiPost } from '../../shared/api.service.js'
 import { formatBytes, formatDate } from '../../shared/format.js'
+import BackTitle from '../../shared/BackTitle.jsx'
 import Icon from '../../shared/Icon.jsx'
 import { usePrefs } from '../../shared/PrefsContext.jsx'
 import { Button, Notice } from '../../shared/ui.jsx'
@@ -44,8 +45,8 @@ export default function FilePage() {
   const sWhere = [t(vFile.Shared ? 'titleShared' : 'titleMine'), ...vFile.Path.map((v) => v.Name)].join(' / ')
   return (
     <>
-      <nav className="crumbs"><Link to={sBack}>{sWhere}</Link></nav>
-      <h1 className="title-page break-words">{vFile.Name}</h1>
+      <nav className="crumbs laptop-only"><Link to={sBack}>{sWhere}</Link></nav>
+      <BackTitle sTo={sBack} sToName={vFile.Path.slice(-1)[0]?.Name ?? t(vFile.Shared ? 'titleShared' : 'titleMine')}>{vFile.Name}</BackTitle>
       <div className="file-view">
         <div className="card preview">{bFailed ? <p className="preview-note">{t('openFailed')}</p> : <FilePreview vFile={vFile} vBlob={vBlob} />}</div>
         <aside className="space-y-4">

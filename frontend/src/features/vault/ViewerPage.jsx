@@ -15,7 +15,7 @@ export default function ViewerPage() {
   return (
     <>
       <LockWarning />
-      <Viewer vFile={vFile} vBlob={vBlob} sError={sError || (bFailed ? t('openFailed') : '')} onDownload={() => download(vBlob, vFile)} />
+      <Viewer vFile={vFile} vBlob={vBlob} sBack={`/file/${iFile}`} sError={sError || (bFailed ? t('openFailed') : '')} onDownload={() => download(vBlob, vFile)} />
     </>
   )
 }

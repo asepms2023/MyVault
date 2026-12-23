@@ -4,6 +4,7 @@
 #   python -m scripts.cadangan
 #   python -m scripts.cadangan --daftar
 #   python -m scripts.cadangan --unduh "D:\\folder"      (cadangan terbaru disalin ke folder itu)
+# Tambahkan --online untuk database asli bila .env laptop memakai database uji coba.
 # =========================
 import sys
 from pathlib import Path
@@ -14,7 +15,7 @@ from core import objectstore
 from core.database import get_db
 from core.errors import AppError
 from core.i18n import tr
-from core.settings import get_settings
+from core.settings import get_settings, pick_database
 from core.timeutil import to_wib
 from services.backup import backup_service
 
@@ -27,6 +28,7 @@ def line(pItem: dict) -> str:
 
 
 def main() -> int:
+    pick_database()
     aArgs = sys.argv[1:]
     try:
         if aArgs[:1] == ["--daftar"]:
@@ -42,7 +44,7 @@ def main() -> int:
                 print("  ! Belum ada cadangan.")
                 return 1
             vPath = Path(aArgs[1]) / f"{aAll[0]['Name']}.myv"
-            vPath.write_bytes(objectstore.get_object(f"b/{aAll[0]['Name']}.myv"))
+            vPath.write_bytes(objectstore.get_object(backup_service.path(aAll[0]["Name"])))
             print(f"  OK Disalin ke {vPath}")
             return 0
         print(f"Database: {get_settings().MONGODB_DB}")

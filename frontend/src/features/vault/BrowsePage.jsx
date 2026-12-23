@@ -5,6 +5,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { formatBytes } from '../../shared/format.js'
+import BackTitle from '../../shared/BackTitle.jsx'
 import Icon from '../../shared/Icon.jsx'
 import PopMenu from '../../shared/PopMenu.jsx'
 import { usePrefs } from '../../shared/PrefsContext.jsx'
@@ -151,6 +152,12 @@ export default function BrowsePage({ sSpace: sRoot }) {
     },
   })
 
+  // Satu tingkat di atas folder ini
+  const vParent = vData?.Path?.length > 1 ? vData.Path[vData.Path.length - 2] : null
+  const vUp = vData?.Path?.length > 0 && (vParent
+    ? { sTo: `/folder/${vParent.Id}`, sName: vParent.Name, vFolder: vParent }
+    : { sTo: bShared ? '/shared' : '/', sName: t(bShared ? 'titleShared' : 'titleMine'), vFolder: null })
+
   if (sError && !vData)
     return (
       <div className="card empty">
@@ -162,7 +169,7 @@ export default function BrowsePage({ sSpace: sRoot }) {
 
   return (
     <>
-      <div className="page-head">
+      <div className={`page-head ${vUp ? 'deep' : ''}`}>
         <div className="min-w-0">
           {vData?.Path?.length > 0 && (
             <nav aria-label={t('where')} className="crumbs">
@@ -175,7 +182,7 @@ export default function BrowsePage({ sSpace: sRoot }) {
               ))}
             </nav>
           )}
-          <h1 className={`title-page break-words ${iFolder ? '' : 'laptop-only'}`}>{sHere}</h1>
+          {vUp ? <BackTitle sTo={vUp.sTo} sToName={vUp.sName} vDrop={vCrumbDrop(vUp.vFolder)}>{sHere}</BackTitle> : <h1 className={`title-page break-words ${iFolder ? '' : 'laptop-only'}`}>{sHere}</h1>}
           {nTotal > 0 && <p className="text-muted tabular-nums">{t('nItems', { n: nTotal })}{aFiles.length > 0 && `, ${formatBytes(aFiles.reduce((n, v) => n + v.Size, 0), sLang)}`}</p>}
           {bShared && !iFolder && <p className="text-muted">{t('sharedHint')}</p>}
           {vData?.Folder?.Note && <p className="mt-1 whitespace-pre-line text-muted">{vData.Folder.Note}</p>}

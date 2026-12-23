@@ -2,6 +2,8 @@
 # SETTINGS (dibaca dari .env di laptop / Environment Variables di Vercel)
 # =========================
 import base64
+import os
+import sys
 from functools import lru_cache
 
 from pydantic import field_validator
@@ -77,3 +79,11 @@ class Settings(BaseSettings):
 @lru_cache
 def get_settings() -> Settings:
     return Settings()
+
+
+def pick_database() -> None:
+    """Untuk skrip: tambahan --online memakai database asli (DBMYVLT) walaupun .env laptop memakai database uji coba."""
+    if "--online" in sys.argv:
+        sys.argv.remove("--online")
+        os.environ["MONGODB_DB"] = "DBMYVLT"
+        get_settings.cache_clear()

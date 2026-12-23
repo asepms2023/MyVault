@@ -27,7 +27,7 @@ def aTrust(aTwo):  # noqa: F811
 
 @pytest.fixture(autouse=True)
 def clean():
-    for sKey in objectstore.list_objects("b/"):
+    for sKey in objectstore.list_objects(backup_service.folder()):
         objectstore.delete_object(sKey)
 
 
@@ -158,7 +158,7 @@ def test_restore_guards(aTrust, vDb, monkeypatch):
     assert b.get(f"/api/backups/{sName}/preview").json()["Data"]["Code"] == "RESTORE_DENIED"
     assert restore(b, sName).status_code == 403 and post(b, "/backups/code").status_code == 403
     # cadangan rusak ditolak sebelum PIN dicek
-    objectstore.put_object(f"b/{sName}.myv", b"x" * 200)
+    objectstore.put_object(f"{backup_service.folder()}{sName}.myv", b"x" * 200)
     assert restore(a, sName, "999888").json()["Data"]["Code"] == "BACKUP_BROKEN"
     assert vDb["MYVVAVLT_MSTDEVICES"].find_one({"IUSERID": 1})["IPINFAIL"] == 0
     sName = back_up(vDb)
@@ -173,9 +173,9 @@ def test_daily_keep_and_warn(aTrust, vDb, aMails, monkeypatch):
     assert [v["Kind"] for v in backup_service.list_backups()] == ["AUTO"]
     items(a)
     assert len(backup_service.list_backups()) == 1  # sekali sehari
-    bOld = objectstore.get_object(f"b/{backup_service.list_backups()[0]['Name']}.myv")
+    bOld = objectstore.get_object(f"{backup_service.folder()}{backup_service.list_backups()[0]['Name']}.myv")
     for i in range(5):
-        objectstore.put_object(f"b/{(now_utc() - timedelta(days=31 + i)):%Y%m%dT%H%M%SZ}-A-1-0-0-0000000{i}.myv", bOld)
+        objectstore.put_object(f"{backup_service.folder()}{(now_utc() - timedelta(days=31 + i)):%Y%m%dT%H%M%SZ}-A-1-0-0-0000000{i}.myv", bOld)
     vCfg.update_one({}, {"$set": {"DLASTBACKUP": now_utc() - timedelta(days=2), "DBACKUPTRY": now_utc() - timedelta(days=2)}})
     items(a)
     assert len(backup_service.list_backups()) == 3  # tiga terbaru selalu ada walaupun lewat 30 hari
@@ -255,3 +255,30 @@ def test_damaged_data_comes_back(aTrust, fnClient, vDb):
     assert restore(a, sName).json()["Data"] == {"Back": 2, "Changed": 1, "Lost": 0}
     assert items(a) == ["Lamaran", "cv.pdf"] and folder(a, "Baru") > iF
     assert see(fnClient(), s["Token"]).json()["Data"]["Files"][0]["Name"] == "cv.pdf"
+
+
+def test_empty_once(aTrust, fnClient, vDb, monkeypatch, capsys):
+    from scripts import kosongkan
+    a, b = aTrust
+    v = upload(a, "coba.pdf", folderId=folder(a, "Tes"))
+    upload(b, "punya asep.pdf")
+    s = make_share(a, [("FILE", v["Id"])])
+    back_up(vDb)
+    objectstore.put_object("f/milik-database-lain", b"x")
+    aKeys = vDb[sF].distinct("VOBJKEY")
+    answer(monkeypatch, "HAPUS DBMYVLT")  # nama database salah
+    assert kosongkan.main() == 1 and items(a) == ["Tes"]
+    answer(monkeypatch, "HAPUS DVMYVLT")
+    monkeypatch.setattr(objectstore, "delete_object", lambda _: False)  # B2 putus: bisa diulang
+    assert kosongkan.main() == 1 and vDb[sF].count_documents({}) == 2  # tersisa satu data per isi di B2
+    monkeypatch.undo()
+    answer(monkeypatch, "HAPUS DVMYVLT")
+    assert kosongkan.main() == 0
+    aLeft = objectstore.list_objects("f/")
+    assert not set(aKeys) & set(aLeft) and "f/milik-database-lain" in aLeft and backup_service.list_backups() == []
+    objectstore.delete_object("f/milik-database-lain")
+    assert items(a) == [] and items(b) == [] and see(fnClient(), s["Token"]).status_code == 404  # akun dan sesi tetap berlaku
+    assert backup_service.folder() == "b-dev/" and [x["Kind"] for x in backup_service.list_backups()] == ["AUTO"]
+    upload(a, "asli.pdf")
+    answer(monkeypatch, "HAPUS DVMYVLT")
+    assert kosongkan.main() == 1 and items(a) == ["asli.pdf"] and "hanya bisa dipakai sekali" in capsys.readouterr().out

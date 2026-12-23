@@ -82,7 +82,7 @@ def env(pArgs: list[str]) -> int:
     if aMissing:
         raise SystemExit("  ! Masih kosong di backend/.env: " + ", ".join(aMissing))
     vOld = dotenv_values(vOUT) if vOUT.is_file() else {}
-    vValues.update({"APP_ENV": "production", "FRONTEND_ORIGIN": sUrl,
+    vValues.update({"APP_ENV": "production", "MONGODB_DB": "DBMYVLT", "FRONTEND_ORIGIN": sUrl,
                     "CRON_SECRET": vValues.get("CRON_SECRET") or vOld.get("CRON_SECRET") or secrets.token_urlsafe(32)})
     aLines = [f"{k}={v.strip()}" for k, v in vValues.items() if v.strip()]
     vOUT.write_text("\n".join(aLines) + "\n", encoding="utf-8")

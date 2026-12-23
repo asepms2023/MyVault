@@ -72,7 +72,7 @@ def test_prepare_script(tmp_path, monkeypatch, capsys):
     assert run("cek") == 1 and "riwayat commit" in capsys.readouterr().out
     assert run("env", "https://myvault.vercel.app/") == 0
     vOut = siap_vercel.dotenv_values(vRoot / "backend/rahasia_vercel.env")
-    assert vOut["APP_ENV"] == "production" and vOut["FRONTEND_ORIGIN"] == "https://myvault.vercel.app" and len(vOut["CRON_SECRET"]) > 30
+    assert vOut["APP_ENV"] == "production" and vOut["MONGODB_DB"] == "DBMYVLT" and vOut["FRONTEND_ORIGIN"] == "https://myvault.vercel.app" and len(vOut["CRON_SECRET"]) > 30
     assert vOut["MASTER_KEY"] == vKeys["MASTER_KEY"] and "RESTORE_EMAILS" not in vOut
     assert vKeys["MASTER_KEY"] not in capsys.readouterr().out
     run("env", "https://lain.vercel.app")
@@ -94,3 +94,20 @@ def test_gitignore_keeps_the_code():
     if vDone.returncode == 128:
         pytest.skip("belum ada repo git")
     assert vDone.stdout == ""
+
+
+def test_online_flag(monkeypatch):
+    from core import settings
+    monkeypatch.setenv("MONGODB_DB", "DVMYVLT")
+    monkeypatch.setattr("sys.argv", ["x", "--daftar"])
+    settings.pick_database()
+    assert settings.get_settings().MONGODB_DB == "DVMYVLT"
+    monkeypatch.setattr("sys.argv", ["x", "--online", "--daftar"])
+    try:
+        settings.pick_database()
+        assert settings.get_settings().MONGODB_DB == "DBMYVLT"
+        import sys
+        assert sys.argv == ["x", "--daftar"]
+    finally:
+        monkeypatch.undo()
+        settings.get_settings.cache_clear()

@@ -13,6 +13,24 @@
 
 .crumbs a:hover { @apply text-ink underline; }
 
+/* Tombol kembali di sebelah judul */
+.back-title { @apply flex items-start gap-3; }
+.back-title .title-page { @apply pt-1.25; }
+.back-btn { @apply flex w-11 h-11 shrink-0 items-center justify-center rounded-xl border border-line bg-panel; }
+@media (hover: hover) {
+  .back-btn:hover { @apply border-accent-text text-accent-text; }
+}
+
+/* HP: jejak folder dan tombol Tambah sebaris, judul di bawahnya memakai lebar penuh */
+@media (max-width: 767px) {
+  .back-title .title-page { @apply pt-2 text-[1.375rem]; }
+  .page-head.deep { @apply grid grid-cols-[minmax(0,1fr)_auto] gap-x-3 gap-y-1.5; }
+  .page-head.deep > div:first-child { @apply contents; }
+  .page-head.deep > div:first-child > * { @apply col-span-full; }
+  .page-head.deep > div:first-child > .crumbs { @apply col-span-1; }
+  .page-head.deep > .add { @apply col-start-2 row-start-1; }
+}
+
 .toolbar { @apply flex flex-wrap gap-2.5 mt-4; }
 
 .search { @apply relative flex-[1_1_240px]; }
