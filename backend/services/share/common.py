@@ -1,0 +1,65 @@
+# =========================
+# ATURAN BERSAMA FITUR BAGIKAN (MYVVAVLT_MSTSHARES)
+# - Isi link disimpan di MSTFILES dengan VSTATUS "SHARE" dan ISHAREID. Status ini membuatnya tidak pernah muncul di
+#   Berkas Saya, pencarian, atau Sampah, tetapi tetap dihitung oleh remove_objects (objek B2 dipakai bersama aslinya).
+# - ACTIVE = bisa dibuka. TRASH = berakhir (EXPIRED) atau dihapus pemilik (DELETED), 30 hari. GONE = tinggal riwayat.
+# =========================
+import base64
+from datetime import datetime, timedelta
+
+from core import cipher
+from core.database import sCOL_FILES, sCOL_SHARES
+from core.errors import AppError
+from core.i18n import tr
+from core.security import keyed_hash
+from core.settings import get_settings
+from core.timeutil import now_utc, to_wib
+from services.notice.notice_service import notify
+
+nMAX_FILES = 100
+nMAX_DAYS = 365
+
+
+def token_hash(pToken: str) -> str:
+    return keyed_hash("SHARE", pToken)
+
+
+def share_token(pShare: dict) -> str:
+    """Token asli dibuka dengan MASTER_KEY; isi database saja tidak cukup untuk membuka link."""
+    bRaw = base64.b64decode(cipher.unwrap_key(pShare["VTOKENENC"], f"share:{pShare['ISHAREID']}"))
+    return base64.urlsafe_b64encode(bRaw).decode().rstrip("=")
+
+
+def share_url(pShare: dict) -> str:
+    return f"{get_settings().FRONTEND_ORIGIN.rstrip('/')}/s/{share_token(pShare)}"
+
+
+def end_date(pDays: int | None) -> datetime | None:
+    if pDays is None:
+        return None
+    if not 1 <= pDays <= nMAX_DAYS:
+        raise AppError(422, "SHARE_DAYS")
+    return now_utc() + timedelta(days=pDays)
+
+
+def settle_expired(pDb, pRule: dict | None = None) -> None:
+    """Link yang lewat waktunya dipindah ke Sampah. Akses sendiri sudah ditolak sejak detik berakhirnya."""
+    vRule = {"VSTATUS": "ACTIVE", "DEXPIRES": {"$ne": None, "$lte": now_utc()}}
+    for v in list(pDb[sCOL_SHARES].find({**(pRule or {}), **vRule})):
+        vSet = {"VSTATUS": "TRASH", "VENDREASON": "EXPIRED", "DTRASHED": v["DEXPIRES"]}
+        # Aturannya diulang di sini supaya dua permintaan bersamaan hanya membuat satu notifikasi
+        if pDb[sCOL_SHARES].update_one({"ISHAREID": v["ISHAREID"], **vRule}, {"$set": vSet}).modified_count:
+            notify(pDb, v["IUSERID"], "SHARE_ENDED", v["VTITLE"], v["ISHAREID"])
+
+
+def share_files(pDb, pShareId: int, pOnlyShown: bool = False) -> list[dict]:
+    vRule = {"ISHAREID": pShareId, "VSTATUS": "SHARE", **({"BALLOW": "Y"} if pOnlyShown else {})}
+    return sorted(pDb[sCOL_FILES].find(vRule), key=lambda v: (v["VPATH"].lower(), v["VFILENM"].lower()))
+
+
+def date_text(pDate: datetime | None, pLang: str | None) -> str:
+    if not pDate:
+        return tr("SHARE_NOLIMIT", pLang)
+    aMonths = tr("MONTHS", pLang).split(",")
+    dLocal = to_wib(pDate)
+    return f"{dLocal.day} {aMonths[dLocal.month - 1]} {dLocal.year}"
