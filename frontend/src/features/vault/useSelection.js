@@ -7,14 +7,10 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 const kindOf = (pItem, pFolder) => (pItem.Type === 'SHARE' ? 'SHARE' : pFolder ? 'FOLDER' : 'FILE')
 export const keyOf = (pItem, pFolder) => `${kindOf(pItem, pFolder)}:${pItem.Id}`
 
-export default function useSelection(pFolders, pFiles) {
+// aRows: { sKey, vItem, bFolder } sesuai urutan tampilan, dipakai untuk memilih rentang
+export default function useSelection(aRows) {
   const [aKeys, setKeys] = useState([])
   const sAnchor = useRef('')
-  // Urutan sesuai tampilan, dipakai untuk memilih rentang
-  const aRows = useMemo(
-    () => [...pFolders.map((v) => ({ sKey: keyOf(v, true), vItem: v, bFolder: true })), ...pFiles.map((v) => ({ sKey: keyOf(v, false), vItem: v, bFolder: false }))],
-    [pFolders, pFiles],
-  )
   // Berkas yang sudah tidak tampil otomatis lepas dari pilihan
   const aPicked = useMemo(() => aRows.filter((v) => aKeys.includes(v.sKey)), [aRows, aKeys])
 
@@ -32,8 +28,13 @@ export default function useSelection(pFolders, pFiles) {
     [aRows],
   )
   const selectAll = useCallback(() => setKeys(aRows.map((v) => v.sKey)), [aRows])
+  // Kotak di judul tabel hanya mencakup baris yang sedang terlihat
+  const setMany = useCallback((pRows, pOn) => {
+    const aSome = pRows.map((v) => v.sKey)
+    setKeys((a) => (pOn ? [...new Set([...a, ...aSome])] : a.filter((s) => !aSome.includes(s))))
+  }, [])
   const clear = useCallback(() => setKeys([]), [])
-  return { aPicked, isPicked: (pKey) => aKeys.includes(pKey), toggle, selectAll, clear }
+  return { aPicked, isPicked: (pKey) => aKeys.includes(pKey), toggle, selectAll, setMany, clear }
 }
 
 // Keterangan lengkap dipakai untuk mengecek nama yang sama; ke server hanya kind, id, conflict (bulkApi.js)

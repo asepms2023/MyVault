@@ -1,21 +1,22 @@
 // =========================
-// ISI DAFTAR: memuat folder atau hasil pencarian, lalu menyaring dan mengurutkan
-// - Kotak pencarian : selalu mencari di semua folder
-// - Filter          : daftar yang sedang tampil, atau semua folder bila dipilih
+// ISI DAFTAR: memuat folder, atau hasil pencarian di semua folder (termasuk Berkas Bersama)
+// Penyaringan, urutan, dan pembagian halaman dikerjakan shared/table/useTable.js.
 // =========================
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { apiFetch } from '../../shared/api.service.js'
-import { readLocal, writeLocal } from '../../shared/storage.js'
-import { countKinds, matches, sNO_SORT, vNO_FILTER, vSORTS } from './browseRules.js'
+import { useSearch } from '../../shared/SearchContext.jsx'
+import { useSticky } from '../../shared/sticky.js'
+import { toRows } from './fileColumns.js'
 
 export default function useListing({ iFolder, sRoot, runLoad, nVersion }) {
+  const { sText, setText } = useSearch()
   const [vData, setData] = useState(null)
-  const [sText, setText] = useState('')
-  const [sQuery, setQuery] = useState('')
-  const [vFilter, setFilter] = useState(vNO_FILTER)
-  const [sSort, setSortKey] = useState(vSORTS[readLocal('MYV_SORT')] ? readLocal('MYV_SORT') : sNO_SORT)
+  const [sQuery, setQuery] = useState(sText.trim())
+  const [bAll, setAll] = useSticky('berkas:semua', false)
   const nLoad = useRef(0)
-  const bSearch = Boolean(sQuery || vFilter.all)
+  const sPlace = iFolder ? `folder:${iFolder}` : sRoot
+  const sLast = useRef(sPlace)
+  const bSearch = Boolean(sQuery || bAll)
 
   // Tunggu ketikan berhenti sebentar sebelum mencari
   useEffect(() => {
@@ -30,29 +31,21 @@ export default function useListing({ iFolder, sRoot, runLoad, nVersion }) {
     setData((vOld) => (bSearch ? { ...vNew, Folder: vOld?.Folder, Path: vOld?.Path } : vNew))
   }, [bSearch, sQuery, iFolder, sRoot])
 
+  // Pindah folder: pencarian selesai. Saat halaman baru dibuka dari bar atas, ketikannya dipertahankan.
   useEffect(() => {
+    if (sLast.current === sPlace) return
+    sLast.current = sPlace
     setData(null)
     setText('')
     setQuery('')
-    setFilter(vNO_FILTER)
-  }, [iFolder, sRoot])
+    setAll(false)
+  }, [sPlace, setText, setAll])
 
   useEffect(() => {
     runLoad(load)
   }, [load, nVersion, runLoad])
 
-  const [aFolders, aFiles] = useMemo(
-    () => [
-      (vData?.Folders ?? []).filter((v) => matches(v, true, vFilter)).sort(vSORTS[sSort]),
-      (vData?.Files ?? []).filter((v) => matches(v, false, vFilter)).sort(vSORTS[sSort]),
-    ],
-    [vData, vFilter, sSort],
-  )
-  const vCounts = useMemo(() => countKinds(vData?.Folders ?? [], vData?.Files ?? []), [vData])
-
-  return {
-    vData, load, bSearch, sQuery, sText, setText, vFilter, sSort, vCounts, aFolders, aFiles,
-    setFilter: useCallback((pChange) => setFilter((v) => ({ ...v, ...pChange })), []),
-    setSort: (pSort) => (setSortKey(pSort), writeLocal('MYV_SORT', pSort)),
-  }
+  // Tanpa urutan pilihan: yang terbaru diubah di atas
+  const aRows = useMemo(() => toRows(...[vData?.Folders, vData?.Files].map((a) => [...(a ?? [])].sort((x, y) => new Date(y.Updated) - new Date(x.Updated)))), [vData])
+  return { vData, load, bSearch, sQuery, sText, setText, bAll, setAll, aRows, sPlace }
 }

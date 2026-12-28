@@ -3,6 +3,7 @@
 # =========================
 import base64
 import os
+import re
 import sys
 from functools import lru_cache
 
@@ -29,6 +30,7 @@ class Settings(BaseSettings):
     ALLOWED_EMAILS: str = ""
     RESTORE_EMAILS: str = ""
     FRONTEND_ORIGIN: str = "http://localhost:5190"
+    PUBLIC_BASE_URL: str = ""
     B2_ENDPOINT: str = ""
     B2_BUCKET: str = ""
     B2_KEY_ID: str = ""
@@ -67,6 +69,18 @@ class Settings(BaseSettings):
         if pValue and len(base64.b64decode(pValue, validate=True)) != 32:
             raise ValueError("MASTER_KEY must be 32 bytes in base64")
         return pValue
+
+    @field_validator("PUBLIC_BASE_URL")
+    @classmethod
+    def _check_public(cls, pValue: str) -> str:
+        sUrl = pValue.strip().rstrip("/")
+        if sUrl and not re.fullmatch(r"https?://[A-Za-z0-9.-]+(:\d+)?", sUrl):
+            raise ValueError("PUBLIC_BASE_URL must look like https://simpanaa.vercel.app")
+        return sUrl
+
+    def public_url(self) -> str:
+        """Alamat yang ditulis di link, QR, dan email baru. Kosong = memakai FRONTEND_ORIGIN."""
+        return self.PUBLIC_BASE_URL or self.FRONTEND_ORIGIN.rstrip("/")
 
     def allowed_emails(self) -> set[str]:
         return _emails(self.ALLOWED_EMAILS)

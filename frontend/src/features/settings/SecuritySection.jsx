@@ -7,6 +7,7 @@ import { useAuth } from '../../shared/AuthContext.jsx'
 import PasswordPair from '../../shared/PasswordPair.jsx'
 import { isPasswordValid } from '../../shared/passwordPolicy.js'
 import { usePrefs } from '../../shared/PrefsContext.jsx'
+import { useToast } from '../../shared/Toast.jsx'
 import { Button, Field, Notice, TextButton } from '../../shared/ui.jsx'
 import useAction from '../../shared/useAction.js'
 import NewPin from '../auth/NewPin.jsx'
@@ -58,16 +59,14 @@ function PinForm({ onDone, onCancel }) {
 export default function SecuritySection() {
   const { t } = usePrefs()
   const [sMode, setMode] = useState('') // '' | password | pin
-  const [sDone, setDone] = useState('')
-  const vForm = { onDone: (s) => (setDone(s), setMode('')), onCancel: () => setMode('') }
-  const open = (pMode) => (setDone(''), setMode(pMode))
+  const toast = useToast()
+  const vForm = { onDone: (s) => (toast.success(t(s)), setMode('')), onCancel: () => setMode('') }
   return (
     <Section sTitle={t('security')}>
-      {sDone && <Notice sType="ok">{t(sDone)}</Notice>}
       {!sMode && (
         <div className="flex flex-col items-start">
-          <TextButton onClick={() => open('password')}>{t('changePassword')}</TextButton>
-          <TextButton onClick={() => open('pin')}>{t('changePin')}</TextButton>
+          <TextButton onClick={() => setMode('password')}>{t('changePassword')}</TextButton>
+          <TextButton onClick={() => setMode('pin')}>{t('changePin')}</TextButton>
         </div>
       )}
       {sMode === 'password' && <PasswordForm {...vForm} />}

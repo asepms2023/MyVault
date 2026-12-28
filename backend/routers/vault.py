@@ -244,9 +244,9 @@ def bulk_purge(vBody: BulkTrashIn, vSession: Session = Depends(get_session)):
 @router.get("/activity")
 def activity(cursor: int | None = None, oldest: bool = False, q: str = "", who: str = Query(default="", pattern=r"^(me|other|[0-9]{1,9})?$"),
              kind: Literal["", "VAULT", "ACCOUNT"] = "", since: date | None = None, until: date | None = None,
-             vSession: Session = Depends(get_session)):
+             every: bool = False, vSession: Session = Depends(get_session)):
     return res(1, tr("OK"), activity_service.list_activity(get_db(), vSession.iUserId, cursor, oldest, q[:100], who, kind,
-                                                           *_range(since, until)))
+                                                           *_range(since, until), every))
 
 
 @router.get("/storage")

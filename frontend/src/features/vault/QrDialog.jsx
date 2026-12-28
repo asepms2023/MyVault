@@ -3,19 +3,22 @@
 // =========================
 import QRCode from 'qrcode'
 import { useEffect, useRef, useState } from 'react'
+import { useAuth } from '../../shared/AuthContext.jsx'
 import { copyText } from '../../shared/copyText.js'
 import Modal from '../../shared/Modal.jsx'
 import { usePrefs } from '../../shared/PrefsContext.jsx'
 import { Button, Notice } from '../../shared/ui.jsx'
+import { baseUrl } from '../share/shareText.js'
 import { saveBlob } from './saveBlob.js'
 
-const bTEMP = /^(localhost|127\.|192\.168\.|10\.)|\.vercel\.app$/.test(window.location.hostname)
+const isLocal = (pUrl) => /^https?:\/\/(localhost|127\.|192\.168\.|10\.)/.test(pUrl)
 
 export default function QrDialog({ vItem, onClose }) {
   const { t } = usePrefs()
   const vCanvas = useRef(null)
   const [bCopied, setCopied] = useState(false)
-  const sLink = `${window.location.origin}/o/${vItem.Link}`
+  const sBase = baseUrl(useAuth().vUser)
+  const sLink = `${sBase}/o/${vItem.Link}`
 
   useEffect(() => {
     // Nama ditulis di bawah QR supaya jelas saat ditempel di barang
@@ -27,7 +30,7 @@ export default function QrDialog({ vItem, onClose }) {
       vCtx.fillStyle = '#fff'
       vCtx.fillRect(0, 0, 640, 710)
       vCtx.drawImage(vQr, 0, 0, 640, 640)
-      vCtx.fillStyle = '#16181d'
+      vCtx.fillStyle = '#0f172a'
       vCtx.font = '600 30px system-ui, sans-serif'
       vCtx.textAlign = 'center'
       let sName = vItem.Name
@@ -50,7 +53,7 @@ export default function QrDialog({ vItem, onClose }) {
         <Button sKind="plain" onClick={() => vCanvas.current.toBlob((b) => saveBlob(b, `QR ${vItem.Name}.png`))}>{t('saveQr')}</Button>
       </div>
       <p className="mt-4 text-sm text-muted">{t('qrHint')}</p>
-      {bTEMP && <div className="mt-3"><Notice sType="info">{t('qrTemp')}</Notice></div>}
+      {isLocal(sBase) && <div className="mt-3"><Notice sType="info">{t('qrTemp')}</Notice></div>}
     </Modal>
   )
 }

@@ -2,7 +2,7 @@
 # CADANGAN DATABASE: isi tabel -> JSON -> dipadatkan -> dikunci MASTER_KEY -> disimpan di B2 (folder "b/", atau "b-dev/" untuk database uji coba)
 # - Daftarnya dibaca dari B2, bukan dari database, sehingga tetap terlihat walaupun database hilang.
 # - Jenis: A = otomatis harian, M = dibuat sendiri, R = dibuat tepat sebelum memulihkan.
-# - Disimpan 30 hari. Tiga yang terbaru tidak pernah dihapus, walaupun MyVault lama tidak dibuka.
+# - Disimpan 30 hari. Tiga yang terbaru tidak pernah dihapus, walaupun simpanaa lama tidak dibuka.
 # =========================
 import gzip
 import hashlib
@@ -11,7 +11,6 @@ import logging
 import re
 import secrets
 from datetime import datetime, timedelta, timezone
-from html import escape
 
 from bson import json_util
 
@@ -22,7 +21,7 @@ from core.database import (
     sCOL_AUDITS, sCOL_CONFIGS, sCOL_FILES, sCOL_FOLDERS, sCOL_SEQS, sCOL_SHARES, sCOL_USERS,
 )
 from core.errors import AppError
-from core.i18n import tr
+from core.mailtext import mail_text
 from core.settings import get_settings
 from core.timeutil import now_utc
 from services.auth.mail_prefs import wants
@@ -132,7 +131,7 @@ def make(pDb, pUserId: int) -> dict:
 
 
 # =========================
-# OTOMATIS: sekali sehari saat MyVault dibuka, dan lewat jadwal Vercel (routers/cron.py). Yang gagal dicoba lagi sejam kemudian.
+# OTOMATIS: sekali sehari saat simpanaa dibuka, dan lewat jadwal Vercel (routers/cron.py). Yang gagal dicoba lagi sejam kemudian.
 # =========================
 def maybe_run(pDb) -> None:
     dNow = now_utc()
@@ -173,8 +172,7 @@ def _warn(pDb) -> None:
     for vUser in pDb[sCOL_USERS].find({"BACTIVE": "Y"}):
         notify(pDb, vUser["IUSERID"], "BACKUP_FAILED")
         if wants(vUser, "BACKUP"):
-            sBody = tr("MAIL_BACKUP_BODY", vUser.get("VLANG"), n=nWARN_DAYS)
             try:
-                mailer.send_mail(vUser["VEMAILPRI"], tr("MAIL_BACKUP_SUBJECT", vUser.get("VLANG")), sBody, f"<p>{escape(sBody)}</p>")
+                mailer.send_mail(vUser["VEMAILPRI"], *mail_text("MAIL_BACKUP_SUBJECT", "MAIL_BACKUP_BODY", {"n": nWARN_DAYS}))
             except AppError:  # gagal ke satu orang tidak menghentikan kabar ke yang lain; lonceng tetap memberitahu
                 continue

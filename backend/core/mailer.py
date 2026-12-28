@@ -19,7 +19,7 @@ def send_mail(pTo: str, pSubject: str, pText: str, pHtml: str) -> None:
         raise AppError(503, "MAIL_FAILED")
 
     vMsg = EmailMessage()
-    vMsg["From"] = f"MyVault <{vCfg.GMAIL_SENDER_EMAIL}>"
+    vMsg["From"] = f"simpanaa <{vCfg.GMAIL_SENDER_EMAIL}>"
     vMsg["To"] = pTo
     vMsg["Subject"] = pSubject
     vMsg.set_content(pText)

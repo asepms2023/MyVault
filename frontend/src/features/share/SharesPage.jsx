@@ -1,66 +1,69 @@
 // =========================
 // DIBAGIKAN: permintaan perpanjangan, link aktif, yang berakhir, dan riwayat
 // =========================
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { apiFetch, apiPost } from '../../shared/api.service.js'
+import { apiFetch } from '../../shared/api.service.js'
+import { useAuth } from '../../shared/AuthContext.jsx'
 import { copyText } from '../../shared/copyText.js'
 import { formatDate } from '../../shared/format.js'
 import Icon from '../../shared/Icon.jsx'
+import IconButton from '../../shared/IconButton.jsx'
+import { useMenuPlace } from '../../shared/menuMemory.js'
 import { usePrefs } from '../../shared/PrefsContext.jsx'
-import SafeArt from '../../shared/SafeArt.jsx'
-import { Button, Notice } from '../../shared/ui.jsx'
+import { useSticky } from '../../shared/sticky.js'
+import ColHead from '../../shared/table/ColHead.jsx'
+import Pager from '../../shared/table/Pager.jsx'
+import TableTools from '../../shared/table/TableTools.jsx'
+import useTable from '../../shared/table/useTable.js'
+import { useToast } from '../../shared/Toast.jsx'
+import { Notice } from '../../shared/ui.jsx'
 import useAction from '../../shared/useAction.js'
-import DaysPicker from './DaysPicker.jsx'
-import { shareLink, timeLeft } from './shareText.js'
+import Empty from '../vault/Empty.jsx'
+import RequestCard from './RequestCard.jsx'
+import { daysLeft, shareLink } from './shareText.js'
 
-function RequestCard({ vShare, onDone }) {
-  const { t, sLang } = usePrefs()
-  const { bBusy, sError, run } = useAction()
-  const [nDays, setDays] = useState(7)
-  const send = (pPath, pBody) => run(async () => {
-    await apiPost(`/shares/${vShare.Id}/${pPath}`, pBody)
-    await onDone()
-  })
-  return (
-    <section aria-label={vShare.Title} className="card request">
-      <p className="part-title"><Icon sName="clock" /> {t('requestTitle')}</p>
-      <h2 className="mt-2 font-semibold break-words">{t('asksMore', { name: vShare.Title })}</h2>
-      <p className="mt-1 text-sm text-muted">
-        {formatDate(vShare.Request.At, sLang, true)}. {t(vShare.Request.Email ? 'willTell' : 'noTell', { email: vShare.Request.Email })}
-      </p>
-      <div className="mt-4 space-y-4">
-        <DaysPicker sLabel={t('openAgainFor')} nDays={nDays} onChange={setDays} />
-        <Notice>{sError}</Notice>
-        <div className="flex flex-wrap gap-3">
-          <Button bBusy={bBusy} disabled={Number.isNaN(nDays)} onClick={() => send('days', { days: nDays })}>{t('approve')}</Button>
-          <Button sKind="plain" disabled={bBusy} onClick={() => send('reject')}>{t('decline')}</Button>
-        </div>
-      </div>
-    </section>
-  )
+const aTABS = [['live', 'tabLive', 'noneLive'], ['ended', 'tabEnded', 'noneEnded'], ['gone', 'tabGone', 'noneGone']]
+
+export function LeftPill({ vShare }) {
+  const { t } = usePrefs()
+  if (vShare.State === 'DELETED') return <span className="pill bad">{t('deleted')}</span>
+  if (vShare.State !== 'ACTIVE') return <span className="pill mute">{t('tabEnded')}</span>
+  const n = daysLeft(vShare)
+  return n === null ? <span className="pill warn">{t('noLimit')}</span> : <span className={`pill ${n <= 2 ? 'warn' : 'ok'}`}>{t('daysLeft', { n })}</span>
 }
 
-function ShareRow({ vShare }) {
+function ShareRow({ vShare: v }) {
   const { t, sLang } = usePrefs()
-  const [bCopied, setCopied] = useState(false)
-  const sOpened = vShare.Opened ? t('openedTimes', { n: vShare.Opened, d: formatDate(vShare.LastOpen, sLang, true) }) : t('neverOpened')
-  const sTime = vShare.State === 'DELETED' ? t('deleted') : timeLeft(vShare, t, sLang)
-  const sTone = vShare.State !== 'ACTIVE' ? 'bad' : vShare.Expires ? '' : 'warn'
+  const { vUser } = useAuth()
+  const toast = useToast()
+  const sFor = v.Company || t(v.Type === 'JOB' ? 'forJob' : 'forOther')
+  const sOpened = v.Opened ? t('nTimesOnly', { n: v.Opened }) : t('neverOpened')
+  const sEnds = v.Expires ? formatDate(v.Expires, sLang) : t('noLimit')
   const vBody = (
     <>
-      <span className="thumb thumb-folder"><Icon sName="share" className="thumb-icon" /></span>
-      <span className="min-w-0 flex-1">
-        <span className="item-name">{vShare.Title}</span>
-        <span className="item-sub">{vShare.Gone ? t('madeOn', { d: formatDate(vShare.Created, sLang) }) : t('nVisible', { n: vShare.Shown, m: vShare.Count })}. {sOpened}</span>
-        {!vShare.Gone && <span className={`pill mt-1 ${sTone}`}>{sTime}</span>}
+      <span className="item-main">
+        <span className="thumb thumb-plain"><Icon sName="share" className="thumb-icon" /></span>
+        <span className="item-text">
+          <span className="item-name">{v.Title}</span>
+          <span className="item-sub">
+            <span className="phone-block">{sFor}</span>
+            <span className="phone-block">{v.Opened ? t('openedTimes', { n: v.Opened, d: formatDate(v.LastOpen, sLang, true) }) : sOpened}</span>
+            <span className="laptop-inline">{v.Gone ? t('madeOn', { d: formatDate(v.Created, sLang) }) : t('nVisible', { n: v.Shown, m: v.Count })}</span>
+          </span>
+          {!v.Gone && <span className="phone-block mt-1"><LeftPill vShare={v} /></span>}
+        </span>
       </span>
+      <span className="cell truncate">{sFor}</span>
+      <span className="cell">{sOpened}{v.Opened > 0 && <small>{t('lastOn', { d: formatDate(v.LastOpen, sLang, true) })}</small>}</span>
+      <span className="cell">{sEnds}</span>
+      <span className="cell"><LeftPill vShare={v} /></span>
     </>
   )
   return (
-    <li className="item">
-      {vShare.Gone ? <div className="share-row">{vBody}</div> : <Link to={`/shares/${vShare.Id}`} className="share-row">{vBody}</Link>}
-      {vShare.Token && <Button sKind="plain" className="row-copy" onClick={async () => (await copyText(shareLink(vShare.Token)), setCopied(true))}>{t(bCopied ? 'copied' : 'copyLink')}</Button>}
+    <li className="item share-item">
+      {v.Gone ? <div className="item-link">{vBody}</div> : <Link to={`/shares/${v.Id}`} className="item-link">{vBody}</Link>}
+      {v.Token ? <IconButton sIcon="copy" sLabel={`${t('copyLink')}: ${v.Title}`} onClick={async () => (await copyText(shareLink(v.Token, vUser)), toast.success(t('linkCopied')))} /> : <span className="w-11" />}
     </li>
   )
 }
@@ -69,43 +72,52 @@ export default function SharesPage() {
   const { t } = usePrefs()
   const { sError, runLoad } = useAction()
   const [aShares, setShares] = useState(null)
-  const [sTab, setTab] = useState('live') // live | ended | gone
+  const [sTab, setTab] = useSticky('dibagikan:tab', 'live')
+  useMenuPlace('/shares')
   const load = useCallback(async () => setShares(await apiFetch('/shares')), [])
   useEffect(() => {
     runLoad(load)
   }, [load, runLoad])
 
-  const vTabs = {
+  const vTabs = useMemo(() => ({
     live: (aShares ?? []).filter((v) => v.State === 'ACTIVE'),
     ended: (aShares ?? []).filter((v) => v.State !== 'ACTIVE' && !v.Gone),
     gone: (aShares ?? []).filter((v) => v.Gone),
-  }
-  const aRequests = vTabs.ended.filter((v) => v.Request)
-  const aRows = vTabs[sTab]
+  }), [aShares])
+  const aCols = useMemo(() => [
+    { sKey: 'title', sLabel: t('colItem'), sKind: 'text', get: (v) => v.Title },
+    { sKey: 'for', sLabel: t('colFor'), sKind: 'list', get: (v) => v.Company || t(v.Type === 'JOB' ? 'forJob' : 'forOther') },
+    { sKey: 'opened', sLabel: t('colOpened'), sKind: 'list', get: (v) => (v.Opened ? 'YES' : 'NO'), fmt: (s) => t(`opened${s}`), by: (v) => v.Opened, aSortNames: [t('openedLeast'), t('openedMost')] },
+    { sKey: 'ends', sLabel: t('colEnds'), sKind: 'date', get: (v) => v.Expires },
+    { sKey: 'left', sLabel: t('colLeft'), sKind: null, get: (v) => (v.State === 'ACTIVE' ? daysLeft(v) : null), aSortNames: [t('leftFirst'), t('leftLast')] },
+  ], [t])
+  const vTable = useTable(vTabs[sTab], aCols, `dibagikan:${sTab}`)
   return (
     <>
-      <h1 className="title-page laptop-only">{t('shares')}</h1>
+      <h1 className="title-page">{t('shares')}</h1>
       <p className="mt-1 text-muted">{t('sharesHint')}</p>
-      <div className="mt-4 space-y-4">
-        <Notice>{sError}</Notice>
-        {aRequests.map((v) => <RequestCard key={v.Id} vShare={v} onDone={load} />)}
+      <div className="mt-4 space-y-4 empty:hidden">
+        {sError && <Notice>{sError}</Notice>}
+        {vTabs.ended.filter((v) => v.Request).map((v) => <RequestCard key={v.Id} vShare={v} onDone={load} />)}
       </div>
-      {aShares?.length === 0 && (
-        <div className="card empty">
-          <SafeArt />
-          <p className="mt-6 text-xl font-semibold">{t('sharesEmpty')}</p>
-          <p className="mt-1 max-w-sm text-muted">{t('sharesEmptyNote')}</p>
-        </div>
-      )}
+      {aShares?.length === 0 && <Empty sTitle={t('sharesEmpty')} sNote={t('sharesEmptyNote')} />}
       {aShares?.length > 0 && (
         <>
-          <div className="tabs mt-5">
-            {[['live', 'tabLive'], ['ended', 'tabEnded'], ['gone', 'tabGone']].map(([sKey, sLabel]) => (
-              <button key={sKey} type="button" aria-pressed={sTab === sKey} onClick={() => setTab(sKey)}>{t(sLabel)} <span className="chip-count">({vTabs[sKey].length})</span></button>
-            ))}
+          <div className="seg tabs">
+            {aTABS.map(([sKey, sLabel]) => <button key={sKey} type="button" aria-pressed={sTab === sKey} onClick={() => setTab(sKey)}>{t(sLabel)} <span className="tabular-nums">{vTabs[sKey].length}</span></button>)}
           </div>
           {sTab === 'gone' && <p className="mt-3 text-sm text-muted">{t('goneHint')}</p>}
-          {aRows.length > 0 ? <ul className="card items">{aRows.map((v) => <ShareRow key={v.Id} vShare={v} />)}</ul> : <div className="card empty"><SafeArt /><p className="mt-5 font-semibold">{t(sTab === 'live' ? 'noneLive' : sTab === 'ended' ? 'noneEnded' : 'noneGone')}</p></div>}
+          {!vTabs[sTab].length ? <p className="card none mt-4">{t(aTABS.find(([s]) => s === sTab)[2])}</p> : (
+            <>
+              <TableTools vTable={vTable} sHint={t('searchShares')} />
+              <div className="card items in-shares">
+                <div className="list-head"><div className="cols">{aCols.map((c) => <ColHead key={c.sKey} vTable={vTable} sKey={c.sKey} />)}</div></div>
+                <ul>{vTable.aPage.map((v) => <ShareRow key={v.Id} vShare={v} />)}</ul>
+                {!vTable.aOut.length && <p className="none">{t('noResult')}</p>}
+                <Pager {...vTable.vPager} />
+              </div>
+            </>
+          )}
         </>
       )}
     </>

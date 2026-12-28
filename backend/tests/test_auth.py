@@ -183,8 +183,10 @@ def test_session_expiry_csrf_and_change_password(fnClient, aMails):
     assert c.get("/api/account/devices").status_code == 401
     assert post(d, "/account/password", currentPassword=sPW, newPassword="Pantai-Sawarna5").status_code == 200
     assert d.get("/api/account/devices").status_code == 200
-    r = d.put("/api/account/preferences", json={"theme": "DARK", "lang": "EN", "accent": "#1e88e5"}).json()["Data"]
-    assert (r["Theme"], r["Lang"], r["Accent"]) == ("DARK", "EN", "#1E88E5")
+    r = d.put("/api/account/preferences", json={"theme": "DARK", "lang": "EN", "accent": "#7c3aed"}).json()["Data"]
+    assert (r["Theme"], r["Lang"], r["Accent"]) == ("DARK", "EN", "#7C3AED")
+    r = d.put("/api/account/preferences", json={"theme": "DARK", "lang": "EN", "accent": "#FF4F00"}).json()["Data"]
+    assert r["Accent"] == "#2563EB"  # terlalu terang untuk tulisan putih: kembali ke bawaan
     r = d.put("/api/account/preferences", json={"theme": "DARK", "lang": "EN", "accent": "red;}"})
     assert r.status_code == 422
 

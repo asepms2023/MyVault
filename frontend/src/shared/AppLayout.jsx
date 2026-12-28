@@ -1,68 +1,70 @@
 // =========================
 // KERANGKA APLIKASI
-// - Laptop : logo, Berkas, tema, bahasa, pengaturan, keluar
-// - HP     : tombol menu (laci), judul halaman, tema, bahasa, keluar
+// - Laptop : menu kiri (bisa diciutkan) + bar atas berisi pencarian, bahasa, tema, lonceng
+// - HP     : bar atas ringkas + menu bawah dengan tombol tambah di tengah; menu lain ada di "Lainnya"
 // =========================
 import { useCallback, useState } from 'react'
-import { Link, NavLink, Outlet, useLocation } from 'react-router-dom'
-import Drawer from './Drawer.jsx'
-import Icon from './Icon.jsx'
-import LockWarning from './LockWarning.jsx'
-import Logo from './Logo.jsx'
-import LogoutMenu from './LogoutMenu.jsx'
-import { usePrefs } from './PrefsContext.jsx'
-import { aMAIN_MENU } from './menu.js'
+import { Link, Outlet } from 'react-router-dom'
+import NoticeBell from '../features/notice/NoticeBell.jsx'
+import useCounts from '../features/notice/useCounts.js'
 import { ClipboardProvider } from '../features/vault/ClipboardContext.jsx'
 import { ConflictProvider } from '../features/vault/ConflictContext.jsx'
 import { UploadProvider } from '../features/vault/UploadContext.jsx'
-import NoticeBell from '../features/notice/NoticeBell.jsx'
-import useCounts from '../features/notice/useCounts.js'
-import { IconButton, LangToggle, ThemeToggle } from './Toggles.jsx'
+import Drawer from './Drawer.jsx'
+import LockWarning from './LockWarning.jsx'
+import Logo from './Logo.jsx'
+import LogoutMenu from './LogoutMenu.jsx'
+import useScrollMemory from './scrollMemory.js'
+import { SearchProvider, TopSearch } from './SearchContext.jsx'
+import { BottomNav, SideMenu } from './SideMenu.jsx'
+import { readLocal, writeLocal } from './storage.js'
+import StudioBadge from './StudioBadge.jsx'
+import { LangToggle, ThemeToggle } from './Toggles.jsx'
+
+const sKEY_SLIM = 'MYV_SIDE'
 
 export default function AppLayout() {
-  const { t } = usePrefs()
-  const { pathname } = useLocation()
   const { Unread: nUnread, Requests: nRequests, load: loadCounts } = useCounts()
   const [bDrawer, setDrawer] = useState(false)
+  const [bSlim, setSlim] = useState((readLocal(sKEY_SLIM) ?? (window.innerWidth < 1200 ? 'SLIM' : 'WIDE')) === 'SLIM') // laptop kecil: ikon saja, supaya nama file tidak terpotong
   const closeDrawer = useCallback(() => setDrawer(false), [])
+  useScrollMemory()
+  const slim = () => {
+    writeLocal(sKEY_SLIM, bSlim ? 'WIDE' : 'SLIM')
+    setSlim(!bSlim)
+  }
   return (
-    <div className="screen">
-      <header className="nav">
-        <div className="nav-row">
-          <span className="phone-only min-w-0 items-center gap-1">
-            <IconButton sIcon="menu" sLabel={t('menu')} aria-expanded={bDrawer} onClick={() => setDrawer(true)} />
-            <h1 className="nav-title">{t(pathname.startsWith('/settings') ? 'settings' : pathname === '/notices' ? 'notices' : (aMAIN_MENU.find((v) => v.sPath === pathname || (v.sPath !== '/' && pathname.startsWith(`${v.sPath}/`)))?.sLabel ?? 'files'))}</h1>
-          </span>
-          <Link to="/" className="nav-brand laptop-only">
-            <Logo /> <span className="nav-name">MyVault</span>
-          </Link>
-          <nav className="nav-links laptop-only">
-            {aMAIN_MENU.map((v) => (
-              <NavLink key={v.sPath} to={v.sPath} end className="nav-link"><Icon sName={v.sIcon} />{t(v.sLabel)}{v.sPath === '/shares' && nRequests > 0 && <span className="badge" aria-label={t('nRequests', { n: nRequests })}>{nRequests}</span>}</NavLink>
-            ))}
-          </nav>
-          <span className="nav-right">
-            <ThemeToggle />
-            <LangToggle />
-            <NoticeBell nUnread={nUnread} onChanged={loadCounts} />
-            <NavLink to="/settings" aria-label={t('settings')} title={t('settings')} className="icon-btn laptop-only">
-              <Icon sName="gear" />
-            </NavLink>
-            <LogoutMenu />
-          </span>
+    <SearchProvider>
+      <div className="shell">
+        <SideMenu {...{ nRequests, bSlim }} onSlim={slim} onLogout={<LogoutMenu bUp />} />
+        <div className="shell-main">
+          <header className="nav">
+            <div className="nav-row">
+              <Link to="/" className="phone-only" aria-label="simpanaa"><Logo /></Link>
+              <TopSearch />
+              <span className="nav-right">
+                <span className="laptop-only"><LangToggle /></span>
+                <ThemeToggle />
+                <NoticeBell nUnread={nUnread} onChanged={loadCounts} />
+                <span className="phone-only"><LogoutMenu bAvatar /></span>
+              </span>
+            </div>
+          </header>
+          <LockWarning />
+          <main className="page">
+            <ConflictProvider>
+              <UploadProvider>
+                <ClipboardProvider>
+                  <Outlet context={{ loadCounts }} />
+                </ClipboardProvider>
+              </UploadProvider>
+            </ConflictProvider>
+            <footer className="page-foot phone-only"><StudioBadge /></footer>
+          </main>
         </div>
-      </header>
+      </div>
+      <BottomNav nRequests={nRequests} bMore={bDrawer} onMore={() => setDrawer(true)} />
       <Drawer bOpen={bDrawer} onClose={closeDrawer} nRequests={nRequests} />
-      <LockWarning />
-      <main className="page">
-        <ConflictProvider>
-          <UploadProvider>
-            <ClipboardProvider>
-              <Outlet context={{ loadCounts }} />
-            </ClipboardProvider>
-          </UploadProvider>
-        </ConflictProvider>
-      </main>
-    </div>
+    </SearchProvider>
   )
 }

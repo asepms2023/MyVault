@@ -47,7 +47,7 @@ def main() -> int:
     if not (vCfg.B2_BUCKET and vCfg.B2_KEY_ID and vCfg.B2_APP_KEY):
         print("  ! Isi B2_KEY_ID dan B2_APP_KEY di .env dulu.")
         return 1
-    aOrigins = [s.rstrip("/") for s in (vCfg.FRONTEND_ORIGIN, "http://localhost:5190", *sys.argv[1:])]
+    aOrigins = [s.rstrip("/") for s in (vCfg.FRONTEND_ORIGIN, *filter(None, [vCfg.PUBLIC_BASE_URL]), "http://localhost:5190", *sys.argv[1:])]
     sKeyId, sKey = vCfg.B2_KEY_ID, vCfg.B2_APP_KEY
     for bMaster in (False, True):
         try:

@@ -7,7 +7,8 @@ import { usePrefs } from '../../shared/PrefsContext.jsx'
 const PdfView = lazy(() => import('./PdfView.jsx'))
 const DocxView = lazy(() => import('./DocxView.jsx'))
 const SheetView = lazy(() => import('./SheetView.jsx'))
-const vVIEWS = { pdf: PdfView, docx: DocxView, xlsx: SheetView }
+const SlidesView = lazy(() => import('./SlidesView.jsx'))
+const vVIEWS = { pdf: PdfView, docx: DocxView, xlsx: SheetView, csv: SheetView, pptx: SlidesView }
 
 const nMAX_TEXT = 200_000 // log besar membuat browser berat bila ditampilkan semua
 
@@ -43,12 +44,12 @@ export default function FilePreview({ vFile, vBlob, nZoom, onPage }) {
   const { t } = usePrefs()
   if (!vBlob) return <p className="preview-note">{t('opening')}</p>
   if (vFile.Kind === 'IMAGE') return <ImageView vBlob={vBlob} sName={vFile.Name} />
-  if (['txt', 'log', 'csv'].includes(vFile.Ext)) return <TextView vBlob={vBlob} />
+  if (['txt', 'log'].includes(vFile.Ext)) return <TextView vBlob={vBlob} />
   const View = vVIEWS[vFile.Ext]
   if (View)
     return (
       <Suspense fallback={<p className="preview-note">{t('opening')}</p>}>
-        <View vBlob={vBlob} sName={vFile.Name} nZoom={nZoom} onPage={onPage} />
+        <View vBlob={vBlob} sName={vFile.Name} sExt={vFile.Ext} nZoom={nZoom} onPage={onPage} />
       </Suspense>
     )
   return <p className="preview-note">{t('noPreview')}</p>

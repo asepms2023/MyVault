@@ -8,7 +8,9 @@ import { formatBytes, formatDate } from '../../shared/format.js'
 import BackTitle from '../../shared/BackTitle.jsx'
 import Icon from '../../shared/Icon.jsx'
 import { usePrefs } from '../../shared/PrefsContext.jsx'
-import { Button, Notice } from '../../shared/ui.jsx'
+import { useMenuPlace } from '../../shared/menuMemory.js'
+import { useErrorToast } from '../../shared/Toast.jsx'
+import { Button } from '../../shared/ui.jsx'
 import useAction from '../../shared/useAction.js'
 import ShareDialog from '../share/ShareDialog.jsx'
 import FilePreview from './FilePreview.jsx'
@@ -23,6 +25,8 @@ export default function FilePage() {
   const { bBusy, sError, run, runLoad } = useAction()
   const [bSharing, setSharing] = useState(false)
   const { vFile, vBlob, bFailed, load } = useFile(iFile, runLoad)
+  useErrorToast(vFile ? sError : '')
+  useMenuPlace(vFile ? (vFile.Shared ? '/shared' : '/') : sError ? '/' : null, Boolean(sError && !vFile))
 
   const sBack = vFile?.FolderId ? `/folder/${vFile.FolderId}` : vFile?.Shared ? '/shared' : '/'
   const { act, vDialog } = useItemActions({
@@ -59,7 +63,6 @@ export default function FilePage() {
               </button>
             ))}
           </div>
-          <Notice>{sError}</Notice>
           <dl className="card facts">
             {vFile.Sensitive && <div><dt><Icon sName="shield" className="icon-sm" /></dt><dd>{t('sensitive')}</dd></div>}
             <div><dt>{t('size')}</dt><dd>{formatBytes(vFile.Size, sLang)}</dd></div>

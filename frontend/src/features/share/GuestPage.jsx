@@ -5,12 +5,13 @@
 // =========================
 import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { isHex, sDEFAULT_ACCENT } from '../../shared/accent.js'
+import { safeAccent } from '../../shared/accent.js'
 import { apiFetch } from '../../shared/api.service.js'
 import { formatBytes, formatDate } from '../../shared/format.js'
 import Icon from '../../shared/Icon.jsx'
 import Logo from '../../shared/Logo.jsx'
 import { usePrefs } from '../../shared/PrefsContext.jsx'
+import StudioBadge from '../../shared/StudioBadge.jsx'
 import { LangToggle, ThemeToggle } from '../../shared/Toggles.jsx'
 import { Button, Notice } from '../../shared/ui.jsx'
 import useAction from '../../shared/useAction.js'
@@ -56,15 +57,15 @@ export default function GuestPage() {
   useEffect(() => {
     load()
   }, [load])
-  // Memakai warna pengirim. Bila pengirim mematikannya: warna bawaan MyVault.
+  // Memakai warna pengirim. Bila pengirim mematikannya: warna bawaan simpanaa.
   useEffect(() => {
-    if (vData) setGuestAccent(isHex(vData.Accent) ? vData.Accent : sDEFAULT_ACCENT)
+    if (vData) setGuestAccent(safeAccent(vData.Accent))
     return () => setGuestAccent(null)
   }, [vData, setGuestAccent])
   useEffect(() => {
-    document.title = vData?.Title ?? 'MyVault'
+    document.title = vData?.Title ?? 'simpanaa'
     return () => {
-      document.title = 'MyVault'
+      document.title = 'simpanaa'
     }
   }, [vData])
 
@@ -96,10 +97,10 @@ export default function GuestPage() {
     </>
   )
   return (
-    <div className="screen">
+    <div className="screen guest-screen">
       <header className="nav"><div className={`nav-row ${vNow ? 'guest-nav' : ''}`}>
-        <span className="nav-brand"><Logo /> MyVault</span>
-        <span className="nav-right"><ThemeToggle /><LangToggle /></span>
+        <Logo />
+        <span className="nav-right"><span className="phone-only"><LangToggle bCompact /></span><span className="laptop-only"><LangToggle /></span><ThemeToggle /></span>
       </div></header>
       <main className={`page ${vNow ? 'guest-split' : 'guest'}`}>
         {sError && !vData && (
@@ -123,6 +124,11 @@ export default function GuestPage() {
         )}
         {vNow && <div className="guest-doc"><GuestFile key={vNow.Code} sToken={sToken} vItem={vNow} onGone={gone} /></div>}
       </main>
+      <footer className="guest-foot">
+        <p className="guest-tag">{t('brandLine')}</p>
+        <StudioBadge />
+        {vData?.State === 'ACTIVE' && <p className="mt-2">{t('guestNote')}</p>}
+      </footer>
     </div>
   )
 }

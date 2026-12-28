@@ -26,7 +26,7 @@ nTRUST_DAYS = 180            # perangkat tepercaya yang tidak dipakai 180 hari h
 sSYMBOLS = "@_-!.$#&"
 _reALLOWED = re.compile(r"^[A-Za-z0-9@_\-!.$#&]+$")
 _reREPEAT = re.compile(r"(.)\1{3,}")
-aCOMMON = ("password", "qwerty", "admin123", "12345678", "rahasia", "myvault", "sayang123", "bismillah")
+aCOMMON = ("password", "qwerty", "admin123", "12345678", "rahasia", "myvault", "simpanaa", "sayang123", "bismillah")
 
 
 def check_password_policy(pPassword: str, pUsername: str = "") -> list[str]:

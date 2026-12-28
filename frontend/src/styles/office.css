@@ -1,0 +1,27 @@
+/* =========================
+   EXCEL, CSV, POWERPOINT. Selalu di atas kertas putih supaya warna dari dokumennya tetap benar.
+   ========================= */
+.sheet-view { @apply bg-panel; }
+.sheet { @apply max-h-[72vh] overflow-auto bg-[#fff] text-[#1f2937] outline-none; }
+.viewer .sheet { @apply max-h-[calc(100vh_-_170px)]; }
+.sheet table { @apply border-separate border-spacing-0 text-[0.8125rem]; }
+.sheet td { @apply h-7 min-w-18 max-w-100 overflow-hidden border-r border-b border-r-[#e2e8f0] border-b-[#e2e8f0] py-1 px-2 text-ellipsis whitespace-nowrap align-bottom; }
+.sheet .num { @apply text-right tabular-nums; }
+.sheet th { @apply sticky z-1 border-r border-b border-r-[#cbd5e1] border-b-[#cbd5e1] bg-[#f1f5f9] px-2 font-normal text-[#64748b] text-center; }
+.sheet thead th { @apply top-0 h-7 z-2; }
+.sheet tbody th { @apply left-0 min-w-12; }
+.sheet .corner { @apply left-0 z-3; }
+.sheet-tabs { @apply flex gap-0.5 overflow-x-auto border-t border-t-line bg-sunken px-2; }
+.sheet-tabs button { @apply min-h-10 shrink-0 border-b-2 border-b-transparent px-3.5 text-[0.8125rem] text-muted; }
+.sheet-tabs button[aria-selected="true"] { @apply border-b-accent bg-panel font-semibold text-accent-text; }
+.sheet-view .preview-foot { @apply flex flex-wrap items-center justify-between gap-2 border-t border-t-line; }
+
+.slides { @apply grid gap-3; }
+.slide { @apply relative overflow-hidden rounded-md [box-shadow:0_1px_4px_rgba(15,23,42,0.2)]; }
+.slide-page { @apply absolute top-0 left-0 overflow-hidden [transform-origin:0_0] [font-family:Calibri,Carlito,Arial,sans-serif] leading-[1.15]; }
+.slide-page > * { @apply absolute; }
+.slide-page p { @apply whitespace-pre-wrap wrap-anywhere; }
+.slide-box { @apply flex flex-col px-2 py-1; }
+.slide-dot { @apply inline-block w-[1em] [text-indent:0]; }
+.slide-page table { @apply border-collapse; }
+.slide-page td { @apply border border-[#cbd5e1] px-2 py-1 align-top; }

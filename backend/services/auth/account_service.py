@@ -10,6 +10,7 @@ from core.i18n import norm_lang
 from core.security import hash_pin, hash_secret, is_pin_valid
 from core.timeutil import now_utc
 from services.auth import device_service, otp_service
+from services.auth.accent import safe_accent
 from services.auth.user_common import (
     clean_email, clean_name, clean_username, confirm_password, find_by_email, require_strong_password,
 )
@@ -37,7 +38,7 @@ def update_profile(pDb, pUser: dict, pName: str, pUsername: str, pPassword: str)
 
 def update_preferences(pDb, pUser: dict, pTheme: str, pLang: str, pAccent: str) -> dict:
     return _save(pDb, pUser, {"VTHEME": "DARK" if pTheme == "DARK" else "LIGHT", "VLANG": norm_lang(pLang),
-                              "VACCENT": pAccent.upper()})
+                              "VACCENT": safe_accent(pAccent)})
 
 
 def set_share_color(pDb, pUser: dict, pOn: bool) -> dict:

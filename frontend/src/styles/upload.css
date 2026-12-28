@@ -24,6 +24,7 @@
 /* Naik sedikit bila ada bar tindakan di bawah, supaya tombolnya tidak tertutup */
 body:has(.action-bar) .uploads { @apply bottom-23; }
 
-@media (max-width: 767px) {
-  body:has(.action-bar) .uploads { @apply bottom-35; }
+@media (max-width: 1023px) {
+  .uploads { @apply bottom-[calc(80px_+_env(safe-area-inset-bottom))]; }
+  body:has(.action-bar) .uploads { @apply bottom-54; }
 }

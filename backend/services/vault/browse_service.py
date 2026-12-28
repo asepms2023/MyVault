@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 from core.database import sCOL_FILES, sCOL_FOLDERS
 from core.errors import AppError
 from services.vault.common import (
-    breadcrumbs, get_folder, in_space, show_file, show_folder, user_names, visible,
+    add_where, breadcrumbs, get_folder, in_space, show_file, show_folder, user_names, visible,
 )
 
 nMAX_RESULTS = 1000
@@ -64,11 +64,7 @@ def search(pDb, pUserId: int, pText: str, pKind: str, pSensitive: bool,
         vFolderRule = {**vRule, "$and": [*vRule["$and"], *([{"$or": [{"VFOLDNM": vText}, {"VNOTE": vText}]}] if vText else [])]}
         aFolders = [show_folder(v, vNames) for v in pDb[sCOL_FOLDERS].find(vFolderRule).sort("DUPDATED", -1).limit(nMAX_RESULTS)]
 
-    # Nama folder tempat hasil berada
-    aIds = {x["FolderId"] for x in aFiles} | {x["ParentId"] for x in aFolders}
-    vWhere = {v["IFOLDERID"]: v["VFOLDNM"] for v in pDb[sCOL_FOLDERS].find({"IFOLDERID": {"$in": [i for i in aIds if i]}})}
-    for vItem in aFiles + aFolders:
-        vItem["Where"] = vWhere.get(vItem.get("FolderId") or vItem.get("ParentId"), "")
+    add_where(pDb, aFiles + aFolders)
     _add_counts(pDb, aFolders)
     return {"Folders": aFolders, "Files": aFiles, "Partial": max(len(aFolders), len(aFiles)) >= nMAX_RESULTS}
 

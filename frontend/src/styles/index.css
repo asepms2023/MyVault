@@ -17,6 +17,7 @@
 @import "./vault.css" layer(components);
 @import "./upload.css" layer(components);
 @import "./viewer.css" layer(components);
+@import "./office.css" layer(components);
 @import "./share.css" layer(components);
 @import "./notice.css" layer(components);
 @import "./animation.css" layer(components);

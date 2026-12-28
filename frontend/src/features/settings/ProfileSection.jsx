@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { apiPut } from '../../shared/api.service.js'
 import { useAuth } from '../../shared/AuthContext.jsx'
 import { usePrefs } from '../../shared/PrefsContext.jsx'
+import { useToast } from '../../shared/Toast.jsx'
 import { Button, Field, Notice } from '../../shared/ui.jsx'
 import useAction from '../../shared/useAction.js'
 import Section from './Section.jsx'
@@ -14,20 +15,19 @@ export default function ProfileSection() {
   const [sName, setName] = useState(vUser.DisplayName)
   const [sUsername, setUsername] = useState(vUser.Username)
   const [sPassword, setPassword] = useState('')
-  const [bDone, setDone] = useState(false)
+  const toast = useToast()
   const bNewUsername = sUsername.trim().toLowerCase() !== vUser.Username
   const bChanged = bNewUsername || sName.trim() !== vUser.DisplayName
 
   function submit(e) {
     e.preventDefault()
-    setDone(false)
     run(async () => {
       const vNew = await apiPut('/account/profile', { displayName: sName, username: sUsername, password: sPassword })
       setUser(vNew)
       setName(vNew.DisplayName)
       setUsername(vNew.Username)
       setPassword('')
-      setDone(true)
+      toast.success(t('saved'))
     })
   }
 
@@ -38,7 +38,6 @@ export default function ProfileSection() {
         <Field sLabel={t('username')} sHint={t('usernameHint')} autoCapitalize="none" spellCheck={false} maxLength={30} value={sUsername} onChange={(e) => setUsername(e.target.value)} required />
         {bNewUsername && <Field sLabel={t('usernamePw')} type="password" autoComplete="current-password" value={sPassword} onChange={(e) => setPassword(e.target.value)} required />}
         <Notice>{sError}</Notice>
-        {bDone && !bChanged && <Notice sType="ok">{t('saved')}</Notice>}
         <Button type="submit" bBusy={bBusy} disabled={!bChanged}>{t('save')}</Button>
       </form>
     </Section>

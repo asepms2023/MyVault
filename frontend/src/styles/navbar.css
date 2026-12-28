@@ -1,46 +1,56 @@
 /* =========================
-   NAVBAR, tombol bahasa, menu keluar
+   KERANGKA: menu samping (laptop), bar atas, menu bawah (HP), menu keluar
    ========================= */
+.shell { @apply flex min-h-screen; }
+.shell-main { @apply min-w-0 flex-1; }
+
+.side { @apply sticky top-0 h-screen w-60 shrink-0 flex-col overflow-y-auto border-r border-r-line bg-panel py-4 px-3; }
+.side.laptop-only { @apply flex; }
+.side.slim { @apply w-18 items-center px-2; }
+.side-head { @apply mb-4 flex items-center justify-between gap-1 pl-1; }
+.slim .side-head { @apply flex-col pl-0; }
+.side-head .icon-btn { @apply h-8.5 w-8.5 text-muted; }
+.turned .icon { @apply [transform:scaleX(-1)]; }
+.side-nav { @apply grid gap-0.5; }
+.side-item { @apply flex min-h-10 items-center gap-3 rounded-[10px] px-3 font-medium text-muted; }
+.side-item .badge { @apply ml-auto; }
+.slim .side-item { @apply relative w-11 justify-center px-0; }
+.slim .side-item .badge { @apply absolute -top-1 -right-1; }
+.side-item.active { @apply bg-accent-soft font-semibold text-accent-text; }
+.side-foot { @apply mt-auto grid gap-3.5 pt-6; }
+.side-user { @apply flex items-center gap-2.5 border-t border-t-line pt-3.5 pl-1; }
+.slim .side-user { @apply flex-col pl-0; }
+.side-user small { @apply text-[0.75rem]; }
+.side-foot .studio { @apply pl-1; }
+.meter { @apply block min-h-9 px-1 text-[0.75rem] text-muted; }
+
 .nav { @apply sticky top-0 z-20 border-b border-b-line bg-panel pt-[env(safe-area-inset-top)]; }
+.nav-row { @apply flex h-15 items-center gap-3 px-6; }
+.nav-right { @apply ml-auto flex shrink-0 items-center gap-1; }
+.nav .search { @apply max-w-115; }
+.lang button { @apply min-h-8 px-2.5; }
+.lang-one { @apply mr-1 min-h-9 rounded-[10px] border border-line px-2.5 text-[0.8125rem] font-semibold; }
 
-.nav-row { @apply flex h-15 max-w-300 items-center my-0 mx-auto py-0 px-5; }
-
-.nav-brand { @apply flex min-h-11 items-center gap-3 text-[1.125rem] font-bold; }
-
-.nav-link { @apply flex min-h-11 items-center gap-2 rounded-xl py-0 px-3.5 text-muted; }
-
-.nav-link.active { @apply bg-accent-soft text-accent-text font-semibold; }
-
-.nav-links { @apply flex gap-0.5 ml-5; }
-
-.nav-title { @apply min-w-0 overflow-hidden font-semibold text-ellipsis whitespace-nowrap; }
-
-.nav-right { @apply flex shrink-0 items-center gap-1 ml-auto; }
-
-/* ---- Bahasa (pil seperti di portofolio) ---- */
-.lang-toggle { @apply relative flex border border-line rounded-full bg-sunken p-0.75; }
-
-.lang-toggle button { @apply relative w-8.5 h-8 text-muted text-[12px] font-bold [transition:color_0.25s]; }
-
-.lang-toggle button[aria-pressed="true"] { @apply text-onaccent; }
-
-.lang-thumb {
-  @apply absolute top-0.75 left-0.75 w-8.5 h-8 rounded-full bg-accent
-    [transition:transform_0.3s_cubic-bezier(0.34,1.4,0.64,1)];
+@media (hover: hover) {
+  .side-item:hover:not(.active) { @apply bg-sunken text-ink; }
 }
 
-.lang-thumb.right { @apply [transform:translateX(34px)]; }
+/* ---- Menu bawah (HP) ---- */
+.bottom-nav { @apply fixed right-0 bottom-0 left-0 z-20 h-[calc(64px_+_env(safe-area-inset-bottom))] items-stretch border-t border-t-line bg-panel pb-[env(safe-area-inset-bottom)]; }
+.bottom-item { @apply relative flex min-w-0 flex-1 flex-col items-center justify-center gap-1 text-[0.6875rem] text-muted; }
+.bottom-item .icon { @apply w-5.5; }
+.bottom-item.active { @apply font-semibold text-accent-text; }
+.bottom-item .badge { @apply absolute top-1 left-[calc(50%_+_6px)] px-1.5 text-[0.6875rem]; }
+.bottom-add { @apply -mt-7 grid h-13 w-13 place-items-center rounded-[17px] bg-accent text-onaccent [box-shadow:0_8px_18px_rgba(15,23,42,0.25)]; }
 
 /* ---- Menu keluar ---- */
 .out { @apply relative; }
-
-.out-menu {
-  @apply absolute top-13 right-0 w-72.5 max-w-[calc(100vw_-_24px)] border border-line rounded-2xl bg-panel
-    [box-shadow:0_12px_32px_rgba(0,0,0,0.18)] p-1.5;
-}
-
-.out-item { @apply flex w-full min-h-15 items-center gap-3.5 rounded-xl py-2 px-3 text-left; }
-
+.out-menu { @apply absolute top-12 right-0 z-30 w-72 max-w-[calc(100vw_-_24px)] rounded-2xl border border-line bg-panel p-1.5 [box-shadow:0_12px_32px_rgba(15,23,42,0.18)]; }
+.out.up .out-menu { @apply top-auto bottom-12 left-0 right-auto; }
+.side .out.up .out-menu { @apply fixed bottom-28 left-4; }
+.out-name { @apply mb-1 border-b border-b-line px-3 pt-2 pb-2.5; }
+.out-name small { @apply text-muted; }
+.out-item { @apply flex w-full min-h-14 items-center gap-3.5 rounded-xl py-1.5 px-3 text-left; }
 .out-item .icon { @apply text-muted; }
 .out-item b { @apply block font-semibold; }
 .out-item small { @apply block text-muted text-[0.8125rem]; }

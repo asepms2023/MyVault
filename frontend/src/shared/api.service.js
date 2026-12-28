@@ -43,7 +43,7 @@ export async function apiFetch(pPath, { sMethod = 'GET', vBody } = {}) {
     })
     vJson = await vResponse.json()
   } catch {
-    const sOffline = vState.sLang === 'EN' ? 'Cannot reach the server. Check your connection.' : 'Server tidak bisa dihubungi. Periksa koneksi Anda.'
+    const sOffline = vState.sLang === 'EN' ? 'Cannot reach the server. Check your connection.' : 'Server tidak bisa dihubungi. Periksa koneksi internetnya.'
     throw new ApiError(sOffline, 0, null)
   }
 

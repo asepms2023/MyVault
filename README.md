@@ -1,6 +1,9 @@
-# MyVault
+# simpanaa
 
-Penyimpanan dokumen pribadi (PWA). React + Vite + Tailwind, FastAPI, MongoDB Atlas.
+Brankas dokumen & garansi (PWA). React + Vite + Tailwind, FastAPI, MongoDB Atlas, Backblaze B2. Dikelola oleh AntiasTech.
+
+Dulu bernama MyVault. Nama lama sengaja tetap dipakai di repo, database (`DBMYVLT`, `MYVVAVLT_*`), bucket, kunci B2, dan alamat lama,
+supaya data, link, dan QR yang sudah ada tetap jalan. Jangan diganti.
 
 ## Menjalankan di laptop
 
@@ -31,14 +34,14 @@ Buka http://localhost:5190
 
 ## Kunci utama
 
-`MASTER_KEY` di `backend/.env` membuka semua file. Kalau hilang, file tidak bisa dipulihkan. Simpan salinannya di dua tempat di luar MyVault,
+`MASTER_KEY` di `backend/.env` membuka semua file. Kalau hilang, file tidak bisa dipulihkan. Simpan salinannya di dua tempat di luar simpanaa,
 dan pakai nilai yang sama di Vercel.
 
 ## Cadangan database
 
-Dibuat otomatis sekali sehari saat MyVault dibuka, dikunci dengan `MASTER_KEY`, dan disimpan di B2 selama 30 hari.
+Dibuat otomatis sekali sehari saat simpanaa dibuka, dikunci dengan `MASTER_KEY`, dan disimpan di B2 selama 30 hari.
 
-- **MyVault masih bisa dibuka:** Pengaturan > Penyimpanan > Cadangan database > Pulihkan.
+- **simpanaa masih bisa dibuka:** Pengaturan > Penyimpanan > Cadangan database > Pulihkan.
 - **Database hilang atau tidak bisa masuk:**
   1. Matikan backend.
   2. Bila cluster MongoDB ikut hilang, buat yang baru lalu ganti `MONGODB_URI` di `backend/.env`. Kunci lain jangan diubah.
@@ -59,14 +62,19 @@ Diatur di `MONGODB_DB` pada `backend/.env`. Skrip di laptop memakai database lap
 
 ## Vercel
 
-Dua project dari repo yang sama: `backend` (API) dan `frontend` (layar). Akun Vercel harus milik pembuat commit, karena repo-nya privat.
+Dua project dari repo yang sama: `backend` (API) dan `frontend` (layar). Bila repo privat, akun Vercel harus milik pembuat commit.
 
-1. `python -m scripts.siap_vercel cek`, lalu push ke GitHub (repo **privat**).
+1. `python -m scripts.siap_vercel cek`, lalu push ke GitHub.
 2. Project API: Root Directory `backend`, isi Environment Variables dari `python -m scripts.siap_vercel env https://ALAMAT-FRONTEND`.
 3. `python -m scripts.siap_vercel api https://ALAMAT-BACKEND`, commit, push.
 4. Project layar: Root Directory `frontend`.
 5. Bila alamat layar berbeda dari langkah 2, perbaiki `FRONTEND_ORIGIN` di project API, lalu Redeploy.
 6. `python -m scripts.setup_cors https://ALAMAT-FRONTEND`.
+
+### Alamat baru untuk link
+
+Link dan QR baru memakai `PUBLIC_BASE_URL` (project API). Bila kosong, memakai `FRONTEND_ORIGIN`. Alamat lama tidak perlu dihapus: link lama tetap terbuka.
+Setiap alamat baru wajib didaftarkan dulu dengan `setup_cors`, kalau tidak file tidak bisa diunggah atau dibuka dari sana.
 
 Jadwal harian (cadangan, bersih-bersih, pengingat) ada di `backend/vercel.json`: jam 19.00 UTC = sekitar 02.00-03.00 WIB.
 Aturan keamanan halaman (CSP) ada di `frontend/vercel.json`. Layanan luar yang baru harus ditambahkan di sana.
@@ -78,4 +86,9 @@ Halaman yang berada di dalam halaman lain memakai `shared/BackTitle.jsx` sebagai
 Gambar: `frontend/src/assets` (lihat README di dalamnya). Gaya: hanya Tailwind. Bagian yang dipakai berulang ada di `frontend/src/styles` (satu file per bagian) dengan `@apply`,
 bukan properti CSS biasa. Warna dan animasi ada di `theme.css`.
 Kode aplikasi `MYVVAVLT`. Prefix: `V` teks/objek, `I` ID, `N` angka, `D` tanggal, `B` ya/tidak, `A` daftar, `s` teks di kode, `p` parameter.
+Daftar memakai `shared/table` (judul kolom, filter, halaman). Pemberitahuan memakai `useToast`, pertanyaan sebelum tindakan berisiko memakai `useConfirm`.
+Ingatan tampilan (folder, filter, gulir) ada di `shared/sticky.js` dan dihapus saat keluar. Satu file kode paling banyak 350 baris.
+
+Pembaca Excel, CSV, dan PowerPoint ada di `features/vault/readers`. Semua dibaca di browser; file lama (.xls, .doc, .ppt) hanya bisa diunduh.
+
 Teks layar ada di `frontend/src/i18n/id.js` dan `en.js` (kuncinya harus sama). Teks server ada di `backend/core/i18n.py`.

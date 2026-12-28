@@ -12,8 +12,8 @@ from pymongo import ReturnDocument
 from core.audit import write_audit
 from core.database import sCOL_DEVICES, sCOL_USERS
 from core.errors import AppError
-from core.i18n import tr
 from core.mailer import try_send
+from core.mailtext import mail_text
 from core.security import create_session_token, keyed_hash, new_jti, new_token, nTRUST_DAYS, verify_pin
 from core.sequence import next_seq
 from core.timeutil import now_utc
@@ -104,9 +104,7 @@ def trust_device(pDb, pUser: dict, pDevice: dict, pMark: str | None = None) -> s
     notify(pDb, pUser["IUSERID"], "DEVICE", pDevice["VDEVNM"])
     if not wants(pUser, "DEVICE"):
         return sToken
-    sLang = pUser.get("VLANG")
-    sBody = tr("MAIL_DEV_BODY", sLang, dev=pDevice["VDEVNM"])
-    try_send(pUser["VEMAILPRI"], tr("MAIL_DEV_SUBJECT", sLang), sBody, f"<p>{sBody}</p>")
+    try_send(pUser["VEMAILPRI"], *mail_text("MAIL_DEV_SUBJECT", "MAIL_DEV_BODY", {"dev": pDevice["VDEVNM"]}))
     return sToken
 
 

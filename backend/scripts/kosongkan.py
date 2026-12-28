@@ -1,5 +1,5 @@
 # =========================
-# KOSONGKAN DATA PERCOBAAN, sekali saja, sebelum MyVault dipakai sungguhan
+# KOSONGKAN DATA PERCOBAAN, sekali saja, sebelum simpanaa dipakai sungguhan
 # Dihapus : semua file (termasuk isinya di B2), folder, link, notifikasi, aktivitas, dan cadangan database ini.
 # Tetap   : akun, password, PIN, perangkat tepercaya, dan pengaturan.
 # Setelah berhasil, database ini ditandai sudah dipakai dan perintah ini menolak dijalankan lagi.
@@ -11,7 +11,8 @@ from pymongo.errors import PyMongoError
 
 from core import cipher, objectstore
 from core.database import (
-    get_db, sCOL_AUDITS, sCOL_CONFIGS, sCOL_FILES, sCOL_FOLDERS, sCOL_NOTICES, sCOL_OTPS, sCOL_SHARES, sCOL_USERS,
+    get_db, sCOL_AUDITS, sCOL_CONFIGS, sCOL_FILES, sCOL_FOLDERS, sCOL_LOGSHARES, sCOL_NOTICES, sCOL_OTPS, sCOL_SHARES,
+    sCOL_USERS,
 )
 from core.errors import AppError
 from core.i18n import tr
@@ -55,7 +56,7 @@ def main() -> int:
             return 1
         for v in aBackups:
             objectstore.delete_object(backup_service.path(v["Name"]))
-        for sCol in (sCOL_FOLDERS, sCOL_NOTICES, sCOL_AUDITS, sCOL_OTPS):
+        for sCol in (sCOL_FOLDERS, sCOL_NOTICES, sCOL_AUDITS, sCOL_OTPS, sCOL_LOGSHARES):
             vDb[sCol].delete_many({})
         vDb[sCOL_CONFIGS].update_one({"ICONFIGID": 0}, {"$set": {"DEMPTIED": now_utc()},
                                                         "$unset": {"DLASTBACKUP": "", "DBACKUPTRY": "", "DBACKUPWARN": "", "DBACKUPSINCE": ""}})

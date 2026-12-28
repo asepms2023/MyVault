@@ -1,6 +1,6 @@
 # =========================
 # PULIHKAN SELURUH DATABASE dari cadangan. Dipakai bila database hilang, kosong, atau tidak bisa dipakai masuk.
-# Bila MyVault masih bisa dibuka, pakai tombol di Pengaturan > Penyimpanan, karena lebih ringan akibatnya.
+# Bila simpanaa masih bisa dibuka, pakai tombol di Pengaturan > Penyimpanan, karena lebih ringan akibatnya.
 # Matikan backend dulu, lalu jalankan dari folder backend:
 #   python -m scripts.pulihkan                       (memilih dari daftar di B2)
 #   python -m scripts.pulihkan "D:\\cadangan\\xxx.myv"   (dari file yang pernah diunduh)
@@ -110,7 +110,7 @@ def main() -> int:
         if vCheck["NewJwt"]:
             print("\n  ! JWT_SECRET_KEY berbeda dari saat dicadangkan: PIN harus dibuat ulang setelah masuk.")
         print("\nAkibatnya:")
-        print("  - Semua data MyVault SEMUA PENGGUNA diganti dengan isi cadangan ini.")
+        print("  - Semua data simpanaa SEMUA PENGGUNA diganti dengan isi cadangan ini.")
         print("  - Password kembali seperti pada tanggal cadangan, dan semua orang harus masuk ulang.")
         print("  - Link yang aktif pada tanggal itu bisa dibuka lagi. Periksa halaman Dibagikan setelahnya.")
         if nUsers:

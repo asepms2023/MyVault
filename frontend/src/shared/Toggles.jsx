@@ -1,21 +1,19 @@
 // =========================
-// TOMBOL TEMA & BAHASA (navbar), gaya pil seperti di portofolio
+// TOMBOL TEMA & BAHASA (navbar)
 // =========================
-import Icon from './Icon.jsx'
+import IconButton from './IconButton.jsx'
 import { usePrefs } from './PrefsContext.jsx'
+import useLang from './useLang.js'
 import useSavePrefs from './useSavePrefs.js'
 
-export function LangToggle() {
+export function LangToggle({ bCompact = false }) {
   const { sLang } = usePrefs()
-  const { save } = useSavePrefs()
+  const change = useLang()
+  const sOther = sLang === 'EN' ? 'ID' : 'EN'
+  if (bCompact) return <button type="button" className="lang-one" aria-label={sOther === 'EN' ? 'English' : 'Bahasa Indonesia'} onClick={() => change(sOther)}>{sOther}</button>
   return (
-    <div role="group" aria-label="Bahasa / Language" className="lang-toggle">
-      <span aria-hidden="true" className={`lang-thumb ${sLang === 'EN' ? 'right' : ''}`} />
-      {['ID', 'EN'].map((s) => (
-        <button key={s} type="button" aria-pressed={sLang === s} onClick={() => sLang !== s && save({ lang: s })}>
-          {s}
-        </button>
-      ))}
+    <div role="group" aria-label="Bahasa / Language" className="seg lang">
+      {['ID', 'EN'].map((s) => <button key={s} type="button" aria-pressed={sLang === s} onClick={() => change(s)}>{s}</button>)}
     </div>
   )
 }
@@ -25,12 +23,4 @@ export function ThemeToggle() {
   const { save } = useSavePrefs()
   const bDark = sTheme === 'DARK'
   return <IconButton sIcon={bDark ? 'sun' : 'moon'} sLabel={t(bDark ? 'toLight' : 'toDark')} onClick={() => save({ theme: bDark ? 'LIGHT' : 'DARK' })} />
-}
-
-export function IconButton({ sIcon, sLabel, ...vProps }) {
-  return (
-    <button type="button" aria-label={sLabel} title={sLabel} className="icon-btn" {...vProps}>
-      <Icon sName={sIcon} />
-    </button>
-  )
 }

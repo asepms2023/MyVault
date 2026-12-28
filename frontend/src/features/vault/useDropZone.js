@@ -21,7 +21,7 @@ export default function useDropZone(pOnDrop) {
     const over = (e) => isFiles(e) && e.preventDefault()
     const drop = (e) => {
       if (!isFiles(e)) return
-      e.preventDefault() // tanpa ini browser membuka file tersebut dan meninggalkan MyVault
+      e.preventDefault() // tanpa ini browser membuka file tersebut dan meninggalkan simpanaa
       nDepth = 0
       setOver(false)
       if (!document.querySelector('.modal')) fnDrop.current(e.dataTransfer)

@@ -10,7 +10,9 @@ from core.audit import write_audit
 from core.database import sCOL_USERS
 from core.errors import AppError
 from core.security import check_password_policy, verify_secret
+from core.settings import get_settings
 from core.timeutil import now_utc
+from services.auth.accent import safe_accent
 from services.auth.mail_prefs import mail_settings
 
 nMAX_FAIL = 5
@@ -31,7 +33,8 @@ def public_user(pUser: dict) -> dict:
         "Lang": pUser.get("VLANG") or "ID",
         "Mails": mail_settings(pUser),
         "ShareColor": pUser.get("BSHARECOLOR") != "N",
-        "Accent": pUser.get("VACCENT") or "#FF4F00",
+        "BaseUrl": get_settings().PUBLIC_BASE_URL,
+        "Accent": safe_accent(pUser.get("VACCENT")),
     }
 
 

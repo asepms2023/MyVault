@@ -1,6 +1,7 @@
 // Gambar kecil (dibuka di browser) atau ikon jenis file
 import { useEffect, useState } from 'react'
 import Icon from '../../shared/Icon.jsx'
+import FolderArt from './FolderArt.jsx'
 import { fetchDecrypted } from './vaultCrypto.js'
 
 const vTONES = { pdf: 'red', doc: 'blue', docx: 'blue', xls: 'green', xlsx: 'green', csv: 'green', ppt: 'gold', pptx: 'gold' }
@@ -27,10 +28,11 @@ export default function Thumb({ vItem, bFolder }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sObject])
+  if (bFolder && vItem.Type !== 'SHARE') return <span className="thumb thumb-folder"><FolderArt className="w-9" />{vItem.Shared && <span className="thumb-both"><Icon sName="users" className="icon-xs" /></span>}</span>
   if (sUrl) return <img src={sUrl} alt="" draggable={false} className="thumb" />
   return (
-    <span aria-hidden="true" className={`thumb ${bFolder ? 'thumb-folder' : `thumb-${vTONES[vItem.Ext] ?? 'plain'}`}`}>
-      <Icon sName={bFolder ? (vItem.Type === 'SHARE' ? 'share' : vItem.Shared ? 'users' : 'folder') : 'file'} className="thumb-icon" />
+    <span aria-hidden="true" className={`thumb thumb-${bFolder ? 'plain' : (vTONES[vItem.Ext] ?? 'plain')}`}>
+      <Icon sName={bFolder ? 'share' : 'file'} className="thumb-icon" />
       {!bFolder && <span className="thumb-ext">{vItem.Ext}</span>}
     </span>
   )

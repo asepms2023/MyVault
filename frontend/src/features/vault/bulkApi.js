@@ -19,5 +19,6 @@ export async function bulkSend(pAction, pRefs, pTarget = {}) {
       vTotal.Errors.push(vErr.message)
     }
   }
+  if (pAction === 'purge') window.dispatchEvent(new Event('storage-changed'))
   return { ...vTotal, Errors: [...new Set(vTotal.Errors)] }
 }

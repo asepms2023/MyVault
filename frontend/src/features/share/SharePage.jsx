@@ -10,10 +10,14 @@ import Icon from '../../shared/Icon.jsx'
 import Modal from '../../shared/Modal.jsx'
 import PopMenu from '../../shared/PopMenu.jsx'
 import { usePrefs } from '../../shared/PrefsContext.jsx'
-import { IconButton } from '../../shared/Toggles.jsx'
-import { Button, Field, Notice, TextButton } from '../../shared/ui.jsx'
+import IconButton from '../../shared/IconButton.jsx'
+import { useConfirm } from '../../shared/Confirm.jsx'
+import { useMenuPlace } from '../../shared/menuMemory.js'
+import { useErrorToast, useToast } from '../../shared/Toast.jsx'
+import { Button, Field, Notice } from '../../shared/ui.jsx'
 import useAction from '../../shared/useAction.js'
 import Thumb from '../vault/Thumb.jsx'
+import AccessHistory from './AccessHistory.jsx'
 import DaysPicker from './DaysPicker.jsx'
 import ShareLink from './ShareLink.jsx'
 import { timeLeft } from './shareText.js'
@@ -55,7 +59,10 @@ export default function SharePage() {
   const { bBusy, sError, run, runLoad } = useAction()
   const [vShare, setShare] = useState(null)
   const [vOpen, setOpen] = useState(null) // { sName, vFile }
-  const [sDone, setDone] = useState('')
+  const toast = useToast()
+  const ask = useConfirm()
+  useErrorToast(vShare ? sError : '')
+  useMenuPlace('/shares', Boolean(sError && !vShare))
 
   const load = useCallback(async () => setShare(await apiFetch(`/shares/${iShare}`)), [iShare])
   useEffect(() => {
@@ -76,13 +83,22 @@ export default function SharePage() {
   const saveFile = async (pFile, pChange) => setShare(await apiPut(`${sPath}/files/${pFile.Id}`, { shown: pFile.Shown, name: pFile.Name, ...pChange }))
   const toggle = (pFile) => run(async () => {
     await saveFile(pFile, { shown: !pFile.Shown })
-    setDone(t(pFile.Shown ? 'nowHidden' : 'nowShown', { name: pFile.Name }))
+    toast.success(t(pFile.Shown ? 'nowHidden' : 'nowShown', { name: pFile.Name }))
   })
-  const remove = (pFile) => run(async () => setShare(await apiPost(`${sPath}/files/${pFile.Id}/remove`)))
-  const trash = () => run(async () => {
-    await apiPost('/vault/trash', { kind: 'SHARE', id: vShare.Id })
-    vNavigate('/shares', { replace: true })
-  })
+  const remove = async (pFile) => {
+    if (await ask({ sTitle: t('takeOutAsk', { name: pFile.Name }), sBody: t('takeOutText'), sOk: t('takeOut'), bDanger: true })) run(async () => setShare(await apiPost(`${sPath}/files/${pFile.Id}/remove`)))
+  }
+  const endNow = async () => {
+    if (await ask({ sTitle: t('endNowAsk'), sBody: t('endNowText'), sOk: t('endNow'), bDanger: true })) run(async () => (setShare(await apiPost(`${sPath}/end`)), toast.success(t('linkEnded'))))
+  }
+  const trash = async () => {
+    if (!(await ask({ sTitle: t('deleteLinkAsk'), sBody: t('deleteLinkText'), sOk: t('deleteLink'), bDanger: true }))) return
+    run(async () => {
+      await apiPost('/vault/trash', { kind: 'SHARE', id: vShare.Id })
+      toast.success(t('trashed', { name: vShare.Title }))
+      vNavigate('/shares', { replace: true })
+    })
+  }
 
   return (
     <>
@@ -91,10 +107,6 @@ export default function SharePage() {
         <span className={`pill ${bLive ? 'ok' : 'bad'}`}>{t(bLive ? 'tabLive' : vShare.State === 'ENDED' ? 'tabEnded' : 'deleted')}</span>
         {vShare.State !== 'DELETED' && <span className={`pill ${vShare.Expires ? '' : 'warn'}`}><Icon sName="clock" className="icon-sm" />{timeLeft(vShare, t, sLang)}</span>}
         <span className="pill mute"><Icon sName="eye" className="icon-sm" />{vShare.Opened ? t('openedTimes', { n: vShare.Opened, d: formatDate(vShare.LastOpen, sLang, true) }) : t('neverOpened')}</span>
-      </div>
-      <div className="mt-3 space-y-3">
-        <Notice>{sError}</Notice>
-        {sDone && <Notice sType="ok">{sDone}</Notice>}
       </div>
       <div className="file-view">
         <section className="card p-5">
@@ -132,33 +144,16 @@ export default function SharePage() {
             <h2 className="px-3 pb-1 pt-3 font-semibold">{t('manageTitle')}</h2>
             {vShare.State !== 'DELETED' && <button type="button" onClick={() => setOpen({ sName: 'days' })} className="menu-item"><Icon sName="clock" /> {t('changeTime')}</button>}
             <button type="button" onClick={() => setOpen({ sName: 'title' })} className="menu-item"><Icon sName="edit" /> {t('rename')}</button>
-            {bLive && <button type="button" disabled={bBusy} onClick={() => setOpen({ sName: 'end' })} className="menu-item"><Icon sName="lock" /> {t('endNow')}</button>}
-            {bLive && <button type="button" disabled={bBusy} onClick={() => setOpen({ sName: 'trash' })} className="menu-item danger"><Icon sName="trash" /> {t('deleteLink')}</button>}
+            {bLive && <button type="button" disabled={bBusy} onClick={endNow} className="menu-item"><Icon sName="lock" /> {t('endNow')}</button>}
+            {bLive && <button type="button" disabled={bBusy} onClick={trash} className="menu-item danger"><Icon sName="trash" /> {t('deleteLink')}</button>}
           </div>
           {!bLive && <p className="text-sm text-muted">{t('inTrash')} <Link to="/trash" className="underline">{t('trash')}</Link></p>}
         </aside>
       </div>
+      <AccessHistory iShare={vShare.Id} nOpened={vShare.Opened} />
       {vOpen?.sName === 'days' && <DaysDialog onClose={close} onSave={async (n) => (setShare(await apiPost(`${sPath}/days`, { days: n })), close())} />}
       {vOpen?.sName === 'title' && <NameDialog sTitle={t('rename')} sStart={vShare.Title} onClose={close} onSave={async (s) => (setShare(await apiPut(sPath, { title: s })), close())} />}
       {vOpen?.sName === 'file' && <NameDialog sTitle={t('rename')} sStart={vOpen.vFile.Name.slice(0, -vOpen.vFile.Ext.length - 1)} sExt={`.${vOpen.vFile.Ext}`} onClose={close} onSave={async (s) => (await saveFile(vOpen.vFile, { name: s }), close())} />}
-      {vOpen?.sName === 'end' && (
-        <Modal sTitle={t('endNowAsk')} onClose={close}>
-          <p>{t('endNowText')}</p>
-          <div className="mt-5 flex flex-wrap items-center justify-end gap-3">
-            <TextButton onClick={close}>{t('cancel')}</TextButton>
-            <Button bBusy={bBusy} onClick={() => run(async () => (setShare(await apiPost(`${sPath}/end`)), close()))}>{t('endNow')}</Button>
-          </div>
-        </Modal>
-      )}
-      {vOpen?.sName === 'trash' && (
-        <Modal sTitle={t('deleteLinkAsk')} onClose={close}>
-          <p>{t('deleteLinkText')}</p>
-          <div className="mt-5 flex flex-wrap items-center justify-end gap-3">
-            <TextButton onClick={close}>{t('cancel')}</TextButton>
-            <Button sKind="danger" bBusy={bBusy} onClick={trash}>{t('deleteLink')}</Button>
-          </div>
-        </Modal>
-      )}
     </>
   )
 }

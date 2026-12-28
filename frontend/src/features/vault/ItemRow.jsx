@@ -7,7 +7,8 @@ import { formatBytes, formatDate } from '../../shared/format.js'
 import Icon from '../../shared/Icon.jsx'
 import PopMenu from '../../shared/PopMenu.jsx'
 import { usePrefs } from '../../shared/PrefsContext.jsx'
-import { IconButton } from '../../shared/Toggles.jsx'
+import IconButton from '../../shared/IconButton.jsx'
+import { kindOf } from './fileColumns.js'
 import Thumb from './Thumb.jsx'
 
 export const sDRAG = 'application/x-myvault'
@@ -18,6 +19,7 @@ export default function ItemRow({ vItem, bFolder, bPicked, bPicking, bFaded, onP
   const act = (pName) => () => onAction(pName, vItem, bFolder)
 
   const sSize = bFolder ? t('nItems', { n: vItem.Count ?? 0 }) : formatBytes(vItem.Size, sLang)
+  const aInfo = [vItem.Shared && t('by', { name: vItem.Owner }), vItem.Where !== undefined && (vItem.Where || t(vItem.Shared ? 'titleShared' : 'titleMine'))].filter(Boolean)
   const vTag = <span className="tag"><Icon sName="shield" className="icon-sm" />{t('sensitive')}</span>
 
   const vDrop = bFolder && {
@@ -39,7 +41,7 @@ export default function ItemRow({ vItem, bFolder, bPicked, bPicking, bFaded, onP
 
   return (
     <li
-      className={`item ${bOver ? 'over' : ''} ${bPicked ? 'picked' : ''} ${bPicking ? 'picking' : ''} ${bFaded ? 'faded' : ''}`}
+      className={`item ${bFolder ? 'is-folder' : ''} ${bOver ? 'over' : ''} ${bPicked ? 'picked' : ''} ${bPicking ? 'picking' : ''} ${bFaded ? 'faded' : ''}`}
       draggable
       onDragStart={(e) => {
         e.dataTransfer.setData(sDRAG, JSON.stringify(getDrag()))
@@ -56,7 +58,7 @@ export default function ItemRow({ vItem, bFolder, bPicked, bPicking, bFaded, onP
         className="item-link"
         onClick={(e) => {
           // Ctrl/Shift+klik memilih; di HP, setelah mulai memilih, ketukan ikut memilih
-          const bPhonePick = bPicking && window.matchMedia('(max-width: 767px)').matches
+          const bPhonePick = bPicking && window.matchMedia('(max-width: 1023px)').matches
           if (!e.ctrlKey && !e.metaKey && !e.shiftKey && !bPhonePick) return
           e.preventDefault()
           onPick(e.shiftKey)
@@ -71,15 +73,13 @@ export default function ItemRow({ vItem, bFolder, bPicked, bPicking, bFaded, onP
                 {vItem.Sensitive && vTag}
                 {sSize}, {formatDate(vItem.Updated, sLang)}
               </span>
-              <span className="laptop-inline">{bFolder ? t('kindOneFOLDER') : `${t(`kindOne${vItem.Kind}`)} ${vItem.Ext.toUpperCase()}`.replace('PDF PDF', 'PDF')}</span>
-              {vItem.Shared && `, ${t('by', { name: vItem.Owner })}`}
-              {vItem.Where !== undefined && `, ${vItem.Where || t(vItem.Shared ? 'titleShared' : 'titleMine')}`}
-    
+              {aInfo.length > 0 && <span className="item-info">{aInfo.join(', ')}</span>}
+            </span>
           </span>
         </span>
-        </span>
-        <span className="cell">{formatDate(vItem.Updated, sLang, true)}</span>
+        <span className="cell">{t(`type${kindOf({ vItem, bFolder })}`)}</span>
         <span className="cell">{sSize}</span>
+        <span className="cell">{formatDate(vItem.Updated, sLang)}</span>
         <span className="cell">{vItem.Sensitive && vTag}</span>
       </Link>
       <span className="row-share"><IconButton sIcon="share" sLabel={`${t('share')}: ${vItem.Name}`} onClick={act('share')} /></span>

@@ -24,7 +24,7 @@ export default function LoginPage({ onBack }) {
   }
 
   return (
-    <AuthLayout bArt sTitle={t('signIn')}>
+    <AuthLayout bArt sTitle={t('signIn')} sHint={t('tagline')}>
       <form onSubmit={submit} className="space-y-5">
         {vLocation.state?.bReset && <Notice sType="ok">{t('resetDone')}</Notice>}
         {bIdle && !vLocation.state?.bReset && <Notice sType="info">{t('endedIdle')}</Notice>}

@@ -102,6 +102,14 @@ def show_file(pFile: dict, pNames: dict, pThumb: bool = True) -> dict:
     return vOut
 
 
+def add_where(pDb, pItems: list[dict]) -> None:
+    """Nama folder tempat berkas berada (kosong = halaman utama)."""
+    aIds = {i for v in pItems if (i := v.get("FolderId") or v.get("ParentId"))}
+    vWhere = {v["IFOLDERID"]: v["VFOLDNM"] for v in pDb[sCOL_FOLDERS].find({"IFOLDERID": {"$in": list(aIds)}})}
+    for v in pItems:
+        v["Where"] = vWhere.get(v.get("FolderId") or v.get("ParentId"), "")
+
+
 def file_key(pFile: dict) -> str:
     return cipher.unwrap_key(pFile["VKEYENC"], pFile["VOBJKEY"])
 

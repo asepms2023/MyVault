@@ -1,5 +1,5 @@
 // =========================
-// KONFIGURASI VITE (FRONTEND MyVault)
+// KONFIGURASI VITE (FRONTEND simpanaa)
 // =========================
 import { readdirSync, readFileSync } from 'node:fs'
 import { basename } from 'node:path'
@@ -80,17 +80,20 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'apple-touch-icon.png', 'theme.js'],
       manifest: {
-        name: 'MyVault',
-        short_name: 'MyVault',
-        description: 'Penyimpanan dokumen pribadi',
-        theme_color: '#F5F6F8',
-        background_color: '#F5F6F8',
+        name: 'simpanaa',
+        short_name: 'simpanaa',
+        description: 'Brankas dokumen & garansi',
+        lang: 'id',
+        id: '/',
+        theme_color: '#FFFFFF',
+        background_color: '#0F172A',
         display: 'standalone',
         start_url: '/',
         icons: [
           { src: 'pwa-192.png', sizes: '192x192', type: 'image/png' },
           { src: 'pwa-512.png', sizes: '512x512', type: 'image/png' },
           { src: 'pwa-maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+          { src: 'pwa-monochrome-512.png', sizes: '512x512', type: 'image/png', purpose: 'monochrome' },
         ],
       },
       workbox: {

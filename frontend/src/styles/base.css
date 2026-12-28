@@ -6,7 +6,7 @@ body,
 #root { @apply min-h-full; }
 
 body {
-  @apply bg-page text-ink [font-family:system-ui,-apple-system,"Segoe_UI",Roboto,sans-serif]
+  @apply bg-page text-ink text-[0.9375rem] [font-family:"Segoe_UI",Inter,system-ui,-apple-system,Roboto,sans-serif]
     [-webkit-tap-highlight-color:transparent];
 }
 
@@ -25,13 +25,49 @@ button:not(:disabled) { @apply cursor-pointer; }
 
 .icon-sm { @apply w-4 shrink-0; }
 
-.logo { @apply w-9 shrink-0; }
+.icon-xs { @apply w-3.5 shrink-0; }
 
-.title-page { @apply text-[1.875rem] leading-[1.15] font-bold tracking-[-0.02em]; }
+.logo-row { @apply block h-10 w-auto shrink-0; }
+.logo-icon { @apply block h-9 w-auto; }
+.logo-full { @apply block h-80 w-auto max-w-full; }
 
-.card { @apply border border-line rounded-3xl bg-panel; }
+.studio { @apply inline-flex items-center gap-1.5 text-[0.75rem] text-muted; }
+.studio-logo { @apply block h-4.5 text-ink; }
+.studio-logo svg { @apply block h-full w-auto; }
+.studio-mark { @apply mx-auto h-5 w-auto; }
+.studio.on-dark { @apply text-[#94a3b8]; }
+.studio.on-dark .studio-logo { @apply text-[#fff]; }
 
-.notice { @apply rounded-xl bg-sunken py-3 px-4; }
+.avatar { @apply grid h-9 w-9 shrink-0 place-items-center rounded-full bg-[#1e293b] text-[#fff] text-[0.8125rem] font-semibold; }
+:root[data-theme="dark"] .avatar { @apply bg-[#33415e]; }
+.avatar.small { @apply h-7 w-7 text-[0.6875rem]; }
+.avatar.other,
+:root[data-theme="dark"] .avatar.other { @apply bg-[#0b7a5a]; }
 
-.notice-error { @apply text-danger; }
-.notice-ok { @apply text-success; }
+.title-page { @apply text-[1.375rem] leading-[1.25] font-bold tracking-[-0.01em]; }
+
+.card { @apply border border-line rounded-2xl bg-panel [box-shadow:var(--shade)]; }
+
+/* Pilihan berdampingan: tab, bahasa, tampilan */
+.seg { @apply inline-flex max-w-full gap-0.5 rounded-xl bg-sunken p-0.75; }
+.seg button { @apply flex min-h-9 shrink-0 items-center justify-center gap-1.5 rounded-[9px] px-3 text-[0.8125rem] font-semibold text-muted; }
+.seg button[aria-pressed="true"] { @apply bg-panel text-accent-text [box-shadow:0_1px_3px_rgba(15,23,42,0.14)]; }
+:root[data-theme="dark"] .seg button[aria-pressed="true"] { @apply bg-[#2c3a5c]; }
+.seg.tabs { @apply mt-4 overflow-x-auto; }
+
+/* Pemberitahuan proses */
+.toasts { @apply pointer-events-none fixed top-[max(12px,env(safe-area-inset-top))] right-4 z-80 grid w-[min(380px,calc(100vw_-_32px))] justify-items-end gap-2; }
+.toast { @apply pointer-events-auto flex max-w-full items-center gap-2.5 rounded-xl border border-l-4 border-line bg-panel py-2.5 pr-3 pl-3.5 font-medium [box-shadow:0_10px_30px_rgba(15,23,42,0.2)] [animation:drop_0.14s_ease-out]; }
+.toast-ok { @apply border-l-success; }
+.toast-ok > .icon { @apply text-success; }
+.toast-error { @apply border-l-danger; }
+.toast-error > .icon { @apply text-danger; }
+.toast .icon-btn { @apply -my-1 -mr-1.5 h-9 w-9; }
+.toast-act { @apply min-h-9 shrink-0 rounded-lg px-2 font-semibold text-accent-text; }
+
+.none { @apply py-10 px-4 text-center text-muted; }
+
+.notice { @apply rounded-xl bg-sunken py-2.5 px-3.5; }
+
+.notice-error { @apply bg-danger-soft text-danger; }
+.notice-ok { @apply bg-success-soft text-success; }

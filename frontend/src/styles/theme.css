@@ -1,34 +1,44 @@
 /* =========================
    WARNA (terang = default, gelap)
-   --accent* dan --onaccent diganti oleh shared/accent.js sesuai pilihan warna pengguna.
+   Merah, kuning, dan hijau dikunci: artinya sama untuk semua orang. --accent* diganti oleh shared/accent.js sesuai pilihan warna pengguna.
    ========================= */
 :root {
   color-scheme: light;
-  --bg: #f5f6f8;
+  --bg: #f4f6f9;
   --panel: #ffffff;
-  --sunken: #eceef2;
-  --ink: #16181d;
-  --muted: #59606c;
-  --line: #dde0e6;
-  --danger: #b3261e;
-  --success: #1b6e3c;
-  --accent: #ff4f00;
-  --onaccent: #16181d;
-  --accent-text: #bf3b00;
-  --accent-soft: #ffe6db;
-  --accent-mid: #ffaf8c;
+  --sunken: #eef1f5;
+  --ink: #0f172a;
+  --muted: #5b6b82;
+  --line: #dfe5ed;
+  --danger: #c81e1e;
+  --danger-soft: #fef2f2;
+  --warn: #9a4a06;
+  --warn-soft: #fff4de;
+  --success: #047857;
+  --success-soft: #e8faf3;
+  --accent: #2563eb;
+  --onaccent: #ffffff;
+  --accent-text: #2563eb;
+  --accent-soft: #ebf1fd;
+  --accent-mid: #9db9f6;
+  --shade: 0 1px 2px rgba(15, 23, 42, 0.04), 0 4px 16px rgba(15, 23, 42, 0.05);
 }
 
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --bg: #131417;
-  --panel: #1d1f24;
-  --sunken: #282b31;
-  --ink: #f2f3f5;
-  --muted: #a4aab5;
-  --line: #3a3e46;
-  --danger: #ff8f85;
-  --success: #74d39a;
+  --bg: #0b1120;
+  --panel: #131b2e;
+  --sunken: #1b2540;
+  --ink: #f1f5f9;
+  --muted: #9aa8bd;
+  --line: #2a3752;
+  --danger: #f98080;
+  --danger-soft: #33171f;
+  --warn: #f0b35a;
+  --warn-soft: #2f2413;
+  --success: #34d399;
+  --success-soft: #0f2a24;
+  --shade: none;
 }
 
 /* Nama warna untuk kelas Tailwind, misalnya text-muted atau border-line */
@@ -42,6 +52,10 @@
   --color-line: var(--line);
   --color-danger: var(--danger);
   --color-success: var(--success);
+  --color-danger-soft: var(--danger-soft);
+  --color-success-soft: var(--success-soft);
+  --color-warn: var(--warn);
+  --color-warn-soft: var(--warn-soft);
   --color-accent: var(--accent);
   --color-onaccent: var(--onaccent);
   --color-accent-text: var(--accent-text);

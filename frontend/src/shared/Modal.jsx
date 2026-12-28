@@ -4,7 +4,7 @@
 import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { usePrefs } from './PrefsContext.jsx'
-import { IconButton } from './Toggles.jsx'
+import IconButton from './IconButton.jsx'
 
 export default function Modal({ sTitle, sKicker, sClass = '', onClose, children }) {
   const { t } = usePrefs()

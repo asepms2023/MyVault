@@ -8,8 +8,8 @@ from pymongo.errors import DuplicateKeyError
 
 from core.background import defer
 from core.database import sCOL_AUDITS, sCOL_CONFIGS, sCOL_FILES, sCOL_USERS
-from core.i18n import tr
 from core.mailer import send_mail
+from core.mailtext import mail_text
 from core.timeutil import now_utc
 from services.auth.mail_prefs import wants
 from services.notice.notice_service import notify, purge_old
@@ -60,5 +60,4 @@ def _storage_alert(pDb) -> None:
             notify(pDb, vUser["IUSERID"], "STORAGE", f"{round(nPct)}%")
             if not wants(vUser, "STORAGE"):
                 continue
-            sBody = tr("MAIL_STORE_BODY", vUser.get("VLANG"), n=round(nPct))
-            send_mail(vUser["VEMAILPRI"], tr("MAIL_STORE_SUBJECT", vUser.get("VLANG"), n=round(nPct)), sBody, f"<p>{sBody}</p>")
+            send_mail(vUser["VEMAILPRI"], *mail_text("MAIL_STORE_SUBJECT", "MAIL_STORE_BODY", {"n": round(nPct)}))

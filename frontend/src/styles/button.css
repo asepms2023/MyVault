@@ -2,30 +2,43 @@
    TOMBOL
    ========================= */
 .btn {
-  @apply min-h-12 border border-transparent rounded-xl py-0 px-5 font-semibold
+  @apply min-h-10 border border-transparent rounded-[10px] py-0 px-4 text-[0.875rem] font-semibold whitespace-nowrap
     [transition:filter_0.15s,background-color_0.15s];
 }
+a.btn { @apply inline-flex items-center justify-center; }
 
 .btn:disabled { @apply cursor-not-allowed opacity-45; }
+.btn-sm { @apply min-h-8.5 px-3 text-[0.8125rem]; }
+.btn-icon { @apply inline-flex items-center justify-center gap-2 px-3.5; }
+.btn-icon .icon { @apply w-4.5; }
 
 .btn-primary { @apply bg-accent text-onaccent; }
-
 .btn-plain { @apply border-line bg-panel; }
+.btn-plain.on { @apply border-accent-text bg-accent-soft text-accent-text; }
+.btn-danger { @apply border-line bg-panel text-danger; }
+.btn-danger-full { @apply bg-[#dc2626] text-[#fff]; }
 
-.btn-danger { @apply border-danger text-danger; }
-
-.link { @apply inline-flex min-h-11 items-center text-accent-text font-medium text-left [text-underline-offset:4px]; }
-
+.link { @apply inline-flex min-h-10 items-center text-accent-text font-medium text-left [text-underline-offset:4px]; }
 .link:disabled { @apply text-muted; }
 
-.icon-btn { @apply flex w-11 h-11 shrink-0 items-center justify-center rounded-full; }
-
+.icon-btn { @apply flex w-10 h-10 shrink-0 items-center justify-center rounded-[10px]; }
 .icon-btn.active { @apply bg-accent-soft text-accent-text; }
+.icon-btn:disabled { @apply cursor-default opacity-35; }
 
 @media (hover: hover) {
-  .btn-primary:hover:not(:disabled) { @apply [filter:brightness(0.95)]; }
-  .btn-plain:hover:not(:disabled),
+  .btn-primary:hover:not(:disabled),
+  .btn-danger-full:hover:not(:disabled) { @apply [filter:brightness(0.94)]; }
+  .btn-plain:hover:not(:disabled):not(.on),
   .btn-danger:hover:not(:disabled),
-  .icon-btn:hover:not(.active) { @apply bg-sunken; }
+  .icon-btn:hover:not(.active):not(:disabled) { @apply bg-sunken; }
   .link:hover:not(:disabled) { @apply underline; }
+}
+
+/* HP dan tablet: sasaran sentuh minimal 44px */
+@media (max-width: 1023px) {
+  .btn { @apply min-h-11; }
+  .btn-sm { @apply min-h-10; }
+  .link,
+  .seg button { @apply min-h-10; }
+  .icon-btn { @apply h-11 w-11; }
 }

@@ -85,6 +85,11 @@ def detail(iId: int, vSession: Session = Depends(get_session)):
     return res(1, tr("OK"), share_service.detail(get_db(), vSession.iUserId, iId))
 
 
+@router.get("/api/shares/{iId}/history")
+def history(iId: int, vSession: Session = Depends(get_session)):
+    return res(1, tr("OK"), share_service.history(get_db(), vSession.iUserId, iId))
+
+
 @router.put("/api/shares/{iId}")
 def rename(iId: int, vBody: TitleIn, vSession: Session = Depends(get_session)):
     return res(1, tr("OK"), share_service.rename(get_db(), vSession.iUserId, iId, vBody.title))
@@ -129,23 +134,27 @@ def _viewer(pRequest: Request) -> int | None:
     return vSession.iUserId if vSession else None
 
 
+def _agent(pRequest: Request) -> str:
+    return pRequest.headers.get("user-agent", "")
+
+
 @router.get("/api/open/{sToken}")
 def open_share(sToken: str, vRequest: Request):
-    return res(1, tr("OK"), public_service.open_share(get_db(), sToken, _viewer(vRequest)))
+    return res(1, tr("OK"), public_service.open_share(get_db(), sToken, _viewer(vRequest), _agent(vRequest)))
 
 
 @router.get("/api/open/{sToken}/{sCode}")
 def open_file(sToken: str, sCode: str, vRequest: Request):
-    return res(1, tr("OK"), public_service.open_file(get_db(), sToken, sCode, _viewer(vRequest)))
+    return res(1, tr("OK"), public_service.open_file(get_db(), sToken, sCode, _viewer(vRequest), _agent(vRequest)))
 
 
 @router.post("/api/open/{sToken}/downloaded")
 def downloaded(sToken: str, vBody: DownloadedIn, vRequest: Request):
-    public_service.downloaded(get_db(), sToken, vBody.code, _viewer(vRequest))
+    public_service.downloaded(get_db(), sToken, vBody.code, _viewer(vRequest), _agent(vRequest))
     return res(1, tr("OK"))
 
 
 @router.post("/api/open/{sToken}/ask")
-def ask_more(sToken: str, vBody: AskIn):
-    public_service.ask_more(get_db(), sToken, vBody.email)
+def ask_more(sToken: str, vBody: AskIn, vRequest: Request):
+    public_service.ask_more(get_db(), sToken, vBody.email, _agent(vRequest))
     return res(1, tr("OK"))

@@ -2,9 +2,9 @@
 import { useState } from 'react'
 import { apiPost } from '../../shared/api.service.js'
 import { usePrefs } from '../../shared/PrefsContext.jsx'
-import SafeArt from '../../shared/SafeArt.jsx'
 import { Button, Field, Notice } from '../../shared/ui.jsx'
 import useAction from '../../shared/useAction.js'
+import FolderArt from '../vault/FolderArt.jsx'
 
 export default function GuestEnded({ sToken, sAsk, onAsked }) {
   const { t } = usePrefs()
@@ -17,7 +17,7 @@ export default function GuestEnded({ sToken, sAsk, onAsked }) {
   })
   return (
     <div className="card empty">
-      <SafeArt />
+      <FolderArt />
       <h1 className="mt-6 text-xl font-semibold">{t('guestEnded')}</h1>
       {sAsk === 'NO' && <p className="mt-1 max-w-sm text-muted">{t('guestNo')}</p>}
       {sAsk === 'SENT' && <p role="status" className="mt-1 max-w-sm text-muted">{t('guestSent')}</p>}

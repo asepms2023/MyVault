@@ -10,7 +10,7 @@ from core.errors import AppError
 from core.timeutil import now_utc
 from services.notice.notice_service import notify_others
 from services.share import share_service
-from services.vault.common import descendants, get_file, get_folder, show_file, show_folder, user_names, visible
+from services.vault.common import add_where, descendants, get_file, get_folder, show_file, show_folder, user_names, visible
 from services.vault.file_service import remove_objects
 from services.vault.name_service import free_name
 
@@ -62,6 +62,7 @@ def list_trash(pDb, pUserId: int) -> list[dict]:
             vMore = {"Count": vCount[v["VTRASHKEY"]] - 1} if sKind == "FOLDER" else {}
             aOut.append({**fnShow(v, vNames), **vMore, "Type": sKind, "Trashed": v["DTRASHED"], "By": vNames.get(v["ITRASHBY"], ""),
                          "DaysLeft": max(nLeft, 0)})
+    add_where(pDb, aOut)
     aOut += share_service.list_trash(pDb, pUserId)
     return sorted(aOut, key=lambda x: x["Trashed"], reverse=True)
 

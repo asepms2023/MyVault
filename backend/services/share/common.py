@@ -31,7 +31,7 @@ def share_token(pShare: dict) -> str:
 
 
 def share_url(pShare: dict) -> str:
-    return f"{get_settings().FRONTEND_ORIGIN.rstrip('/')}/s/{share_token(pShare)}"
+    return f"{get_settings().public_url()}/s/{share_token(pShare)}"
 
 
 def end_date(pDays: int | None) -> datetime | None:

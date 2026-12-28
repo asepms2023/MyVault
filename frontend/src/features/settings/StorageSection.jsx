@@ -4,10 +4,11 @@
 // =========================
 import { useCallback, useEffect, useState } from 'react'
 import { apiFetch } from '../../shared/api.service.js'
+import { useConfirm } from '../../shared/Confirm.jsx'
 import { formatBytes } from '../../shared/format.js'
 import Icon from '../../shared/Icon.jsx'
-import Modal from '../../shared/Modal.jsx'
 import { usePrefs } from '../../shared/PrefsContext.jsx'
+import { useToast } from '../../shared/Toast.jsx'
 import { Button, Notice } from '../../shared/ui.jsx'
 import useAction from '../../shared/useAction.js'
 import { bulkSend } from '../vault/bulkApi.js'
@@ -60,8 +61,8 @@ export default function StorageSection() {
   const { bBusy, sError, run, runLoad } = useAction()
   const [vUse, setUse] = useState(null)
   const [bOnline, setOnline] = useState(null) // null = sedang dicek
-  const [bAsk, setAsk] = useState(false)
-  const [sDone, setDone] = useState('')
+  const toast = useToast()
+  const ask = useConfirm()
 
   const load = useCallback(async () => setUse(await apiFetch('/vault/storage')), [])
   useEffect(() => {
@@ -78,12 +79,15 @@ export default function StorageSection() {
       const aItems = await apiFetch('/vault/trash')
       const v = await bulkSend('purge', aItems.map((x) => ({ kind: x.Type, id: x.Id })))
       if (v.Errors.length) throw new Error(v.Errors.join('. '))
-      setDone(t('purgedMany', { n: v.Done }))
+      toast.success(t('purgedMany', { n: v.Done }))
     } finally {
-      setAsk(false)
       await load()
     }
   })
+
+  const askEmpty = async () => {
+    if (await ask({ sTitle: t('emptyTrashAsk'), sBody: t('emptyTrashText'), sOk: t('purge'), bDanger: true })) empty()
+  }
 
   if (!vUse) return <Notice>{sError}</Notice>
   const { Files: vFiles, Database: vDb } = vUse
@@ -102,7 +106,6 @@ export default function StorageSection() {
         </dl>
       </section>
       <Notice>{sError}</Notice>
-      {sDone && <Notice sType="ok">{sDone}</Notice>}
       <div className="stores">
         <StoreCard sIcon="cloud" sTitle={t('storageFiles')} sAt={t('storageFilesAt')} vUse={vFiles} bOnline={bOnline} aParts={[
           { sLabel: t('kindPDF'), nSize: vFiles.Kinds.PDF, sTone: 'one' },
@@ -110,7 +113,7 @@ export default function StorageSection() {
           { sLabel: t('kindDOC'), nSize: vFiles.Kinds.DOC, sTone: 'three' },
           { sLabel: t('trash'), sSub: t('nFiles', { n: vFiles.TrashCount }), nSize: vFiles.Trash, sTone: 'gone' },
         ]}>
-          <Button sKind="plain" className="mt-4 w-full" disabled={!vFiles.TrashCount} onClick={() => (setDone(''), setAsk(true))}>{t('emptyTrash')}</Button>
+          <Button sKind="plain" className="mt-4 w-full" disabled={!vFiles.TrashCount || bBusy} onClick={askEmpty}>{t('emptyTrash')}</Button>
         </StoreCard>
         <StoreCard sIcon="storage" sTitle={t('storageDb')} sAt={t('storageDbAt')} vUse={vDb} bOnline aParts={[
           { sLabel: t('dbData'), nSize: vDb.Data, sTone: 'one' },
@@ -118,15 +121,6 @@ export default function StorageSection() {
         ]} />
       </div>
       <BackupCard />
-      {bAsk && (
-        <Modal sTitle={t('emptyTrashAsk')} onClose={() => setAsk(false)}>
-          <p>{t('emptyTrashText')}</p>
-          <div className="mt-5 flex flex-wrap justify-end gap-3">
-            <Button sKind="plain" onClick={() => setAsk(false)}>{t('cancel')}</Button>
-            <Button sKind="danger" bBusy={bBusy} onClick={empty}>{t('purge')}</Button>
-          </div>
-        </Modal>
-      )}
     </div>
   )
 }

@@ -2,7 +2,7 @@
 import { formatDay, timeAgo } from '../../shared/format.js'
 import Icon from '../../shared/Icon.jsx'
 import { usePrefs } from '../../shared/PrefsContext.jsx'
-import { IconButton } from '../../shared/Toggles.jsx'
+import IconButton from '../../shared/IconButton.jsx'
 
 const toShare = (v) => `/shares/${v.RefId}`
 const vKINDS = {
@@ -25,7 +25,7 @@ export const noticePath = (pItem) => vKINDS[pItem.Kind]?.[1](pItem) ?? '/'
 export function NoticeTabs({ sTab, vCounts, onPick }) {
   const { t } = usePrefs()
   return (
-    <div className="tabs">
+    <div className="seg tabs">
       {[['all', 'nAll'], ['new', 'nNew'], ['read', 'nRead']].map(([sKey, sLabel]) => (
         <button key={sKey} type="button" aria-pressed={sTab === sKey} onClick={() => onPick(sKey)}>{t(sLabel)} <span className="chip-count">({vCounts?.[sKey] ?? 0})</span></button>
       ))}

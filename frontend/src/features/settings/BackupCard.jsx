@@ -7,7 +7,8 @@ import { apiFetch, apiPost } from '../../shared/api.service.js'
 import { formatBytes, formatDay, timeAgo } from '../../shared/format.js'
 import Icon from '../../shared/Icon.jsx'
 import { usePrefs } from '../../shared/PrefsContext.jsx'
-import { IconButton } from '../../shared/Toggles.jsx'
+import IconButton from '../../shared/IconButton.jsx'
+import { useToast } from '../../shared/Toast.jsx'
 import { Button, Notice } from '../../shared/ui.jsx'
 import useAction from '../../shared/useAction.js'
 import { Pager } from '../notice/NoticeParts.jsx'
@@ -25,7 +26,7 @@ export default function BackupCard() {
   const [vData, setData] = useState(null)
   const [nPage, setPage] = useState(1)
   const [vPick, setPick] = useState(null)
-  const [sDone, setDone] = useState('')
+  const toast = useToast()
 
   const load = useCallback(async () => setData(await apiFetch('/backups')), [])
   useEffect(() => {
@@ -33,17 +34,16 @@ export default function BackupCard() {
   }, [load, runLoad])
 
   const make = () => run(async () => {
-    setDone('')
     await apiPost('/backups')
     await load()
     setPage(1)
-    setDone(t('backupMade'))
+    toast.success(t('backupMade'))
   })
   const download = (v) => run(async () => {
     const { Url } = await apiFetch(`/backups/${v.Name}/url`)
     const vResponse = await fetch(Url, { credentials: 'omit' })
     if (!vResponse.ok) throw new Error(t('backupNoFile'))
-    saveBlob(await vResponse.blob(), `MyVault cadangan ${fileDate(v.At)}.myv`)
+    saveBlob(await vResponse.blob(), `simpanaa cadangan ${fileDate(v.At)}.myv`)
   })
 
   const aItems = vData?.Items ?? []
@@ -61,7 +61,6 @@ export default function BackupCard() {
       <p className="mt-3 text-sm text-muted">{t('backupHint')}</p>
       <div className="mt-3 space-y-3 empty:hidden">
         {sError && <Notice>{sError}</Notice>}
-        {sDone && <Notice sType="ok">{sDone}</Notice>}
       </div>
       {aItems.length > 0 && (
         <ul className="backups">
@@ -72,7 +71,7 @@ export default function BackupCard() {
                 <small>{t('backupHas', { a: v.Files, b: v.Folders, c: v.Shares })} · {t(`backup${v.Kind}`)} · {formatBytes(v.Size, sLang)}</small>
               </div>
               <IconButton sIcon="download" sLabel={t('backupGet', { d: formatDay(v.At, sLang) })} disabled={bBusy} onClick={() => download(v)} />
-              {vData.CanRestore && <Button sKind="plain" aria-label={t('backupRestoreOf', { d: formatDay(v.At, sLang) })} onClick={() => (setDone(''), setPick(v))}>{t('restore')}</Button>}
+              {vData.CanRestore && <Button sKind="plain" aria-label={t('backupRestoreOf', { d: formatDay(v.At, sLang) })} onClick={() => setPick(v)}>{t('restore')}</Button>}
             </li>
           ))}
         </ul>

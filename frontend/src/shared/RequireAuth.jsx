@@ -17,8 +17,8 @@ export default function RequireAuth() {
   if (!vAuth) return <div aria-busy="true" className="screen" />
   if (vAuth.State === 'ERROR')
     return (
-      <AuthLayout sTitle="MyVault">
-        <Notice>{t('offline')}</Notice>
+      <AuthLayout sTitle="simpanaa">
+        <Notice>{t('noServer')}</Notice>
         <Button onClick={refresh}>{t('retry')}</Button>
       </AuthLayout>
     )

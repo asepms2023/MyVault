@@ -1,11 +1,15 @@
 /* =========================
    PENGATURAN
    ========================= */
-.settings { @apply grid grid-cols-[224px_minmax(0,1fr)] items-start gap-6 mt-5; }
+.settings { @apply grid grid-cols-[210px_minmax(0,1fr)] items-start gap-6 mt-4; }
 
-.section { @apply p-7; }
+.section { @apply max-w-175 p-6; }
 
-.section-title { @apply mb-5 text-[1.25rem] font-bold; }
+.section-title { @apply text-[1.125rem] font-bold; }
+
+.theme-pick { @apply mt-1.5 grid max-w-90 grid-cols-[1fr_1fr] gap-2.5; }
+.theme-pick button { @apply flex min-h-11 items-center gap-2.5 rounded-xl border border-line px-3.5 font-semibold; }
+.theme-pick button[aria-pressed="true"] { @apply border-accent-text bg-accent-soft; }
 
 .rows > * { @apply border-b border-b-line py-3 px-0; }
 
@@ -13,13 +17,16 @@
 
 .confirm { @apply rounded-2xl bg-sunken p-4; }
 
-.swatches { @apply flex flex-wrap gap-2 mt-2; }
+.swatches { @apply mt-3 flex flex-wrap gap-3; }
 
-.swatch { @apply flex w-11 h-11 items-center justify-center rounded-full; }
+.swatch { @apply flex h-10 w-10 items-center justify-center rounded-full text-[#fff]; }
+.swatch[aria-pressed="true"] { @apply [outline:2px_solid_var(--ink)] [outline-offset:2px]; }
 
-.swatch-check { @apply flex w-6 h-6 items-center justify-center rounded-full bg-panel; }
-
-.slider-row { @apply grid grid-cols-[56px_minmax(0,1fr)_36px] items-center gap-3; }
+.slider-row { @apply grid grid-cols-[52px_minmax(0,1fr)_76px] items-center gap-3.5; }
+.slider-row .field-input { @apply h-9.5; }
+.slider-row .num { @apply px-2 text-right tabular-nums; }
+.slider-row .hex { @apply max-w-34 [font-family:ui-monospace,Consolas,monospace]; }
+.hex-dot { @apply ml-auto h-8 w-8 rounded-full border border-line; }
 
 /* ---- Tombol nyala/mati ---- */
 .switch-row { @apply flex min-h-12 items-center justify-between gap-5; }
@@ -38,7 +45,7 @@
 .backups { @apply mt-4 border-t border-t-line; }
 .backups li { @apply flex items-center gap-2 border-b border-b-line py-3 px-0; }
 .backup-text { @apply min-w-0 flex-1; }
-@media (max-width: 767px) {
+@media (max-width: 639px) {
   .backup-head { @apply flex-wrap; }
   .backup-head > button { @apply w-full; }
   .backups li { @apply flex-wrap justify-end; }

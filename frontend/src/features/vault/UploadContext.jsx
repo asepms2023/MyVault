@@ -6,8 +6,9 @@ import { apiPost } from '../../shared/api.service.js'
 import { useAuth } from '../../shared/AuthContext.jsx'
 import Icon from '../../shared/Icon.jsx'
 import { usePrefs } from '../../shared/PrefsContext.jsx'
-import { IconButton } from '../../shared/Toggles.jsx'
+import IconButton from '../../shared/IconButton.jsx'
 import { TextButton } from '../../shared/ui.jsx'
+import { isLeaving, setUploads } from '../../shared/useLang.js'
 import { useConflict } from './ConflictContext.jsx'
 import { findSame, loadNames, nextName } from './sameName.js'
 import { rejectReason, uploadOne } from './uploadFiles.js'
@@ -131,10 +132,18 @@ export function UploadProvider({ children }) {
   const nError = aTasks.filter((v) => v.sState === 'error').length
 
   useEffect(() => {
+    if (nVersion) window.dispatchEvent(new Event('storage-changed'))
+  }, [nVersion])
+
+  useEffect(() => {
+    setUploads(nBusy)
     if (!nBusy) return undefined
-    const warn = (e) => e.preventDefault()
+    const warn = (e) => !isLeaving() && e.preventDefault()
     window.addEventListener('beforeunload', warn)
-    return () => window.removeEventListener('beforeunload', warn)
+    return () => {
+      setUploads(0)
+      window.removeEventListener('beforeunload', warn)
+    }
   }, [nBusy])
 
   // Semua berhasil: panel menutup sendiri supaya tidak menutupi halaman

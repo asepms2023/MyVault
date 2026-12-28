@@ -1,6 +1,6 @@
 # =========================
 # TEKS DUA BAHASA (ID default, EN)
-# Bahasa diambil dari header X-MYV-Lang; email memakai bahasa pilihan akun (VLANG).
+# Bahasa diambil dari header X-MYV-Lang; email selalu dua bahasa (core/mailtext.py).
 # =========================
 from contextvars import ContextVar
 
@@ -37,8 +37,8 @@ vTEXT = {
     "LOGIN_LOCKED": ("Terlalu banyak percobaan. Coba lagi dalam {n} menit.",
                      "Too many attempts. Try again in {n} minute(s)."),
     # Registrasi & profil
-    "REG_NOT_ALLOWED": ("Email ini tidak terdaftar sebagai pengguna MyVault",
-                        "This email is not on the MyVault user list"),
+    "REG_NOT_ALLOWED": ("Email ini tidak terdaftar sebagai pengguna simpanaa",
+                        "This email is not on the simpanaa user list"),
     "EMAIL_INVALID": ("Alamat email tidak valid", "Invalid email address"),
     "EMAIL_TAKEN": ("Email sudah dipakai", "This email is already in use"),
     "USERNAME_INVALID": ("Username 3-30 karakter: huruf kecil, angka, titik, garis bawah",
@@ -81,9 +81,9 @@ vTEXT = {
     "MOVE_INSIDE": ("Folder tidak bisa dipindahkan ke dalam dirinya sendiri", "A folder cannot be moved into itself"),
     "MOVE_OTHERS": ("Berisi file milik pengguna lain, jadi harus tetap di Berkas Bersama",
                     "It contains files from another user, so it must stay in Shared files"),
-    "MAIL_STORE_SUBJECT": ("Penyimpanan MyVault sudah {n}%", "MyVault storage is {n}% full"),
-    "MAIL_STORE_BODY": ("Pemakaian penyimpanan MyVault sudah {n}%. Hapus file yang tidak diperlukan, lalu kosongkan Sampah.",
-                        "MyVault storage is {n}% full. Delete files you no longer need, then empty the Trash."),
+    "MAIL_STORE_SUBJECT": ("Penyimpanan simpanaa sudah {n}%", "simpanaa storage is {n}% full"),
+    "MAIL_STORE_BODY": ("Pemakaian penyimpanan simpanaa sudah {n}%. Hapus file yang tidak diperlukan, lalu kosongkan Sampah.",
+                        "simpanaa storage is {n}% full. Delete files you no longer need, then empty the Trash."),
     # Bagikan
     "MONTHS": ("Januari,Februari,Maret,April,Mei,Juni,Juli,Agustus,September,Oktober,November,Desember",
                "January,February,March,April,May,June,July,August,September,October,November,December"),
@@ -100,42 +100,42 @@ vTEXT = {
     "SHARE_OVER": ("Link ini sudah berakhir", "This link has ended"),
     "SHARE_ASKED": ("Permintaan sudah pernah dikirim", "A request has already been sent"),
     "MAIL_ASK_SUBJECT": ("Permintaan perpanjangan: {title}", "Extension request: {title}"),
-    "MAIL_ASK_BODY": ("Penerima link \"{title}\" meminta waktu tambahan. Buka MyVault untuk menyetujui atau menolak.",
-                      "The recipient of \"{title}\" is asking for more time. Open MyVault to approve or decline."),
+    "MAIL_ASK_BODY": ("Penerima link \"{title}\" meminta waktu tambahan. Buka simpanaa untuk menyetujui atau menolak.",
+                      "The recipient of \"{title}\" is asking for more time. Open simpanaa to approve or decline."),
     "MAIL_REOPEN_SUBJECT": ("Berkas dibuka kembali: {title}", "Files available again: {title}"),
     "MAIL_REOPEN_BODY": ("Berkas \"{title}\" sudah bisa dibuka lagi. Berlaku sampai: {date}.",
                          "The files in \"{title}\" are available again. Valid until: {date}."),
     "MAIL_END_SUBJECT": ("Link segera berakhir: {title}", "Link ending soon: {title}"),
-    "MAIL_END_BODY": ("Link \"{title}\" berakhir {date}. Sejauh ini dibuka {n} kali. Perpanjang di MyVault bila masih diperlukan.",
-                      "The link \"{title}\" ends on {date}. It has been opened {n} time(s). Extend it in MyVault if you still need it."),
+    "MAIL_END_BODY": ("Link \"{title}\" berakhir {date}. Sejauh ini dibuka {n} kali. Perpanjang di simpanaa bila masih diperlukan.",
+                      "The link \"{title}\" ends on {date}. It has been opened {n} time(s). Extend it in simpanaa if you still need it."),
     "MAIL_LONG_SUBJECT": ("{n} link tanpa batas masih terbuka", "{n} link(s) without an end date are still open"),
     "MAIL_LONG_BODY": ("Link berikut masih bisa dibuka siapa pun yang memilikinya. Hapus yang tidak diperlukan lagi.",
                        "Anyone who has these links can still open them. Delete the ones you no longer need."),
     # Email
-    "MAIL_OTP_SUBJECT": ("Kode MyVault: {otp}", "MyVault code: {otp}"),
-    "MAIL_OTP_REGISTER": ("Gunakan kode ini untuk menyelesaikan pendaftaran MyVault.",
-                          "Use this code to finish registering for MyVault."),
+    "MAIL_OTP_SUBJECT": ("simpanaa · Kode / Code: {otp}", "simpanaa · Kode / Code: {otp}"),
+    "MAIL_OTP_REGISTER": ("Gunakan kode ini untuk menyelesaikan pendaftaran simpanaa.",
+                          "Use this code to finish registering for simpanaa."),
     "MAIL_OTP_RESET": ("Gunakan kode ini untuk membuat password baru.", "Use this code to set a new password."),
-    "MAIL_OTP_EMAIL2": ("Gunakan kode ini untuk menambahkan email ini ke akun MyVault.",
-                        "Use this code to add this email to a MyVault account."),
-    "MAIL_OTP_RESTORE": ("Gunakan kode ini untuk memulihkan data MyVault dari cadangan.",
-                         "Use this code to restore your MyVault data from a backup."),
-    "MAIL_BACKUP_SUBJECT": ("Cadangan MyVault gagal dibuat", "MyVault backup is failing"),
+    "MAIL_OTP_EMAIL2": ("Gunakan kode ini untuk menambahkan email ini ke akun simpanaa.",
+                        "Use this code to add this email to a simpanaa account."),
+    "MAIL_OTP_RESTORE": ("Gunakan kode ini untuk memulihkan data simpanaa dari cadangan.",
+                         "Use this code to restore your simpanaa data from a backup."),
+    "MAIL_BACKUP_SUBJECT": ("Cadangan simpanaa gagal dibuat", "simpanaa backup is failing"),
     "MAIL_BACKUP_BODY": ("Sudah lebih dari {n} hari tidak ada cadangan database yang berhasil dibuat. "
                          "Buka Pengaturan > Penyimpanan, lalu tekan Cadangkan sekarang untuk melihat penyebabnya.",
                          "No database backup has succeeded for more than {n} days. "
                          "Open Settings > Storage and press Back up now to see why."),
-    "MAIL_OTP_FOOT": ("Kode berlaku {n} menit. Jangan berikan kepada siapa pun. Abaikan email ini jika bukan Anda.",
+    "MAIL_OTP_FOOT": ("Kode berlaku {n} menit. Jangan berikan kepada siapa pun. Kalau bukan kamu yang meminta, abaikan email ini.",
                       "The code is valid for {n} minutes. Do not share it. Ignore this email if it was not you."),
-    "MAIL_PW_SUBJECT": ("Password MyVault diganti", "Your MyVault password was changed"),
-    "MAIL_PW_BODY": ("Password akun MyVault Anda baru saja diganti lewat kode email, dan semua perangkat dikeluarkan. "
-                     "Jika bukan Anda, segera amankan email Anda lalu ganti password MyVault.",
-                     "Your MyVault password was just reset with an email code and all devices were signed out. "
-                     "If this was not you, secure your email account now, then change your MyVault password."),
-    "MAIL_DEV_SUBJECT": ("Perangkat baru dipercaya di MyVault", "New trusted device on MyVault"),
-    "MAIL_DEV_BODY": ("{dev} sekarang bisa membuka MyVault dengan PIN. "
-                      "Jika bukan Anda, cabut perangkat itu di Pengaturan dan ganti password.",
-                      "{dev} can now open MyVault with your PIN. "
+    "MAIL_PW_SUBJECT": ("Password simpanaa diganti", "Your simpanaa password was changed"),
+    "MAIL_PW_BODY": ("Password akun simpanaa kamu baru saja diganti lewat kode email, dan semua perangkat dikeluarkan. "
+                     "Kalau bukan kamu, segera amankan emailmu lalu ganti password simpanaa.",
+                     "Your simpanaa password was just reset with an email code and all devices were signed out. "
+                     "If this was not you, secure your email account now, then change your simpanaa password."),
+    "MAIL_DEV_SUBJECT": ("Perangkat baru dipercaya di simpanaa", "New trusted device on simpanaa"),
+    "MAIL_DEV_BODY": ("{dev} sekarang bisa membuka simpanaa dengan PIN. "
+                      "Kalau bukan kamu, cabut perangkat itu di Pengaturan dan ganti password.",
+                      "{dev} can now open simpanaa with your PIN. "
                       "If this was not you, revoke it in Settings and change your password."),
 }
 

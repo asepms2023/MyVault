@@ -4,12 +4,11 @@ Semua gambar yang dipakai kode ada di sini. Untuk mengganti gambar, timpa fileny
 
 | Folder | Isi | Dipanggil dengan |
 |---|---|---|
-| `brand/` | Logo MyVault (navbar dan ikon tab browser) | `<Logo />` |
+| `brand/` | Logo simpanaa (mendatar, lengkap dengan tagline ID/EN, ikon; masing-masing untuk latar terang dan gelap) dan logo AntiasTech | `<Logo sKind="row" />`, `<StudioBadge />` |
 | `icons/` | Ikon garis 24x24. File baru langsung bisa dipakai | `<Icon sName="nama-file" />` |
-| `illustrations/` | Ilustrasi brankas | `<SafeArt />` |
+| `illustrations/` | Gambar folder | `<FolderArt />` |
 
-Agar warna ikut pilihan pengguna, SVG memakai `currentColor` atau variabel tema, misalnya
-`style="fill: var(--accent, #FF4F00)"`. Warna setelah koma dipakai saat file dibuka langsung.
+Warna logo tidak ikut warna aksen. Ikon garis memakai `currentColor`, jadi ikut warna teks di sekitarnya.
 
 Yang TIDAK di sini: `frontend/public/` (favicon.svg, apple-touch-icon.png, pwa-*.png).
 Browser dan HP mencarinya di alamat tetap, jadi wajib di folder public.

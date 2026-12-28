@@ -5,6 +5,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { apiFetch, apiPost, lastApiAt, onUnauthorized } from './api.service.js'
 import { usePrefs } from './PrefsContext.jsx'
+import { clearSticky } from './sticky.js'
 import { readLocal, writeLocal } from './storage.js'
 
 const nIDLE_LOCK_MS = 5 * 60 * 1000
@@ -36,6 +37,7 @@ export function AuthProvider({ children }) {
         markActive(true)
         setIdle(false)
       }
+      if (pData.State === 'OUT') clearSticky() // keluar atau sesi habis: ingatan tampilan dihapus
       setWarn(0)
       setAuth(pData)
       return pData

@@ -1,17 +1,15 @@
-// Satu baris di Sampah. Hapus permanen perlu ditekan dua kali.
-import { useState } from 'react'
+// Satu baris di Sampah
 import { Link } from 'react-router-dom'
-import { formatBytes, formatDate } from '../../shared/format.js'
+import { formatDate } from '../../shared/format.js'
 import { usePrefs } from '../../shared/PrefsContext.jsx'
 import { Button } from '../../shared/ui.jsx'
+import Icon from '../../shared/Icon.jsx'
+import IconButton from '../../shared/IconButton.jsx'
 import Thumb from './Thumb.jsx'
 
-export default function TrashRow({ vItem, bFolder, bBusy, bPicked, bPicking, onPick, onAct }) {
+export default function TrashRow({ vItem, bFolder, sFrom, bBusy, bPicked, bPicking, onPick, onAct }) {
   const { t, sLang } = usePrefs()
-  const [bSure, setSure] = useState(false)
-  const bShare = vItem.Type === 'SHARE'
-  const sKind = bShare ? t(vItem.Ended ? 'trashShareEnded' : 'trashShare') : t(`kindOne${bFolder ? 'FOLDER' : vItem.Kind}`)
-  const sSize = bFolder ? t('nItems', { n: vItem.Count }) : formatBytes(vItem.Size, sLang)
+  const vLeft = <span className={`pill ${vItem.DaysLeft <= 7 ? 'warn' : 'ok'}`}>{t('daysLeft', { n: vItem.DaysLeft })}</span>
   return (
     <li className={`item trash-item ${bPicked ? 'picked' : ''} ${bPicking ? 'picking' : ''}`}>
       <label className="item-check">
@@ -22,24 +20,17 @@ export default function TrashRow({ vItem, bFolder, bBusy, bPicked, bPicking, onP
           <Thumb vItem={vItem} bFolder={bFolder} />
           <span className="item-text">
             <span className="item-name">{vItem.Name}</span>
-            <span className="item-sub">
-              <span className="phone-inline">{bShare && `${sKind}, `}{sSize}, {t('daysLeft', { n: vItem.DaysLeft })}</span>
-              <span className="laptop-inline">{sKind}</span>
-              {vItem.Shared && `, ${t('trashedBy', { name: vItem.By })}`}
-            </span>
+            <span className="item-sub"><span className="phone-inline">{sFrom}</span>{vItem.Shared && <span className="item-info">{t('trashedBy', { name: vItem.By })}</span>}</span>
+            <span className="phone-block mt-1">{vLeft}</span>
           </span>
         </span>
-        <span className="cell">{formatDate(vItem.Trashed, sLang, true)}</span>
-        <span className="cell">{sSize}</span>
-        <span className="cell">{t('nDays', { n: vItem.DaysLeft })}</span>
+        <span className="cell truncate">{sFrom}</span>
+        <span className="cell">{formatDate(vItem.Trashed, sLang)}</span>
+        <span className="cell">{vLeft}</span>
       </div>
       <span className="trash-actions">
-        {vItem.Ended ? (
-          <Link to={`/shares/${vItem.Id}`} className="btn btn-plain">{t('openAgainShort')}</Link>
-        ) : (
-          <Button sKind="plain" disabled={bBusy} onClick={() => onAct('restore')}>{t('restore')}</Button>
-        )}
-        <Button sKind="danger" disabled={bBusy} onClick={() => (bSure ? onAct('purge') : setSure(true))}>{t(bSure ? 'purgeSure' : 'purge')}</Button>
+        {vItem.Ended ? <Link to={`/shares/${vItem.Id}`} className="btn btn-plain btn-sm">{t('openAgainShort')}</Link> : <Button sKind="plain" className="btn-sm btn-icon" disabled={bBusy} onClick={() => onAct('restore')}><Icon sName="restore" className="icon-sm" /> {t('restore')}</Button>}
+        <IconButton sIcon="trash" sLabel={`${t('purge')}: ${vItem.Name}`} className="text-danger" disabled={bBusy} onClick={() => onAct('purge')} />
       </span>
     </li>
   )

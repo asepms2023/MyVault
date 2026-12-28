@@ -1,12 +1,12 @@
 # =========================
-# INISIALISASI DATABASE MYVAULT (MYVVAVLT)
+# INISIALISASI DATABASE SIMPANAA (MYVVAVLT)
 # Membuat collection, index, dan sequence Tahap 1.
 # Aman dijalankan berulang kali: yang sudah ada tidak diubah.
 # Jalankan dari folder backend:  python -m scripts.init_db
 # =========================
 import sys
 
-from pymongo import ASCENDING, IndexModel
+from pymongo import ASCENDING, DESCENDING, IndexModel
 from pymongo.errors import OperationFailure, PyMongoError
 
 from core.database import get_db, sCOL_SEQS
@@ -65,6 +65,10 @@ aSCHEMA = [
         _ix("IX_LOGAUDITS_VAVLT_1", ["DLOGDT"]),
         _ix("IX_LOGAUDITS_VAVLT_2", ["IACTORID", "IAUDITID"]),
     ]),
+    ("LOGSHARES", "_id", "", False, [
+        _ix("IX_LOGSHARES_VAVLT_1", ["DLOGDT"], expireAfterSeconds=90 * 86400),
+        IndexModel([("ISHAREID", ASCENDING), ("DLOGDT", DESCENDING)], name="IX_LOGSHARES_VAVLT_2"),
+    ]),
     ("MSTSEQS", "VSEQNM", "MVASEQ_PK", False, []),
 ]
 
@@ -98,7 +102,7 @@ def setup_collections(pDb) -> bool:
         try:
             for sOld in [i for t, i in aOLD_INDEXES if t == sIdent and i in pDb[sName].index_information()]:
                 pDb[sName].drop_index(sOld)
-            for vIndex in (_ix(sPkIndex, [sPkField], unique=True), *aIndexes):
+            for vIndex in ([_ix(sPkIndex, [sPkField], unique=True)] if sPkIndex else []) + aIndexes:
                 _create_index(pDb[sName], vIndex)
         except OperationFailure as vError:
             bOk = False

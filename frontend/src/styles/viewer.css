@@ -39,12 +39,11 @@
 .viewer-page { @apply shrink-0 text-muted tabular-nums; }
 .viewer-zoom { @apply flex shrink-0 items-center; }
 .viewer-zoom > span { @apply w-12 text-center; }
-.viewer-zoom button:disabled { @apply opacity-35; }
 .viewer-main { @apply overflow-x-auto pt-6 px-4 pb-12; }
 .viewer-sheet { @apply w-[calc(min(900px,100%)_*_var(--zoom))] my-0 mx-auto; }
 .viewer-sheet .text-view { @apply min-h-[60vh] rounded-xl; }
 
-@media (max-width: 767px) {
+@media (max-width: 639px) {
   .viewer-bar { @apply gap-1.5 pr-2 pl-3.5; }
   .viewer-zoom > span { @apply hidden; }
   .viewer-main { @apply pt-2.5 px-0 pb-10; }

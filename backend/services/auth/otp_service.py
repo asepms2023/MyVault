@@ -6,14 +6,13 @@
 # =========================
 import hmac
 from datetime import timedelta
-from html import escape
 
 from pymongo import ReturnDocument
 
 from core.database import sCOL_OTPS
 from core.errors import AppError
-from core.i18n import tr
 from core.mailer import send_mail
+from core.mailtext import mail_text
 from core.security import generate_otp, keyed_hash, new_token
 from core.sequence import next_seq
 from core.timeutil import now_utc
@@ -62,13 +61,8 @@ def send_otp(pDb, pPurpose: str, pEmail: str, pLang: str, pUserId: int | None = 
         "DEXPIRES": dNow + timedelta(minutes=nVALID_MINUTES),
         "DCREATED": dNow,
     })
-    sBody = tr(f"MAIL_OTP_{pPurpose}", pLang)
-    sFoot = tr("MAIL_OTP_FOOT", pLang, n=nVALID_MINUTES)
-    send_mail(
-        pEmail, tr("MAIL_OTP_SUBJECT", pLang, otp=sOtp), f"{sBody}\n\n{sOtp}\n\n{sFoot}\n",
-        f"<p>{escape(sBody)}</p><p style='font-size:32px;font-weight:bold;letter-spacing:8px'>{sOtp}</p>"
-        f"<p style='color:#555'>{escape(sFoot)}</p>",
-    )
+    send_mail(pEmail, *mail_text("MAIL_OTP_SUBJECT", f"MAIL_OTP_{pPurpose}", {"otp": sOtp, "n": nVALID_MINUTES},
+                                 pOtp=sOtp, pFoot="MAIL_OTP_FOOT"))
     return timing()
 
 

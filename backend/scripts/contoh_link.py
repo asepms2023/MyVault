@@ -104,7 +104,7 @@ def build(pDb, pUser: dict) -> list[tuple[str, str, str]]:
         ("PT Contoh Tanpa Batas", None, {}, "Tanpa batas waktu"),
         ("PT Contoh Sudah Berakhir", 3, {"DEXPIRES": dNow - timedelta(minutes=5)}, "Berakhir: tekan Minta perpanjangan"),
         ("PT Contoh Menunggu Jawaban", 3, {"DEXPIRES": dNow - timedelta(minutes=5), "VREQSTAT": "PENDING", "DREQUESTED": dNow,
-                                         "VREQEMAIL": None}, "Permintaan menunggu Anda setujui atau tolak"),
+                                         "VREQEMAIL": None}, "Permintaan menunggu kamu setujui atau tolak"),
         ("PT Contoh Ditolak", 3, {"DEXPIRES": dNow - timedelta(minutes=5), "VREQSTAT": "REJECTED"}, "Permintaan sudah ditolak"),
     ]
     aOut = []

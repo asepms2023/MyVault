@@ -1,9 +1,10 @@
 // =========================
-// WARNA AKSEN PILIHAN PENGGUNA
-// Warna apa pun boleh dipilih; teks dan tombol disesuaikan otomatis agar tetap terbaca.
+// WARNA AKSEN PILIHAN PENGGUNA (tombol, tab aktif, link). Logo tidak ikut berubah.
+// Tulisan putih di atasnya wajib terbaca: kontras minimal 4,5 : 1, sama dengan backend/services/auth/accent.py.
 // =========================
-export const sDEFAULT_ACCENT = '#FF4F00'
-export const aPRESETS = ['#FF4F00', '#E53935', '#D81B60', '#8E24AA', '#3B5BDB', '#0288D1', '#00897B', '#43A047', '#F9A825']
+export const sDEFAULT_ACCENT = '#2563EB'
+export const nMIN_CONTRAST = 4.5
+export const aPRESETS = ['#2563EB', '#047857', '#0F766E', '#7C3AED', '#BE185D', '#C2410C', '#475569']
 
 export const toRgb = (pHex) => [1, 3, 5].map((i) => parseInt(pHex.slice(i, i + 2), 16))
 export const toHex = (pRgb) => `#${pRgb.map((n) => Math.round(n).toString(16).padStart(2, '0')).join('')}`.toUpperCase()
@@ -19,7 +20,12 @@ export function contrast(pA, pB) {
   return (nHigh + 0.05) / (nLow + 0.05)
 }
 
-// Geser warna sedikit demi sedikit ke hitam/putih sampai cukup kontras dengan latar
+const aWHITE = [255, 255, 255]
+export const whiteContrast = (pHex) => (isHex(pHex) ? contrast(toRgb(pHex), aWHITE) : 0)
+// Warna yang terlalu terang (mis. oranye bawaan versi lama) dianggap warna bawaan
+export const safeAccent = (pHex) => (whiteContrast(pHex) >= nMIN_CONTRAST ? pHex.toUpperCase() : sDEFAULT_ACCENT)
+
+// Geser warna sedikit demi sedikit sampai cukup kontras dengan latar
 function ensure(pRgb, pBack, pToward, pMin) {
   for (let n = 0; n <= 20; n += 1) {
     const aMix = pRgb.map((v, i) => v + (pToward[i] - v) * (n / 20))
@@ -30,18 +36,16 @@ function ensure(pRgb, pBack, pToward, pMin) {
 
 const mix = (pA, pB, pPart) => pA.map((v, i) => v * pPart + pB[i] * (1 - pPart))
 
+// Warna turunan dihitung di sini (bukan color-mix di CSS) agar tampil juga di browser HP lama
 export function accentVars(pHex, pDark) {
-  const aBase = toRgb(isHex(pHex) ? pHex : sDEFAULT_ACCENT)
-  const aInk = pDark ? [255, 255, 255] : [0, 0, 0]
-  const aFill = ensure(aBase, pDark ? [29, 31, 36] : [255, 255, 255], aInk, 1.6)
-  const aPanel = pDark ? [29, 31, 36] : [255, 255, 255]
-  const aDarkText = [22, 24, 29]
+  const aBase = toRgb(safeAccent(pHex))
+  const aPanel = pDark ? [19, 27, 46] : aWHITE
+  const aSoft = mix(aBase, aPanel, pDark ? 0.24 : 0.09)
   return {
-    '--accent': toHex(aFill),
-    '--onaccent': contrast(aFill, [255, 255, 255]) >= 4.5 ? '#FFFFFF' : toHex(contrast(aFill, aDarkText) >= 4.5 ? aDarkText : [0, 0, 0]),
-    '--accent-text': toHex(ensure(aBase, mix(aFill, aPanel, 0.14), aInk, 4.5)),
-    // Warna turunan dihitung di sini (bukan color-mix di CSS) agar tampil juga di browser HP lama
-    '--accent-soft': toHex(mix(aFill, aPanel, 0.14)),
-    '--accent-mid': toHex(mix(aFill, aPanel, 0.45)),
+    '--accent': toHex(aBase),
+    '--onaccent': '#FFFFFF',
+    '--accent-text': toHex(ensure(pDark ? mix(aBase, aWHITE, 0.55) : aBase, aSoft, pDark ? aWHITE : [0, 0, 0], 4.5)),
+    '--accent-soft': toHex(aSoft),
+    '--accent-mid': toHex(mix(aBase, aPanel, 0.45)),
   }
 }

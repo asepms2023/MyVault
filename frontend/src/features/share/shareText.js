@@ -1,13 +1,17 @@
 // Alamat link dan pesan siap tempel untuk email atau WhatsApp
 import { formatDate } from '../../shared/format.js'
 
-export const shareLink = (pToken) => `${window.location.origin}/s/${pToken}`
+// Alamat link baru diatur di server (PUBLIC_BASE_URL). Kosong = alamat yang sedang dibuka.
+export const baseUrl = (pUser) => pUser?.BaseUrl || window.location.origin
+export const shareLink = (pToken, pUser) => `${baseUrl(pUser)}/s/${pToken}`
 
-export function shareMessage(pShare, t, pLang) {
-  const vArgs = { company: pShare.Company, name: pShare.Name, link: shareLink(pShare.Token) }
+export function shareMessage(pShare, t, pLang, pUser) {
+  const vArgs = { company: pShare.Company, name: pShare.Name, link: shareLink(pShare.Token, pUser) }
   const sUntil = pShare.Expires ? t('msgUntil', { d: formatDate(pShare.Expires, pLang) }) : ''
   return [t(pShare.Type === 'JOB' ? 'msgJob' : 'msgOther', vArgs), vArgs.link, `${sUntil} ${t('msgNoAccount')}`.trim(), pShare.Name].join('\n\n')
 }
+
+export const daysLeft = (pShare) => (pShare.Expires ? Math.max(0, Math.ceil((new Date(pShare.Expires) - Date.now()) / 86400000)) : null)
 
 // Sisa waktu, mis. "Berakhir 6 Jan 2027 (14 hari lagi)"
 export function timeLeft(pShare, t, pLang) {

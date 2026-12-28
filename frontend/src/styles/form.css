@@ -9,7 +9,7 @@ textarea { @apply text-[16px]; }
 
 .field { @apply relative mt-1.5; }
 
-.field-input { @apply block w-full h-12 border border-line rounded-xl bg-panel text-ink py-0 px-4 outline-none; }
+.field-input { @apply block w-full h-11 border border-line rounded-[10px] bg-panel text-ink py-0 px-3.5 outline-none; }
 
 .field-input:focus { @apply border-accent-text [box-shadow:0_0_0_3px_var(--accent-soft)]; }
 
@@ -18,7 +18,7 @@ textarea.field-input { @apply h-auto min-h-22 py-3 px-4; }
 .field-input.has-eye { @apply pr-12; }
 .field-input::-ms-reveal { @apply hidden; }
 
-.field-eye { @apply absolute top-0 right-0 flex w-12 h-12 items-center justify-center text-muted; }
+.field-eye { @apply absolute top-0 right-0 flex w-11 h-11 items-center justify-center text-muted; }
 
 /* ---- Kode 6 digit (OTP & PIN) ---- */
 .code { @apply relative block mt-1.5; }
@@ -33,15 +33,8 @@ textarea.field-input { @apply h-auto min-h-22 py-3 px-4; }
 
 .code-input { @apply absolute top-0 left-0 w-full h-full opacity-0; }
 
-/* ---- Pilihan dua opsi ---- */
-.segmented { @apply grid grid-cols-[repeat(2,minmax(0,1fr))] gap-1 mt-1.5 rounded-xl bg-sunken p-1; }
-
-.segmented button { @apply min-h-11 rounded-[9px] text-muted; }
-
-.segmented button[aria-pressed="true"] { @apply bg-panel text-ink font-semibold [box-shadow:0_1px_3px_rgba(0,0,0,0.12)]; }
-
 /* ---- Geseran warna: --slide diisi AccentPicker ---- */
-input[type="range"] { @apply appearance-none w-full h-11 bg-transparent; }
+input[type="range"] { @apply appearance-none w-full h-9 bg-transparent min-w-0; }
 
 input[type="range"]::-webkit-slider-runnable-track {
   @apply h-1.5 rounded-full [background:linear-gradient(to_right,transparent,var(--slide))_var(--sunken)];
@@ -57,3 +50,6 @@ input[type="range"]::-webkit-slider-thumb {
 }
 
 input[type="range"]::-moz-range-thumb { @apply w-4.5 h-4.5 border-3 border-panel rounded-full [background:var(--slide)]; }
+
+select.field-input { @apply pr-2; }
+.field-input[aria-invalid="true"] { @apply border-danger; }

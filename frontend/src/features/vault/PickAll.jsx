@@ -1,4 +1,4 @@
-// Kotak "pilih semua" di judul tabel
+// Kotak di judul tabel: memilih semua baris yang sedang terlihat
 import { usePrefs } from '../../shared/PrefsContext.jsx'
 
 export default function PickAll({ nPicked, nAll, onAll, onClear }) {
@@ -7,7 +7,7 @@ export default function PickAll({ nPicked, nAll, onAll, onClear }) {
     <label className="item-check">
       <input
         type="checkbox"
-        aria-label={t('selectAll')}
+        aria-label={t('selectShown')}
         disabled={!nAll}
         checked={nAll > 0 && nPicked === nAll}
         ref={(v) => {

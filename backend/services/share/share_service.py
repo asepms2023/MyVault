@@ -4,16 +4,16 @@
 import base64
 import secrets
 from datetime import timedelta
-from html import escape
 
 from core import cipher
 from core.audit import write_audit
 from core.database import sCOL_FILES, sCOL_FOLDERS, sCOL_SHARES
 from core.errors import AppError
-from core.i18n import tr
 from core.mailer import try_send
+from core.mailtext import mail_text
 from core.sequence import next_seq
 from core.timeutil import now_utc
+from services.share import access_log
 from services.share.common import (
     date_text, end_date, nMAX_FILES, settle_expired, share_files, share_token, share_url, token_hash,
 )
@@ -150,6 +150,11 @@ def pending(pDb, pUserId: int) -> int:
     return pDb[sCOL_SHARES].count_documents({"IUSERID": pUserId, "VSTATUS": "TRASH", "VREQSTAT": "PENDING"})
 
 
+def history(pDb, pUserId: int, pId: int) -> list[dict]:
+    get_share(pDb, pUserId, pId)
+    return access_log.rows(pDb, pId)
+
+
 def detail(pDb, pUserId: int, pId: int) -> dict:
     vShare, vNames = get_share(pDb, pUserId, pId), user_names(pDb)
     return {**show(vShare), "Token": share_token(vShare), "Files": [
@@ -221,10 +226,9 @@ def set_days(pDb, pUser: dict, pId: int, pDays: int | None) -> dict:
         "DREQUESTED": None, "VREQEMAIL": None, "BENDMAIL": "N", "DLASTMAIL": dNow, "DUPDATED": dNow}})
     write_audit(pDb, pUser["IUSERID"], "SHARE_EXTENDED", "SHARE", pId, {"Name": vShare["VTITLE"]})
     if vShare["VREQSTAT"] == "PENDING" and vShare["VREQEMAIL"]:
-        sLang, sUrl = pUser.get("VLANG"), share_url(vShare)
-        sBody = tr("MAIL_REOPEN_BODY", sLang, title=vShare["VTITLE"], date=date_text(dEnd, sLang))
-        try_send(vShare["VREQEMAIL"], tr("MAIL_REOPEN_SUBJECT", sLang, title=vShare["VTITLE"]), f"{sBody}\n\n{sUrl}\n",
-                 f"<p>{escape(sBody)}</p><p><a href='{escape(sUrl)}'>{escape(sUrl)}</a></p>")
+        try_send(vShare["VREQEMAIL"], *mail_text(
+            "MAIL_REOPEN_SUBJECT", "MAIL_REOPEN_BODY", lambda s: {"title": vShare["VTITLE"], "date": date_text(dEnd, s)},
+            pUrl=share_url(vShare)))
     return detail(pDb, pUser["IUSERID"], pId)
 
 
@@ -278,6 +282,7 @@ def _purge(pDb, pShare: dict) -> bool:
         return False
     pDb[sCOL_SHARES].update_one({"ISHAREID": pShare["ISHAREID"]}, {
         "$set": {"VSTATUS": "GONE", "VREQSTAT": None, "VREQEMAIL": None}, "$unset": {"VTOKENHASH": "", "VTOKENENC": ""}})
+    access_log.forget(pDb, pShare["ISHAREID"])
     return True
 
 

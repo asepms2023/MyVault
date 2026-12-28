@@ -4,9 +4,11 @@ import { BrowserRouter } from 'react-router-dom'
 import './styles/index.css'
 import App from './App.jsx'
 import { AuthProvider } from './shared/AuthContext.jsx'
+import { ConfirmProvider } from './shared/Confirm.jsx'
 import ErrorBoundary from './shared/ErrorBoundary.jsx'
 import { PrefsProvider } from './shared/PrefsContext.jsx'
 import { reloadOnce } from './shared/staleBuild.js'
+import { ToastProvider } from './shared/Toast.jsx'
 
 // Vite: file JS versi lama gagal dimuat setelah deploy ulang -> muat ulang sekali (bukan layar putih)
 window.addEventListener('vite:preloadError', (e) => {
@@ -18,9 +20,13 @@ createRoot(document.getElementById('root')).render(
     <ErrorBoundary>
       <BrowserRouter>
         <PrefsProvider>
-          <AuthProvider>
-            <App />
-          </AuthProvider>
+          <ToastProvider>
+            <AuthProvider>
+              <ConfirmProvider>
+                <App />
+              </ConfirmProvider>
+            </AuthProvider>
+          </ToastProvider>
         </PrefsProvider>
       </BrowserRouter>
     </ErrorBoundary>

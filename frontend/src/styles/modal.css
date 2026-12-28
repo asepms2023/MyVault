@@ -1,13 +1,17 @@
 /* =========================
    DIALOG & MENU PILIHAN
    ========================= */
-.modal { @apply fixed top-0 right-0 bottom-0 left-0 z-60 flex items-center justify-center bg-[rgba(0,0,0,0.45)] p-5; }
+.modal { @apply fixed top-0 right-0 bottom-0 left-0 z-60 flex items-center justify-center bg-[rgba(8,13,26,0.5)] p-5; }
 
 .modal-box {
   @apply w-full max-w-115 max-h-[90vh] overflow-y-auto border border-line rounded-[20px] bg-panel p-5
     [animation:drop_0.14s_ease-out];
 }
 
+.modal-box.ask { @apply max-w-105; }
+.ask-foot { @apply mt-5 flex flex-wrap justify-end gap-2.5; }
+.sheet-label { @apply mb-2 text-[0.8125rem] font-semibold text-muted; }
+.modal-foot.two { @apply grid-cols-[1fr_2fr]; }
 .modal-box.wide { @apply max-w-160; }
 .modal-kicker { @apply pt-1.5 text-accent-text text-[0.875rem] font-semibold; }
 .modal-kicker + .modal-title { @apply pt-0; }
@@ -17,7 +21,7 @@
 
 .modal-head { @apply flex items-start justify-between gap-3 mb-3; }
 
-.modal-title { @apply min-w-0 pt-2 wrap-anywhere text-[1.25rem] font-bold; }
+.modal-title { @apply min-w-0 pt-2 wrap-anywhere text-[1.125rem] font-bold; }
 
 .pop { @apply relative shrink-0; }
 
@@ -26,7 +30,6 @@
     [box-shadow:0_12px_32px_rgba(0,0,0,0.18)] p-1.5 text-left [animation:drop_0.14s_ease-out];
 }
 
-.pop-menu.up { @apply top-auto bottom-[calc(100%_+_4px)]; }
 
 .menu-item.danger,
 .menu-item.danger .icon { @apply text-danger; }

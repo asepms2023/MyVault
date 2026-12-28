@@ -5,7 +5,7 @@
 // =========================
 import { renderAsync } from 'docx-preview'
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { IconButton } from '../../shared/Toggles.jsx'
+import IconButton from '../../shared/IconButton.jsx'
 import { usePrefs } from '../../shared/PrefsContext.jsx'
 
 const sSTYLE = 'html,body{margin:0;background:#fff;overflow:hidden}.docx-wrapper{background:#fff!important;padding:0!important;display:block!important}.docx-wrapper>section.docx{box-shadow:none!important;margin:0 auto!important;border-bottom:1px solid #dde0e6}'

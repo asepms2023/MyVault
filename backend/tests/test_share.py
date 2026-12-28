@@ -13,7 +13,7 @@ from tests.test_vault import aTwo, bulk, folder, items, read, upload  # noqa: F4
 
 
 def make(c, aItems, **v):
-    vBody = {"type": "JOB", "name": "Anti Febrianti", "company": "PT Contoh", "days": 14, **v}
+    vBody = {"type": "JOB", "name": "Nama Contoh", "company": "PT Contoh", "days": 14, **v}
     r = post(c, "/shares", items=[{"kind": k, "id": i} for k, i in aItems], **vBody)
     assert r.status_code == 200, r.text
     return r.json()["Data"]
@@ -46,7 +46,7 @@ def test_share_and_visibility(aTwo, fnClient, vDb):  # noqa: F811
     r = post(a, "/shares/preview", items=[{"kind": "FOLDER", "id": iF}]).json()["Data"]
     assert [(x["Path"], x["Name"], x["Sensitive"]) for x in r] == [("", "CV.pdf", False), ("", "KTP.jpg", True), ("Sertifikat", "TOEFL.pdf", False)]
     s = make(a, [("FOLDER", iF)], hidden=[v["ktp"]])
-    assert s["Title"] == "Anti Febrianti - PT Contoh" and s["State"] == "ACTIVE"
+    assert s["Title"] == "Nama Contoh - PT Contoh" and s["State"] == "ACTIVE"
     hrd = fnClient()
     assert names(hrd, s["Token"]) == ["CV.pdf", "Sertifikat/TOEFL.pdf"]
     # tidak ada yang bocor: nama file tersembunyi, catatan, nomor file, akun
@@ -150,7 +150,7 @@ def test_delete_restore_and_reminders(aTwo, fnClient, vDb, aMails):  # noqa: F81
     a, _ = aTwo
     v = upload(a, "CV.pdf")
     s, hrd = make(a, [("FILE", v["Id"])], days=None, type="OTHER", company=""), fnClient()
-    assert s["Title"] == "Anti Febrianti" and s["Expires"] is None
+    assert s["Title"] == "Nama Contoh" and s["Expires"] is None
     bulk(a, "trash", [("FILE", v["Id"])])
     assert post(a, "/vault/trash", kind="SHARE", id=s["Id"]).status_code == 200
     assert see(hrd, s["Token"]).json()["Data"] == {"State": "ENDED", "Ask": "NO", "Accent": None} and post(hrd, f"/open/{s['Token']}/ask").status_code == 409
@@ -166,7 +166,7 @@ def test_delete_restore_and_reminders(aTwo, fnClient, vDb, aMails):  # noqa: F81
     assert m["SHARELONG"] and m["SHAREREQ"] and m["SHAREEND"]
     reminders.run(vDb)
     reminders.run(vDb)
-    assert len(aMails) == n + 1 and "Anti Febrianti" in aMails[-1]["Text"]
+    assert len(aMails) == n + 1 and "Nama Contoh" in aMails[-1]["Text"]
     # sehari sebelum berakhir, sekali
     q = make(a, [("FILE", v["Id"])], days=3)
     reminders.run(vDb)

@@ -1,4 +1,4 @@
-// Daftar menu (dipakai laci HP dan menu samping Pengaturan). Label = kunci teks di i18n.
+// Daftar menu (menu samping, menu bawah HP, laci, dan Pengaturan). Label = kunci teks di i18n.
 export const aSETTINGS_MENU = [
   { sPath: '/settings', sLabel: 'appearance', sIcon: 'palette' },
   { sPath: '/settings/devices', sLabel: 'devices', sIcon: 'devices' },

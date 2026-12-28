@@ -6,8 +6,9 @@ from pymongo.errors import DuplicateKeyError
 from core.audit import write_audit
 from core.database import sCOL_OTPS, sCOL_USERS
 from core.errors import AppError
-from core.i18n import norm_lang, tr
+from core.i18n import norm_lang
 from core.mailer import try_send
+from core.mailtext import mail_text
 from core.security import hash_secret, sDUMMY_HASH, verify_secret
 from core.sequence import next_seq
 from core.settings import get_settings
@@ -116,6 +117,5 @@ def reset_password(pDb, pTicket: str, pPassword: str) -> None:
     }})
     device_service.revoke(pDb, vUser["IUSERID"])
     write_audit(pDb, vUser["IUSERID"], "PASSWORD_RESET", "USER", vUser["IUSERID"])
-    sBody = tr("MAIL_PW_BODY", vUser.get("VLANG"))
     for sTo in filter(None, (vUser["VEMAILPRI"], vUser.get("VEMAILSEC"))):
-        try_send(sTo, tr("MAIL_PW_SUBJECT", vUser.get("VLANG")), sBody, f"<p>{sBody}</p>")
+        try_send(sTo, *mail_text("MAIL_PW_SUBJECT", "MAIL_PW_BODY"))

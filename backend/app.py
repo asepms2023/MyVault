@@ -1,5 +1,5 @@
 # =========================
-# MYVAULT API (MYVVAVLT) - ENTRYPOINT
+# SIMPANAA API (MYVVAVLT) - ENTRYPOINT
 # Vercel mencari file app.py dengan variabel top-level "app".
 # Lokal: uvicorn app:app --reload --port 8030
 # =========================
@@ -31,7 +31,7 @@ def create_app() -> FastAPI:
 
     # Dokumentasi API (/api/docs) hanya aktif di development
     vApp = FastAPI(
-        title="MyVault API",
+        title="simpanaa API",
         version="0.1.0",
         docs_url=None if bIsProd else "/api/docs",
         redoc_url=None,
@@ -93,7 +93,7 @@ def create_app() -> FastAPI:
 
     vApp.add_middleware(
         CORSMiddleware,
-        allow_origins=[vCfg.FRONTEND_ORIGIN],
+        allow_origins=list({vCfg.FRONTEND_ORIGIN.rstrip("/"), vCfg.public_url()}),
         allow_credentials=True,
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Content-Type", "X-MYV-Client", "X-MYV-Lang"],
