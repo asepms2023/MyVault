@@ -5,6 +5,8 @@
 export const aDATE_SLOTS = ['M3', 'M2', 'M1', 'H7', 'H1', 'H0']
 export const aMONTH_SLOTS = ['M3', 'M2', 'M1', 'H0']
 
+export const aDOC_TYPES = ['RECEIPT', 'CARD', 'BOX', 'MANUAL', 'OTHER'] // urutan tampil file barang
+
 export const isMonth = (pEnd) => pEnd.length === 7
 export const slotsFor = (pMonth) => (pMonth ? aMONTH_SLOTS : aDATE_SLOTS)
 export const slotLabel = (pSlot, t, pMonth) => (pSlot === 'H0' ? t(pMonth ? 'slotLastMonth' : 'slotDay') : `${pSlot[0]}-${pSlot.slice(1)}`)

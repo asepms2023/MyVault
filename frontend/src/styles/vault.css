@@ -151,6 +151,7 @@
 .cover-hint { @apply rounded-[10px] bg-accent-soft py-2 px-3 text-[0.8125rem] text-accent-text; }
 .chip-sm { @apply min-h-9 px-3 text-[0.8125rem]; }
 .receipt-box { @apply mt-1.5 rounded-xl border border-dashed border-line py-2 px-3.5; }
+.doc-type { @apply h-9 max-w-36 shrink-0 rounded-[9px] border border-line bg-panel px-1.5 text-[0.8125rem]; }
 .cover-list li { @apply flex items-center gap-3 py-3; }
 .cover-list li + li { @apply border-t border-t-line; }
 .cover-list li:last-child { @apply pb-0; }

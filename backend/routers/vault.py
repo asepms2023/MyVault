@@ -59,6 +59,7 @@ class UploadIn(BaseModel):
     thumb: bool = False
     conflict: Conflict = "keep"
     warrantyId: int | None = None  # file untuk menu Garansi, bukan Berkas
+    docType: Literal["RECEIPT", "CARD", "BOX", "MANUAL", "OTHER"] = "OTHER"
 
 
 class ItemIn(BaseModel):
@@ -151,7 +152,7 @@ def folder_update(iId: int, vBody: FolderEditIn, vSession: Session = Depends(get
 @router.post("/files")
 def file_init(vBody: UploadIn, vSession: Session = Depends(get_session)):
     return res(1, tr("OK"), file_service.init_upload(get_db(), vSession.iUserId, vBody.name, vBody.size, vBody.folderId,
-                                                     _flag(vBody.space), vBody.thumb, vBody.conflict, vBody.warrantyId))
+                                                     _flag(vBody.space), vBody.thumb, vBody.conflict, vBody.warrantyId, vBody.docType))
 
 
 @router.post("/files/{iId}/complete")

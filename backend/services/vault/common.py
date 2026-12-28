@@ -113,6 +113,8 @@ def show_file(pFile: dict, pNames: dict, pThumb: bool = True) -> dict:
         "Kind": pFile["VKIND"], "Ext": pFile["VEXT"], "Size": pFile["NSIZE"], "Sensitive": pFile["BSENSITIVE"] == "Y",
         "Owner": pNames.get(pFile["IUSERID"], ""), "Updated": pFile["DUPDATED"], "WarrantyId": pFile.get("IWARRANTYID"),
     }
+    if vOut["WarrantyId"]:
+        vOut["DocType"] = pFile.get("VDOCTYPE") or "OTHER"
     if pThumb and pFile.get("VTHUMBKEY"):
         vOut["Thumb"] = {"Url": objectstore.get_url(pFile["VTHUMBKEY"]), "Key": file_key(pFile)}
     return vOut

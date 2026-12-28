@@ -1,4 +1,4 @@
-// Mengunggah file ke satu barang, satu per satu. Yang gagal dilaporkan; yang lain tetap jalan.
+// Mengunggah file ke satu barang, satu per satu. pFiles: [{ file, sType }]. Yang gagal dilaporkan; yang lain tetap jalan.
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { useAuth } from '../../shared/AuthContext.jsx'
 import { usePrefs } from '../../shared/PrefsContext.jsx'
@@ -20,20 +20,20 @@ export default function useWarrantyUpload() {
   }, [])
 
   // File yang jenis atau ukurannya tidak didukung ditolak sejak dipilih
-  const accept = useCallback((pFiles) => [...pFiles].filter((f) => {
+  const accept = useCallback((pFiles, sType) => [...pFiles].filter((f) => {
     const sWhy = rejectReason(f)
     if (sWhy) toast.error(`${f.name}: ${t(sWhy, { ext: extOf(f) })}`)
     return !sWhy
-  }), [t, toast])
+  }).map((file) => ({ file, sType })), [t, toast])
 
   const send = useCallback(async (pId, pFiles) => {
     setUploads(pFiles.length)
     let nDone = 0
     try {
-      for (const [i, file] of pFiles.entries()) {
+      for (const [i, { file, sType }] of pFiles.entries()) {
         setWork({ n: i + 1, m: pFiles.length, nPct: 0 })
         try {
-          await uploadOne(file, { iWarranty: pId }, vStop.current.signal, (n) => (markActive(), setWork({ n: i + 1, m: pFiles.length, nPct: Math.round(n * 100) })))
+          await uploadOne(file, { iWarranty: pId, sDocType: sType }, vStop.current.signal, (n) => (markActive(), setWork({ n: i + 1, m: pFiles.length, nPct: Math.round(n * 100) })))
           nDone += 1
         } catch (vErr) {
           if (vStop.current.signal.aborted) break

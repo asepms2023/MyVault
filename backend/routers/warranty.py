@@ -32,6 +32,10 @@ class WarrantyIn(BaseModel):
     note: str = Field(default="", max_length=2000)
 
 
+class FileTypeIn(BaseModel):
+    docType: Literal["RECEIPT", "CARD", "BOX", "MANUAL", "OTHER"]
+
+
 @router.get("")
 def warranties(vSession: Session = Depends(get_session)):
     vDb = get_db()
@@ -52,6 +56,11 @@ def one(iId: int, vSession: Session = Depends(get_session)):
 @router.put("/{iId}")
 def edit(iId: int, vBody: WarrantyIn, vSession: Session = Depends(get_session)):
     return res(1, tr("OK"), warranty_service.update(get_db(), vSession.vUser, iId, vBody.model_dump()))
+
+
+@router.put("/{iId}/files/{iFile}")
+def file_type(iId: int, iFile: int, vBody: FileTypeIn, vSession: Session = Depends(get_session)):
+    return res(1, tr("OK"), warranty_service.set_file_type(get_db(), vSession.vUser, iId, iFile, vBody.docType))
 
 
 @router.post("/{iId}/files/{iFile}/remove")

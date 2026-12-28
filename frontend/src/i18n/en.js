@@ -135,6 +135,7 @@ export default {
   contrastBad: 'White text is hard to read on this colour. Minimum 4.5 : 1.', hexBad: 'A colour code must look like #2563EB.', sheetEmpty: 'This sheet is empty.', sheetInfo: '{n} rows, {m} columns', sheetNext: 'Show {n} more rows',
   sheetNote: 'Formula results are shown as last saved. Charts and pictures are not shown.', csvNote: 'Column separator: {s}', slidesNote: 'Simplified view: animations, charts and some shapes are not shown. Download to see the original.', slideOf: 'Slide {n}', fileTooBig: 'This file is too large to show here. Download it to open it.',
   // Garansi dan matrix notifikasi
+  docRECEIPT: 'Receipt', docCARD: 'Warranty card', docBOX: 'Box photo', docMANUAL: 'Manual', docOTHER: 'Other', docTypeOf: 'Type of {name}',
   coverEndsOn: 'Ends on',
   warranties: 'Warranty', warrantyHint: 'Keep receipts and warranty cards, and get a reminder before they end.', warrantyAdd: 'Add warranty',
   warrantyEdit: 'Edit warranty', warrantyAdded: '{name} added', warrantyEmpty: 'No warranties yet.',
@@ -147,7 +148,7 @@ export default {
   endsShort: 'Ends {d}', endsThisMonth: 'This month', endsNextMonth: 'Next month',
   endsToday: 'Today', monthsLeft: '{n} months left', yearsLeft: '{n} years left',
   slotDay: 'On the day', slotLastMonth: 'Last month', itemName: 'Item name',
-  receipts: 'Receipts and warranty card', receiptsHint: 'You can add these later. More than one file is fine.', receiptsMore: 'You can add more, up to 10 files.',
+  receipts: 'Item files', receiptsHint: 'You can add these later. Choose a type, then pick one or more files.', receiptsMore: 'Up to 30 files per item, 25 MB each.',
   addFile: 'Add file', fileDrop: 'Remove {name} from the list', boughtOn: 'Purchase date',
   boughtHint: 'Optional. If you fill it in, the end date can be worked out for you.', coverEnds: 'Warranty ends', coverFor: 'What it covers',
   coverForHint: 'For example: service, compressor', coverRemove: 'Remove this warranty', coverAdd: 'Another warranty for this item (e.g. compressor)',

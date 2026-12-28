@@ -1,25 +1,25 @@
 // =========================
-// SATU BARANG: semua garansinya, nota dan filenya, serta tindakan. QR di barang membuka halaman ini.
+// SATU BARANG: semua garansinya, filenya menurut jenis, serta tindakan. QR di barang membuka halaman ini.
 // =========================
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
-import { apiFetch, apiPost } from '../../shared/api.service.js'
+import { apiFetch, apiPost, apiPut } from '../../shared/api.service.js'
 import BackTitle from '../../shared/BackTitle.jsx'
 import { useConfirm } from '../../shared/Confirm.jsx'
 import { formatBytes, formatDate } from '../../shared/format.js'
 import Icon from '../../shared/Icon.jsx'
 import IconButton from '../../shared/IconButton.jsx'
 import { useMenuPlace } from '../../shared/menuMemory.js'
+import PopMenu from '../../shared/PopMenu.jsx'
 import { usePrefs } from '../../shared/PrefsContext.jsx'
 import { useErrorToast, useToast } from '../../shared/Toast.jsx'
-import { Button } from '../../shared/ui.jsx'
 import useAction from '../../shared/useAction.js'
 import QrDialog from '../vault/QrDialog.jsx'
 import Thumb from '../vault/Thumb.jsx'
-import { sACCEPT } from '../vault/uploadFiles.js'
+import AddFiles from './AddFiles.jsx'
 import useWarrantyUpload from './useWarrantyUpload.js'
 import WarrantyDialog from './WarrantyDialog.jsx'
-import { formatEnd, leftText, slotLabel, toneOf } from './warrantyDates.js'
+import { aDOC_TYPES, formatEnd, leftText, slotLabel, toneOf } from './warrantyDates.js'
 
 export default function WarrantyDetail() {
   const { t, sLang } = usePrefs()
@@ -31,7 +31,6 @@ export default function WarrantyDetail() {
   const { accept, send, sWork } = useWarrantyUpload()
   const [v, setItem] = useState(null)
   const [sOpen, setOpen] = useState('')
-  const vPick = useRef(null)
   useErrorToast(v ? sError : '')
   useMenuPlace('/warranty', Boolean(sError && !v))
   const load = useCallback(async () => setItem(await apiFetch(`/warranties/${iId}`)), [iId])
@@ -47,11 +46,12 @@ export default function WarrantyDetail() {
       </div>
     ) : null
 
-  const add = (pFiles) => run(async () => {
-    const aFiles = accept(pFiles)
+  const add = (pFiles, pType) => run(async () => {
+    const aFiles = accept(pFiles, pType)
     if (aFiles.length && (await send(v.Id, aFiles))) toast.success(t('saved'))
     await load()
   })
+  const setType = (pFile, pType) => run(async () => setItem(await apiPut(`/warranties/${v.Id}/files/${pFile.Id}`, { docType: pType })))
   const removeFile = async (pFile) => {
     if (await ask({ sTitle: t('fileRemoveAsk', { name: pFile.Name }), sBody: t('fileRemoveText'), sOk: t('purge'), bDanger: true })) run(async () => setItem(await apiPost(`/warranties/${v.Id}/files/${pFile.Id}/remove`)))
   }
@@ -82,25 +82,32 @@ export default function WarrantyDetail() {
             </ul>
           </section>
           <section className="card p-5">
-            <div className="flex items-center justify-between gap-3">
-              <h2 className="font-semibold">{t('receipts')}</h2>
-              <Button sKind="plain" className="btn-sm" disabled={bBusy} onClick={() => vPick.current.click()}>{sWork || t('addFile')}</Button>
-              <input ref={vPick} type="file" multiple hidden accept={sACCEPT} data-testid="warranty-more" onChange={(e) => (add([...e.target.files]), (e.target.value = ''))} />
-            </div>
-            {!v.Files.length && <p className="mt-2 text-muted">{t('noReceiptLong')}</p>}
-            {v.Files.length > 0 && (
-              <ul className="share-files">
-                {v.Files.map((f) => (
-                  <li key={f.Id} className="item">
-                    <Link to={`/view/${f.Id}`} className="share-row">
-                      <Thumb vItem={f} />
-                      <span className="min-w-0 flex-1"><span className="item-name">{f.Name}</span><span className="item-sub">{formatBytes(f.Size, sLang)}</span></span>
-                    </Link>
-                    <IconButton sIcon="trash" sLabel={`${t('purge')}: ${f.Name}`} disabled={bBusy} onClick={() => removeFile(f)} />
-                  </li>
-                ))}
-              </ul>
-            )}
+            <h2 className="mb-2.5 font-semibold">{t('receipts')} {v.Files.length > 0 && <span className="chip-count">({v.Files.length})</span>}</h2>
+            <AddFiles bDisabled={bBusy} sTestId="warranty-more" onPick={add} />
+            {sWork && <p role="status" className="mt-2.5 text-sm text-muted">{sWork}</p>}
+            {!v.Files.some((f) => f.DocType === 'RECEIPT') && <p className="mt-2.5 text-sm text-muted">{t('noReceiptLong')}</p>}
+            {aDOC_TYPES.map((s) => [s, v.Files.filter((f) => f.DocType === s)]).filter(([, a]) => a.length).map(([s, aFiles]) => (
+              <div key={s} className="mt-5">
+                <h3 className="sheet-label">{t(`doc${s}`)} <span className="chip-count">({aFiles.length})</span></h3>
+                <ul className="share-files">
+                  {aFiles.map((f) => (
+                    <li key={f.Id} className="item">
+                      <Link to={`/view/${f.Id}`} className="share-row">
+                        <Thumb vItem={f} />
+                        <span className="min-w-0 flex-1"><span className="item-name">{f.Name}</span><span className="item-sub">{formatBytes(f.Size, sLang)}</span></span>
+                      </Link>
+                      <PopMenu
+                        fnButton={(vProps) => <IconButton sIcon="more" sLabel={`${t('options')}: ${f.Name}`} disabled={bBusy} {...vProps} />}
+                        aItems={[
+                          ...aDOC_TYPES.map((sNew) => ({ sLabel: t(`doc${sNew}`), bChecked: sNew === s, onPick: () => sNew !== s && setType(f, sNew) })),
+                          { sIcon: 'trash', sLabel: t('purge'), bDanger: true, onPick: () => removeFile(f) },
+                        ]}
+                      />
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
           </section>
         </div>
         <aside className="space-y-4">

@@ -1,7 +1,7 @@
 // =========================
-// TAMBAH / UBAH GARANSI. Wajib: nama barang dan tanggal berakhir. Nota boleh menyusul.
+// TAMBAH / UBAH GARANSI. Wajib: nama barang dan tanggal berakhir. File boleh menyusul.
 // =========================
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { apiFetch, apiPost, apiPut } from '../../shared/api.service.js'
 import Icon from '../../shared/Icon.jsx'
 import IconButton from '../../shared/IconButton.jsx'
@@ -10,10 +10,10 @@ import { usePrefs } from '../../shared/PrefsContext.jsx'
 import { useToast } from '../../shared/Toast.jsx'
 import { Button, Field, Notice, TextButton } from '../../shared/ui.jsx'
 import useAction from '../../shared/useAction.js'
-import { sACCEPT } from '../vault/uploadFiles.js'
+import AddFiles from './AddFiles.jsx'
 import CoverFields, { newCover } from './CoverFields.jsx'
 import useWarrantyUpload from './useWarrantyUpload.js'
-import { isMonth, isValidEnd } from './warrantyDates.js'
+import { aDOC_TYPES, isMonth, isValidEnd } from './warrantyDates.js'
 
 const nMAX_COVERS = 6
 const fromCover = (v) => ({ sKey: v.Id, sId: v.Id, sLabel: v.Label, bMonth: isMonth(v.End), sEnd: v.End, aRemind: v.Remind })
@@ -29,7 +29,6 @@ export default function WarrantyDialog({ vItem, onClose, onSaved }) {
   const [aFiles, setFiles] = useState([])
   const [bMore, setMore] = useState(Boolean(vItem?.Store || vItem?.Serial || vItem?.Note))
   const [vPrefs, setPrefs] = useState(null)
-  const vPick = useRef(null)
   const bind = (s) => ({ value: vForm[s], onChange: (e) => setForm({ ...vForm, [s]: e.target.value }) })
   const bReady = Boolean(vForm.name.trim()) && aCovers.every(isReady)
 
@@ -55,18 +54,18 @@ export default function WarrantyDialog({ vItem, onClose, onSaved }) {
           <div>
             <p className="font-medium">{t('receipts')}</p>
             <div className="receipt-box">
-              {aFiles.map((f, i) => (
-                <div key={`${f.name}${i}`} className="flex items-center gap-2.5">
-                  <Icon sName="file" className="icon-sm text-muted" /><span className="min-w-0 flex-1 truncate">{f.name}</span>
-                  <IconButton sIcon="close" sLabel={t('fileDrop', { name: f.name })} disabled={bBusy} onClick={() => setFiles(aFiles.filter((_, j) => j !== i))} />
+              {aFiles.map((v, i) => (
+                <div key={`${v.file.name}${i}`} className="flex items-center gap-2.5">
+                  <Icon sName="file" className="icon-sm text-muted" /><span className="min-w-0 flex-1 truncate">{v.file.name}</span>
+                  <select className="doc-type" aria-label={t('docTypeOf', { name: v.file.name })} disabled={bBusy} value={v.sType} onChange={(e) => setFiles(aFiles.map((x, j) => (j === i ? { ...x, sType: e.target.value } : x)))}>
+                    {aDOC_TYPES.map((s) => <option key={s} value={s}>{t(`doc${s}`)}</option>)}
+                  </select>
+                  <IconButton sIcon="close" sLabel={t('fileDrop', { name: v.file.name })} disabled={bBusy} onClick={() => setFiles(aFiles.filter((_, j) => j !== i))} />
                 </div>
               ))}
-              <div className="flex flex-wrap items-center justify-between gap-x-3">
-                <span className="text-sm text-muted">{t(aFiles.length || vItem?.Files.length ? 'receiptsMore' : 'receiptsHint')}</span>
-                <TextButton disabled={bBusy} onClick={() => vPick.current.click()}>{t('addFile')}</TextButton>
-              </div>
+              <p className="my-1.5 text-sm text-muted">{t(aFiles.length || vItem?.Files.length ? 'receiptsMore' : 'receiptsHint')}</p>
+              <AddFiles bDisabled={bBusy} sTestId="warranty-files" onPick={(a, s) => setFiles([...aFiles, ...accept(a, s)])} />
             </div>
-            <input ref={vPick} type="file" multiple hidden accept={sACCEPT} data-testid="warranty-files" onChange={(e) => (setFiles([...aFiles, ...accept(e.target.files)]), (e.target.value = ''))} />
           </div>
           <Field sLabel={t('boughtOn')} sHint={vForm.bought ? undefined : t('boughtHint')} type="date" min="1990-01-01" max="2100-12-31" {...bind('bought')} />
           {aCovers.map((v, i) => (

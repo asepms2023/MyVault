@@ -38,7 +38,7 @@ function Row({ v, onAct }) {
             <span className="item-name">{v.Name}</span>
             <span className="item-sub">
               <span className="phone-block">{t('endsShort', { d: formatEnd(v.Main.End, sLang) + sMain })}</span>
-              <span className="laptop-inline">{[v.Covers.length > 1 && t('nCovers', { n: v.Covers.length }), v.Files.length ? t('nFiles', { n: v.Files.length }) : t('noReceipt')].filter(Boolean).join(', ')}</span>
+              <span className="laptop-inline">{[v.Covers.length > 1 && t('nCovers', { n: v.Covers.length }), v.Files.length > 0 && t('nFiles', { n: v.Files.length }), !v.Files.some((f) => f.DocType === 'RECEIPT') && t('noReceipt')].filter(Boolean).join(', ')}</span>
             </span>
             <span className="phone-block mt-1">{vPill}{v.Shared && <span className="pill mute ml-1.5"><Icon sName="users" className="icon-xs" /> {t('ownShared')}</span>}</span>
           </span>

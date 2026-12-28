@@ -172,11 +172,21 @@ def test_files_stay_out_of_vault(aTwo, vDb):  # noqa: F811
     v = edit(a, v, shared=True).json()["Data"]
     assert [x["Name"] for x in v["Files"]] == ["nota.pdf"] and read(b, f["Id"]) == b"nota rahasia"
     assert a.get(f"/api/vault/links/{v['Link']}").json()["Data"] == {"Type": "WARRANTY", "Id": v["Id"]}
-    for i in range(9):
+    for i in range(29):
         upload(a, f"{i}.pdf", warrantyId=v["Id"])
     assert post(a, "/vault/files", name="x.pdf", size=5, warrantyId=v["Id"]).status_code == 422
     v = post(a, f"/warranties/{v['Id']}/files/{f['Id']}/remove").json()["Data"]
-    assert len(v["Files"]) == 9 and a.get(f"/api/vault/files/{f['Id']}").status_code == 404
+    assert len(v["Files"]) == 29 and a.get(f"/api/vault/files/{f['Id']}").status_code == 404
+
+
+def test_file_types(aTwo):  # noqa: F811
+    a, b = aTwo
+    v = add(a)
+    f1, f2 = upload(a, "nota.pdf", warrantyId=v["Id"], docType="RECEIPT"), upload(a, "box.jpg", warrantyId=v["Id"])
+    assert (f1["DocType"], f2["DocType"]) == ("RECEIPT", "OTHER") and "DocType" not in upload(a, "biasa.pdf")
+    sPath = f"/api/warranties/{v['Id']}/files/{f2['Id']}"
+    assert b.put(sPath, json={"docType": "BOX"}).status_code == 404 and a.put(sPath, json={"docType": "X"}).status_code == 422
+    assert [x["DocType"] for x in a.put(sPath, json={"docType": "BOX"}).json()["Data"]["Files"]] == ["RECEIPT", "BOX"]
 
 
 def test_trash_restore_purge(aTwo, vDb, monkeypatch):  # noqa: F811

@@ -135,6 +135,7 @@ export default {
   contrastBad: 'Tulisan putih sulit dibaca di warna ini. Minimal 4,5 : 1.', hexBad: 'Kode warna harus seperti #2563EB.', sheetEmpty: 'Lembar ini kosong.', sheetInfo: '{n} baris, {m} kolom', sheetNext: 'Tampilkan {n} baris lagi',
   sheetNote: 'Hasil rumus ditampilkan seperti terakhir disimpan. Grafik dan gambar tidak ditampilkan.', csvNote: 'Pemisah kolom: {s}', slidesNote: 'Tampilan sederhana: animasi, grafik, dan sebagian bentuk tidak ditampilkan. Unduh untuk melihat aslinya.', slideOf: 'Slide {n}', fileTooBig: 'File ini terlalu besar untuk ditampilkan di sini. Unduh untuk membukanya.',
   // Garansi dan matrix notifikasi
+  docRECEIPT: 'Nota', docCARD: 'Kartu garansi', docBOX: 'Foto box', docMANUAL: 'Buku panduan', docOTHER: 'Lainnya', docTypeOf: 'Jenis {name}',
   coverEndsOn: 'Berakhir pada',
   warranties: 'Garansi', warrantyHint: 'Simpan nota dan kartu garansi, lalu diingatkan sebelum habis.', warrantyAdd: 'Tambah garansi',
   warrantyEdit: 'Ubah garansi', warrantyAdded: '{name} ditambahkan', warrantyEmpty: 'Belum ada garansi.',
@@ -147,7 +148,7 @@ export default {
   endsShort: 'Berakhir {d}', endsThisMonth: 'Bulan ini', endsNextMonth: 'Bulan depan',
   endsToday: 'Hari ini', monthsLeft: '{n} bulan lagi', yearsLeft: '{n} tahun lagi',
   slotDay: 'Hari H', slotLastMonth: 'Bulan terakhir', itemName: 'Nama barang',
-  receipts: 'Nota dan kartu garansi', receiptsHint: 'Boleh menyusul. Bisa lebih dari satu file.', receiptsMore: 'Bisa ditambah lagi, paling banyak 10 file.',
+  receipts: 'File barang', receiptsHint: 'Boleh menyusul. Pilih jenisnya, lalu pilih satu atau beberapa file.', receiptsMore: 'Paling banyak 30 file per barang, masing-masing sampai 25 MB.',
   addFile: 'Tambah file', fileDrop: 'Batal menambahkan {name}', boughtOn: 'Tanggal beli',
   boughtHint: 'Boleh dikosongkan. Kalau diisi, tanggal berakhir bisa dihitung otomatis.', coverEnds: 'Garansi berakhir', coverFor: 'Untuk bagian apa',
   coverForHint: 'Contoh: servis, kompresor', coverRemove: 'Hapus garansi ini', coverAdd: 'Garansi lain untuk barang ini (mis. kompresor)',

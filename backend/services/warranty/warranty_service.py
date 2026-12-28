@@ -135,6 +135,14 @@ def update(pDb, pUser: dict, pId: int, pBody: dict) -> dict:
     return get_one(pDb, pUser, pId)
 
 
+def set_file_type(pDb, pUser: dict, pId: int, pFileId: int, pType: str) -> dict:
+    get_warranty(pDb, pUser["IUSERID"], pId)
+    vRule = {"IFILEID": pFileId, "IWARRANTYID": pId, "VSTATUS": "WARRANTY"}
+    if not pDb[sCOL_FILES].update_one(vRule, {"$set": {"VDOCTYPE": pType}}).matched_count:
+        raise AppError(404, "NOT_FOUND")
+    return get_one(pDb, pUser, pId)
+
+
 def remove_file(pDb, pUser: dict, pId: int, pFileId: int) -> dict:
     vItem = get_warranty(pDb, pUser["IUSERID"], pId)
     vFile = pDb[sCOL_FILES].find_one({"IFILEID": pFileId, "IWARRANTYID": pId, "VSTATUS": "WARRANTY"})

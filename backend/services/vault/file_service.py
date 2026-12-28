@@ -21,11 +21,12 @@ from services.vault.storage_service import require_space
 
 sSTORE = "B2-1"  # lokasi bucket; bucket tambahan kelak memakai kode lain
 nTHUMB_MAX = 300 * 1024
-nMAX_WARRANTY = 10  # file per barang garansi
+nMAX_WARRANTY = 30  # file per barang garansi
 
 
 def init_upload(pDb, pUserId: int, pName: str, pSize: int, pFolderId: int | None, pShared: str, pThumb: bool,
-                pConflict: str = "keep", pWarrantyId: int | None = None) -> dict:
+                pConflict: str = "keep", pWarrantyId: int | None = None,
+                pDocType: str = "OTHER") -> dict:
     sName = clean_file_name(pName)
     sExt = extension(sName)
     if not 1 <= pSize <= nMAX_BYTES:
@@ -54,7 +55,7 @@ def init_upload(pDb, pUserId: int, pName: str, pSize: int, pFolderId: int | None
         "VSTORCD": sSTORE, "VOBJKEY": sObjKey, "VTHUMBKEY": sThumbKey, "VKEYENC": cipher.wrap_key(bKey, sObjKey),
         "BSENSITIVE": "N", "VLINKCD": new_link(), "IREPLACEID": vSame["IFILEID"] if vSame else None,
         "VSTATUS": "PENDING", "VTRASHKEY": None, "DTRASHED": None, "DCREATED": dNow, "DUPDATED": dNow,
-        **({"IWARRANTYID": pWarrantyId} if pWarrantyId else {}),
+        **({"IWARRANTYID": pWarrantyId, "VDOCTYPE": pDocType} if pWarrantyId else {}),
     })
     return {
         "Id": iFileId, "Key": base64.b64encode(bKey).decode(), "Url": objectstore.put_url(sObjKey),
