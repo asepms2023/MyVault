@@ -84,7 +84,7 @@ def test_copy_is_independent(aTwo, fnClient, vDb):  # noqa: F811
     a, _ = aTwo
     iF, v = setup(a)
     s, hrd = make(a, [("FOLDER", iF)]), fnClient()
-    # aslinya diganti isinya: link tetap memperlihatkan versi yang dulu dibagikan
+    # aslinya diganti isinya: link ikut versi baru
     upload(a, "CV.pdf", b"cv baru", folderId=iF, conflict="replace")
 
     def content(sName):
@@ -92,7 +92,7 @@ def test_copy_is_independent(aTwo, fnClient, vDb):  # noqa: F811
         f = hrd.get(f"/api/open/{s['Token']}/{c}").json()["Data"]
         bRaw = urllib.request.urlopen(f["Url"]).read()
         return AESGCM(base64.b64decode(f["Key"])).decrypt(bRaw[:12], bRaw[12:], None)
-    assert content("CV.pdf") == b"cv lama"
+    assert content("CV.pdf") == b"cv baru"
     # ganti nama & hapus di link tidak menyentuh asli; menambah file bernama sama = memperbarui
     n = upload(a, "CV.pdf", b"cv final")
     r = post(a, f"/shares/{s['Id']}/files", items=[{"kind": "FILE", "id": n["Id"]}]).json()["Data"]

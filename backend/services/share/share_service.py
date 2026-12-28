@@ -15,7 +15,7 @@ from core.sequence import next_seq
 from core.timeutil import now_utc
 from services.share import access_log
 from services.share.common import (
-    copies_of, date_text, deleted_ids, end_date, nMAX_FILES, settle_expired, share_files, share_token, share_url, token_hash,
+    date_text, deleted_ids, end_date, link_ids, nMAX_FILES, settle_expired, share_files, share_token, share_url, token_hash,
 )
 from services.vault.common import clean_file_name, get_file, get_folder, new_link, show_file, user_names
 from services.vault.file_service import remove_objects
@@ -166,10 +166,8 @@ def detail(pDb, pUserId: int, pId: int) -> dict:
 
 
 def open_links(pDb, pFiles: list[dict]) -> list[int]:
-    """Link yang masih bisa dibuka dan memperlihatkan file-file ini, untuk memberi tahu yang menghapus."""
-    vRule = {"ISHAREID": {"$in": [v["ISHAREID"] for v in copies_of(pDb, pFiles) if v["BALLOW"] == "Y"]}}
-    settle_expired(pDb, vRule)
-    return pDb[sCOL_SHARES].distinct("ISHAREID", {**vRule, "VSTATUS": "ACTIVE"})
+    """Link aktif yang memperlihatkan file-file ini, untuk memberi tahu yang menghapus."""
+    return sorted(set().union(*link_ids(pDb, pFiles).values()))
 
 
 # =========================

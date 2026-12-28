@@ -3,6 +3,7 @@
 # - Isi link disimpan di MSTFILES dengan VSTATUS "SHARE" dan ISHAREID. Status ini membuatnya tidak pernah muncul di
 #   Berkas Saya, pencarian, atau Sampah, tetapi tetap dihitung oleh remove_objects (objek B2 dipakai bersama aslinya).
 # - ISRCID = file asli di Berkas. File asli masuk Sampah atau hilang: penerima langsung tidak bisa membukanya. Dipulihkan: kembali.
+#   File asli diganti isinya: link ikut memperlihatkan versi baru (follow_new).
 # - ACTIVE = bisa dibuka. TRASH = berakhir (EXPIRED) atau dihapus pemilik (DELETED), 30 hari. GONE = tinggal riwayat.
 # =========================
 import base64
@@ -70,6 +71,27 @@ def copies_of(pDb, pFiles: list[dict]) -> list[dict]:
     return list(pDb[sCOL_FILES].find({"VSTATUS": "SHARE", "$or": [
         {"ISRCID": {"$in": [v["IFILEID"] for v in pFiles]}},
         {"ISRCID": None, "VOBJKEY": {"$in": [v["VOBJKEY"] for v in pFiles]}}]}))
+
+
+def link_ids(pDb, pFiles: list[dict]) -> dict[int, set[int]]:
+    """Untuk tiap file asli: link yang masih bisa dibuka dan memperlihatkannya."""
+    aCopies = [v for v in copies_of(pDb, pFiles) if v["BALLOW"] == "Y"]
+    if not aCopies:
+        return {}
+    vRule = {"ISHAREID": {"$in": [v["ISHAREID"] for v in aCopies]}}
+    settle_expired(pDb, vRule)
+    aLive = set(pDb[sCOL_SHARES].distinct("ISHAREID", {**vRule, "VSTATUS": "ACTIVE"}))
+    return {f["IFILEID"]: {v["ISHAREID"] for v in aCopies if v["ISHAREID"] in aLive and
+                           (v["ISRCID"] == f["IFILEID"] if v.get("ISRCID") else v["VOBJKEY"] == f["VOBJKEY"])} for f in pFiles}
+
+
+def follow_new(pDb, pOld: dict, pNew: dict, pSrcId: int) -> None:
+    """File asli diganti: salinannya di semua link memakai isi baru. Alamat link, nama, dan centangnya tetap."""
+    aIds = [v["IFILEID"] for v in copies_of(pDb, [pOld])]
+    if aIds:
+        pDb[sCOL_FILES].update_many({"IFILEID": {"$in": aIds}, "VSTATUS": "SHARE"}, {"$set": {
+            **{k: pNew[k] for k in ("VEXT", "VKIND", "NSIZE", "VSTORCD", "VOBJKEY", "VTHUMBKEY", "VKEYENC")},
+            "ISRCID": pSrcId, "DUPDATED": now_utc()}})
 
 
 def share_files(pDb, pShareId: int, pOnlyShown: bool = False) -> list[dict]:

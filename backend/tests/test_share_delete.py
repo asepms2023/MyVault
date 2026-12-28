@@ -1,10 +1,13 @@
+import base64
 import urllib.error
 import urllib.request
+
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 from core.database import sCOL_FILES
 from tests.test_auth import post
 from tests.test_share import make, names, see, setup
-from tests.test_vault import aTwo, bulk, read  # noqa: F401
+from tests.test_vault import aTwo, bulk, read, upload  # noqa: F401
 
 
 # =========================
@@ -68,3 +71,41 @@ def test_old_links_and_copies(aTwo, fnClient, vDb):  # noqa: F811
     bulk(a, "purge", [("FILE", v["ktp"])])
     iCopy = next(f["Id"] for f in a.get("/api/vault/items").json()["Data"]["Files"] if f["Name"] == "KTP.jpg")
     assert read(a, iCopy) == b"ktp"
+
+
+# =========================
+# FILE ASLI DIGANTI: link ikut versi baru
+# =========================
+def seen(c, sToken, sName):
+    f = next(x for x in see(c, sToken).json()["Data"]["Files"] if x["Name"] == sName)
+    f = c.get(f"/api/open/{sToken}/{f['Code']}").json()["Data"]
+    bRaw = urllib.request.urlopen(f["Url"]).read()
+    return AESGCM(base64.b64decode(f["Key"])).decrypt(bRaw[:12], bRaw[12:], None)
+
+
+def test_replaced_file_updates_links(aTwo, fnClient, vDb):  # noqa: F811
+    a, _ = aTwo
+    iF, v = setup(a)
+    s, hidden, old = make(a, [("FOLDER", iF)]), make(a, [("FOLDER", iF)], hidden=[v["cv"]]), make(a, [("FILE", v["cv"])])
+    vDb[sCOL_FILES].update_many({"ISHAREID": old["Id"]}, {"$unset": {"ISRCID": ""}})  # link sebelum pembaruan 26
+    vNames = {x["Name"]: x["Links"] for x in a.get(f"/api/vault/names?folder={iF}").json()["Data"]["Files"]}
+    assert vNames == {"CV.pdf": 2, "KTP.jpg": 2}  # yang disembunyikan tidak dihitung
+    hrd = fnClient()
+    # 1. unggah dengan nama sama
+    upload(a, "CV.pdf", b"cv baru", folderId=iF, conflict="replace")
+    assert seen(hrd, s["Token"], "CV.pdf") == seen(hrd, old["Token"], "CV.pdf") == b"cv baru" and "CV.pdf" not in names(hrd, hidden["Token"])
+    # versi lama dihapus permanen: link tidak terpengaruh, isi lama benar-benar hilang
+    t = a.get("/api/vault/trash").json()["Data"]
+    assert len(t) == 1 and post(a, "/vault/trash/purge", kind="FILE", id=t[0]["Id"]).status_code == 200
+    assert seen(hrd, s["Token"], "CV.pdf") == b"cv baru"
+    # 2. disalin lalu mengganti
+    n = upload(a, "CV.pdf", b"cv salin")["Id"]
+    post(a, "/vault/bulk/copy", items=[{"kind": "FILE", "id": n, "conflict": "replace"}], folderId=iF)
+    assert seen(hrd, s["Token"], "CV.pdf") == b"cv salin" and read(a, v["cv"]) == b"cv salin"
+    # 3. dipindah lalu mengganti: link mengikuti file yang masuk
+    n = upload(a, "CV.pdf", b"cv pindah", conflict="replace")["Id"]
+    post(a, "/vault/bulk/move", items=[{"kind": "FILE", "id": n, "conflict": "replace"}], folderId=iF)
+    assert seen(hrd, s["Token"], "CV.pdf") == b"cv pindah"
+    # setelah itu dihapus: tetap hilang dari link
+    assert post(a, "/vault/trash", kind="FILE", id=n).json()["Data"]["Links"] == [s["Id"], old["Id"]]
+    assert "CV.pdf" not in names(hrd, s["Token"]) and names(hrd, old["Token"]) == []

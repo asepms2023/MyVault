@@ -2,6 +2,7 @@
 # NAMA SAMA DI SATU FOLDER
 # keep    : nama baru diberi angka, "KTP.jpg" -> "KTP (1).jpg"
 # replace : isi file lama diganti. Link, QR, catatan, dan tanda sensitifnya tetap; versi lama masuk Sampah.
+#           Link bagikan yang memuat file itu ikut memperlihatkan isi baru.
 # Huruf besar dan kecil dianggap sama, seperti di Windows.
 # =========================
 from core.audit import write_audit
@@ -9,6 +10,7 @@ from core.database import sCOL_FILES, sCOL_FOLDERS
 from core.errors import AppError
 from core.sequence import next_seq
 from core.timeutil import now_utc
+from services.share.common import follow_new, link_ids
 from services.vault.common import get_folder, in_space, new_link
 
 aCONTENT = ("IUSERID", "VEXT", "VKIND", "NSIZE", "VSTORCD", "VOBJKEY", "VTHUMBKEY", "VKEYENC")
@@ -51,8 +53,10 @@ def list_names(pDb, pUserId: int, pFolderId: int | None, pShared: str) -> dict:
     vOut = {}
     for sKind, sKey in (("FOLDER", "Folders"), ("FILE", "Files")):
         sCol, sId, sName, _ = vPLACE[sKind]
-        vOut[sKey] = [{"Id": v[sId], "Name": v[sName], "Size": v.get("NSIZE"), "Updated": v["DUPDATED"]}
-                      for v in pDb[sCol].find({**_rule(sKind, pUserId, pFolderId, pShared), "VSTATUS": "ACTIVE"})]
+        aRows = list(pDb[sCol].find({**_rule(sKind, pUserId, pFolderId, pShared), "VSTATUS": "ACTIVE"}))
+        vLinks = link_ids(pDb, aRows) if sKind == "FILE" else {}
+        vOut[sKey] = [{"Id": v[sId], "Name": v[sName], "Size": v.get("NSIZE"), "Updated": v["DUPDATED"],
+                       "Links": len(vLinks.get(v[sId], ()))} for v in aRows]
     return vOut
 
 
@@ -73,5 +77,6 @@ def replace_content(pDb, pUserId: int, pOld: dict, pNew: dict) -> dict | None:
     if not pDb[sCOL_FILES].update_one(vRule, {"$set": vSet}).matched_count:
         pDb[sCOL_FILES].delete_one({"IFILEID": iTrashId})
         return None
+    follow_new(pDb, pOld, vSet, pOld["IFILEID"])
     write_audit(pDb, pUserId, "REPLACED", "FILE", pOld["IFILEID"], {"Name": pOld["VFILENM"]}, pOld["BSHARED"])
     return {**pOld, **vSet}

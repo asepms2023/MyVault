@@ -6,6 +6,7 @@ from core.database import sCOL_FILES, sCOL_FOLDERS
 from core.errors import AppError
 from core.sequence import next_seq
 from core.timeutil import now_utc
+from services.share.common import follow_new
 from services.vault import trash_service
 from services.vault.common import (
     clean_file_name, clean_folder_name, descendants, get_file, get_folder, new_link, show_file, show_folder, user_names,
@@ -73,6 +74,7 @@ def move(pDb, pUserId: int, pKind: str, pId: int, pTargetId: int | None, pShared
         sName = vItem["VFILENM"]
         vSame = find_same(pDb, "FILE", pUserId, pTargetId, pShared, sName, pId) if pConflict == "replace" else None
         if vSame:
+            follow_new(pDb, vSame, vItem, pId)  # dulu: link ikut file yang menggantikan, bukan kehilangan isinya
             trash_service.trash(pDb, pUserId, "FILE", vSame["IFILEID"])
         sName = free_name(pDb, "FILE", pUserId, pTargetId, pShared, sName, pId)
         pDb[sCOL_FILES].update_one({"IFILEID": pId}, {"$set": {**vSet, "IFOLDERID": pTargetId, "VFILENM": sName}})

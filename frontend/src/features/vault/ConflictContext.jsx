@@ -18,7 +18,7 @@ function ConflictDialog({ vAsk, onPick, onClose }) {
   const info = (v) => [v.size !== undefined && !bFolder && formatBytes(v.size, sLang), v.updated && formatDate(v.updated, sLang, true)].filter(Boolean).join(', ')
   const aChoices = [
     // Folder tidak bisa diganti: unggahan digabung, salin & pindah disimpan terpisah
-    !bFolder && ['replace', 'replace', t(sMode === 'move' ? 'replaceMoveHint' : 'replaceHint'), 'restore'],
+    !bFolder && ['replace', 'replace', t(sMode === 'move' ? 'replaceMoveHint' : 'replaceHint'), 'restore', vOld.Links > 0 && t('replaceLinks', { n: vOld.Links })],
     bFolder && sMode === 'upload' && ['merge', 'merge', t('mergeHint'), 'folder'],
     ['keep', 'keepBoth', t('keepBothHint', { name: sKeepName }), 'copy'],
     ['skip', 'skip', t(sMode === 'upload' ? 'skipUpload' : 'skipOther'), 'close'],
@@ -33,10 +33,10 @@ function ConflictDialog({ vAsk, onPick, onClose }) {
         </dl>
       )}
       <div className="choices">
-        {aChoices.map(([sKey, sLabel, sHint, sIcon]) => (
+        {aChoices.map(([sKey, sLabel, sHint, sIcon, sWarn]) => (
           <button key={sKey} type="button" className="out-item" onClick={() => onPick(sKey, bAll)}>
             <Icon sName={sIcon} />
-            <span className="min-w-0 break-words"><b>{t(sLabel)}</b><small>{sHint}</small></span>
+            <span className="min-w-0 break-words"><b>{t(sLabel)}</b><small>{sHint}</small>{sWarn && <small className="font-medium text-warn!">{sWarn}</small>}</span>
           </button>
         ))}
       </div>
@@ -58,15 +58,20 @@ export function ConflictProvider({ children }) {
   const startAsk = useCallback(() => {
     const vAll = {}
     let bStop = false
+    let bTold = false
     return (pAsk) => {
       const sKind = pAsk.bFolder ? 'folder' : 'file'
       const next = async () => {
         if (bStop) return 'skip'
-        if (vAll[sKind]) return vAll[sKind]
+        // "Ganti semua" tidak diam-diam mengganti file yang sedang dibagikan bila itu belum pernah diberitahukan
+        if (vAll[sKind] && !(vAll[sKind] === 'replace' && pAsk.vOld.Links > 0 && !bTold)) return vAll[sKind]
         const [sChoice, bAll, bClosed] = await new Promise((ok) => setAsk({ ...pAsk, iId: ++iAsk.current, ok }))
         setAsk(null)
         if (bClosed) bStop = true
-        else if (bAll) vAll[sKind] = sChoice
+        else if (bAll) {
+          vAll[sKind] = sChoice
+          bTold = pAsk.vOld.Links > 0
+        }
         return sChoice
       }
       vLine.current = vLine.current.then(next, next)

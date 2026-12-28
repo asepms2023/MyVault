@@ -17,7 +17,7 @@
 .slim .side-item { @apply relative w-11 justify-center px-0; }
 .slim .side-item .badge { @apply absolute -top-1 -right-1; }
 .side-item.active { @apply bg-accent-soft font-semibold text-accent-text; }
-.side-foot { @apply mt-auto grid gap-3.5 pt-6; }
+.side-foot { @apply mt-auto grid grid-cols-[minmax(0,1fr)] gap-3.5 pt-6; }
 .side-user { @apply flex items-center gap-2.5 border-t border-t-line pt-3.5 pl-1; }
 .slim .side-user { @apply flex-col pl-0; }
 .side-user small { @apply text-[0.75rem]; }
