@@ -155,6 +155,7 @@ def test_reset_password(fnClient, aMails, vDb):
 def test_otp_limits(fnClient, aMails, vDb):
     c = fnClient()
     signup(c, aMails)
+    assert post(c, "/auth/forgot", email="anti@example.com").status_code == 200  # jatahnya terpisah dari kode pendaftaran
     assert post(c, "/auth/forgot", email="anti@example.com").status_code == 429
     cool(vDb)
     post(c, "/auth/forgot", email="anti@example.com")

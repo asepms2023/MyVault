@@ -71,6 +71,8 @@ def create_app() -> FastAPI:
         try:
             vResponse = await call_next(vRequest)
         except Exception as vError:
+            if isinstance(vError, OverflowError):  # nomor yang terlalu besar untuk database: isian ngawur, bukan kerusakan
+                return res(0, tr("INVALID_REQUEST"), {"Code": "INVALID_REQUEST"}, 422)
             vLog.error(f"Unhandled | {vRequest.method} {vRequest.url.path} | {vError!r}\n{traceback.format_exc()}")
             return res(0, tr("SERVER_ERROR"), {"Code": "SERVER_ERROR"}, 500)
 

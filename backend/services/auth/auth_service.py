@@ -1,6 +1,9 @@
 # =========================
 # REGISTRASI, LOGIN, LUPA PASSWORD
 # =========================
+import logging
+import time
+
 from pymongo.errors import DuplicateKeyError
 
 from core.audit import write_audit
@@ -9,15 +12,18 @@ from core.errors import AppError
 from core.i18n import norm_lang
 from core.mailer import try_send
 from core.mailtext import mail_text
-from core.security import hash_secret, sDUMMY_HASH, verify_secret
+from core.security import hash_secret
 from core.sequence import next_seq
 from core.settings import get_settings
 from core.timeutil import now_utc
-from services.auth import device_service, otp_service
+from services.auth import device_service, guard_service, otp_service
 from services.auth.user_common import (
     clean_email, clean_name, clean_username, confirm_password, find_by_email, find_by_identity,
-    require_strong_password,
+    nLOCK_MINUTES, nMAX_FAIL, require_strong_password,
 )
+
+vLog = logging.getLogger("myvvavlt")
+nFORGOT_SECONDS = 3.5  # lama jawaban "lupa password" disamakan, karena mengirim email makan waktu
 
 
 # =========================
@@ -33,7 +39,7 @@ def register(pDb, pUsername: str, pName: str, pEmail: str, pPassword: str, pLang
     sEmail = clean_email(pEmail)
     sUsername = clean_username(pUsername)
     sName = clean_name(pName)
-    if sEmail not in get_settings().allowed_emails():
+    if not is_registration_open(pDb) or sEmail not in get_settings().allowed_emails():
         raise AppError(403, "REG_NOT_ALLOWED")
     require_strong_password(pPassword, sUsername)
     if find_by_email(pDb, sEmail):
@@ -80,8 +86,7 @@ def finish_register(pDb, pEmail: str, pOtp: str) -> dict:
 def login(pDb, pIdentity: str, pPassword: str) -> dict:
     vUser = find_by_identity(pDb, pIdentity)
     if not vUser:
-        verify_secret(pPassword, sDUMMY_HASH)
-        raise AppError(401, "LOGIN_FAILED")
+        guard_service.fail_unknown(pDb, pIdentity, pPassword, nMAX_FAIL, nLOCK_MINUTES)
     confirm_password(pDb, vUser, pPassword, "LOGIN_FAILED", 401)
     write_audit(pDb, vUser["IUSERID"], "LOGIN", "USER", vUser["IUSERID"])
     return vUser
@@ -92,11 +97,21 @@ def login(pDb, pIdentity: str, pPassword: str) -> dict:
 # =========================
 def forgot(pDb, pEmail: str) -> dict:
     sEmail = clean_email(pEmail)
-    vUser = find_by_email(pDb, sEmail)
+    vUser, nStart = find_by_email(pDb, sEmail), time.monotonic()
+    # Jawaban dan jeda kirim ulang sama untuk email terdaftar, tidak terdaftar, dan email yang gagal terkirim
     if vUser:
-        otp_service.send_otp(pDb, "RESET", sEmail, vUser.get("VLANG"), vUser["IUSERID"])
-        write_audit(pDb, vUser["IUSERID"], "RESET_REQUESTED", "USER", vUser["IUSERID"])
-    return otp_service.timing()  # respons sama, terdaftar atau tidak
+        try:
+            otp_service.send_otp(pDb, "RESET", sEmail, vUser.get("VLANG"), vUser["IUSERID"])
+            write_audit(pDb, vUser["IUSERID"], "RESET_REQUESTED", "USER", vUser["IUSERID"])
+        except AppError as vError:
+            if vError.sCode != "MAIL_FAILED":
+                raise
+            vLog.error("Mail | kode lupa password gagal dikirim")
+    else:
+        otp_service.pretend(pDb, "RESET", sEmail)
+    if get_settings().APP_ENV == "production":
+        time.sleep(max(0.0, nFORGOT_SECONDS - (time.monotonic() - nStart)))
+    return otp_service.timing()
 
 
 def verify_reset(pDb, pEmail: str, pOtp: str) -> str:

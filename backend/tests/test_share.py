@@ -84,12 +84,8 @@ def test_copy_is_independent(aTwo, fnClient, vDb):  # noqa: F811
     a, _ = aTwo
     iF, v = setup(a)
     s, hrd = make(a, [("FOLDER", iF)]), fnClient()
-    # aslinya diganti isinya, lalu dihapus permanen: link tetap utuh
+    # aslinya diganti isinya: link tetap memperlihatkan versi yang dulu dibagikan
     upload(a, "CV.pdf", b"cv baru", folderId=iF, conflict="replace")
-    bulk(a, "trash", [("FOLDER", iF)])
-    bulk(a, "purge", [("FOLDER", iF)])
-    for x in a.get("/api/vault/trash").json()["Data"]:
-        post(a, "/vault/trash/purge", kind=x["Type"], id=x["Id"])
 
     def content(sName):
         c = next(x["Code"] for x in see(hrd, s["Token"]).json()["Data"]["Files"] if x["Name"] == sName)
@@ -105,7 +101,7 @@ def test_copy_is_independent(aTwo, fnClient, vDb):  # noqa: F811
     assert post(a, f"/shares/{s['Id']}/files/{k['Id']}/remove").status_code == 200 and "KTP.jpg" not in names(hrd, s["Token"])
     c = next(x for x in r["Files"] if x["Name"] == "CV.pdf")
     a.put(f"/api/shares/{s['Id']}/files/{c['Id']}", json={"shown": True, "name": "CV Anti"})
-    assert "CV Anti.pdf" in names(hrd, s["Token"]) and items(a) == ["CV.pdf"] and read(a, n["Id"]) == b"cv final"
+    assert "CV Anti.pdf" in names(hrd, s["Token"]) and items(a) == ["CV.pdf", "Lamaran"] and read(a, n["Id"]) == b"cv final"
 
 
 def test_expiry_request_approve(aTwo, fnClient, vDb, aMails, monkeypatch):  # noqa: F811

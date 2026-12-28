@@ -2,6 +2,7 @@
 # ATURAN BERSAMA FITUR BAGIKAN (MYVVAVLT_MSTSHARES)
 # - Isi link disimpan di MSTFILES dengan VSTATUS "SHARE" dan ISHAREID. Status ini membuatnya tidak pernah muncul di
 #   Berkas Saya, pencarian, atau Sampah, tetapi tetap dihitung oleh remove_objects (objek B2 dipakai bersama aslinya).
+# - ISRCID = file asli di Berkas. File asli masuk Sampah atau hilang: penerima langsung tidak bisa membukanya. Dipulihkan: kembali.
 # - ACTIVE = bisa dibuka. TRASH = berakhir (EXPIRED) atau dihapus pemilik (DELETED), 30 hari. GONE = tinggal riwayat.
 # =========================
 import base64
@@ -52,9 +53,32 @@ def settle_expired(pDb, pRule: dict | None = None) -> None:
             notify(pDb, v["IUSERID"], "SHARE_ENDED", v["VTITLE"], v["ISHAREID"])
 
 
+def deleted_ids(pDb, pFiles: list[dict]) -> set[int]:
+    """Nomor file di link yang file aslinya sudah dihapus. Link lama tanpa ISRCID dicocokkan lewat objek B2-nya."""
+    def alive(pField: str, pValues: list) -> set:
+        return set(pDb[sCOL_FILES].distinct(pField, {pField: {"$in": pValues}, "VSTATUS": "ACTIVE"})) if pValues else set()
+
+    aIds = alive("IFILEID", [v["ISRCID"] for v in pFiles if v.get("ISRCID")])
+    aKeys = alive("VOBJKEY", [v["VOBJKEY"] for v in pFiles if not v.get("ISRCID")])
+    return {v["IFILEID"] for v in pFiles if (v["ISRCID"] not in aIds if v.get("ISRCID") else v["VOBJKEY"] not in aKeys)}
+
+
+def copies_of(pDb, pFiles: list[dict]) -> list[dict]:
+    """Semua salinan di link dari file-file asli ini."""
+    if not pFiles:
+        return []
+    return list(pDb[sCOL_FILES].find({"VSTATUS": "SHARE", "$or": [
+        {"ISRCID": {"$in": [v["IFILEID"] for v in pFiles]}},
+        {"ISRCID": None, "VOBJKEY": {"$in": [v["VOBJKEY"] for v in pFiles]}}]}))
+
+
 def share_files(pDb, pShareId: int, pOnlyShown: bool = False) -> list[dict]:
-    vRule = {"ISHAREID": pShareId, "VSTATUS": "SHARE", **({"BALLOW": "Y"} if pOnlyShown else {})}
-    return sorted(pDb[sCOL_FILES].find(vRule), key=lambda v: (v["VPATH"].lower(), v["VFILENM"].lower()))
+    """pOnlyShown = hanya yang boleh dilihat penerima: dicentang pemilik DAN file aslinya belum dihapus."""
+    aFiles = list(pDb[sCOL_FILES].find({"ISHAREID": pShareId, "VSTATUS": "SHARE", **({"BALLOW": "Y"} if pOnlyShown else {})}))
+    if pOnlyShown:
+        aGone = deleted_ids(pDb, aFiles)
+        aFiles = [v for v in aFiles if v["IFILEID"] not in aGone]
+    return sorted(aFiles, key=lambda v: (v["VPATH"].lower(), v["VFILENM"].lower()))
 
 
 def date_text(pDate: datetime | None, pLang: str | None) -> str:

@@ -198,8 +198,7 @@ def trash_list(vSession: Session = Depends(get_session)):
 
 @router.post("/trash")
 def trash_add(vBody: TrashItemIn, vSession: Session = Depends(get_session)):
-    trash_service.trash(get_db(), vSession.iUserId, vBody.kind, vBody.id)
-    return res(1, tr("OK"))
+    return res(1, tr("OK"), {"Links": trash_service.trash(get_db(), vSession.iUserId, vBody.kind, vBody.id)})
 
 
 @router.post("/trash/restore")

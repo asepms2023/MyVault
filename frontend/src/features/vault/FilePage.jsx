@@ -9,12 +9,13 @@ import BackTitle from '../../shared/BackTitle.jsx'
 import Icon from '../../shared/Icon.jsx'
 import { usePrefs } from '../../shared/PrefsContext.jsx'
 import { useMenuPlace } from '../../shared/menuMemory.js'
-import { useErrorToast } from '../../shared/Toast.jsx'
+import { useErrorToast, useToast } from '../../shared/Toast.jsx'
 import { Button } from '../../shared/ui.jsx'
 import useAction from '../../shared/useAction.js'
 import ShareDialog from '../share/ShareDialog.jsx'
 import FilePreview from './FilePreview.jsx'
 import { download } from './saveBlob.js'
+import { leftLinks } from './bulkApi.js'
 import useFile from './useFile.js'
 import useItemActions from './useItemActions.jsx'
 
@@ -26,12 +27,14 @@ export default function FilePage() {
   const [bSharing, setSharing] = useState(false)
   const { vFile, vBlob, bFailed, load } = useFile(iFile, runLoad)
   useErrorToast(vFile ? sError : '')
+  const toast = useToast()
   useMenuPlace(vFile?.WarrantyId ? null : vFile ? (vFile.Shared ? '/shared' : '/') : sError ? '/' : null, Boolean(sError && !vFile))
 
   const sBack = vFile?.FolderId ? `/folder/${vFile.FolderId}` : vFile?.Shared ? '/shared' : '/'
   const { act, vDialog } = useItemActions({
     onTrash: () => run(async () => {
-      await apiPost('/vault/trash', { kind: 'FILE', id: vFile.Id })
+      const { Links } = await apiPost('/vault/trash', { kind: 'FILE', id: vFile.Id })
+      toast.success(t('trashed', { name: vFile.Name }) + leftLinks(Links, t))
       vNavigate(sBack, { replace: true })
     }),
     onChanged: () => runLoad(load),

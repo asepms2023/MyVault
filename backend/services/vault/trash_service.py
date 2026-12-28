@@ -1,5 +1,6 @@
 # =========================
 # SAMPAH (30 hari)
+# File yang masuk Sampah langsung hilang dari semua link bagikan (share/common.py), dan kembali bila dipulihkan.
 # Satu kali hapus = satu VTRASHKEY. Folder dan seluruh isinya memakai kunci yang sama, sehingga pulih bersama.
 # =========================
 from datetime import timedelta
@@ -10,6 +11,7 @@ from core.errors import AppError
 from core.timeutil import now_utc
 from services.notice.notice_service import notify_others
 from services.share import share_service
+from services.share.common import copies_of, deleted_ids
 from services.vault.common import add_where, descendants, get_file, get_folder, show_file, show_folder, user_names, visible
 from services.vault.file_service import remove_objects
 from services.vault.name_service import free_name
@@ -22,25 +24,28 @@ def _key(pKind: str, pId: int) -> str:
     return f"{pKind}:{pId}"
 
 
-def trash(pDb, pUserId: int, pKind: str, pId: int) -> None:
-    if pKind == "SHARE":
-        return share_service.trash(pDb, pUserId, pId)
-    if pKind == "WARRANTY":
-        return warranty_service.trash(pDb, pUserId, pId)
+def trash(pDb, pUserId: int, pKind: str, pId: int) -> list[int]:
+    """Hasilnya link aktif yang ikut kehilangan file ini."""
+    if pKind in ("SHARE", "WARRANTY"):
+        (share_service if pKind == "SHARE" else warranty_service).trash(pDb, pUserId, pId)
+        return []
     vSet = {"VSTATUS": "TRASH", "VTRASHKEY": _key(pKind, pId), "DTRASHED": now_utc(), "ITRASHBY": pUserId}
     if pKind == "FILE":
         vItem = get_file(pDb, pUserId, pId)
+        aFiles = [vItem]
         pDb[sCOL_FILES].update_one({"IFILEID": pId}, {"$set": vSet})
         sName = vItem["VFILENM"]
     else:
         vItem = get_folder(pDb, pUserId, pId)
         aIds = [pId, *descendants(pDb, pId)]
+        aFiles = list(pDb[sCOL_FILES].find({"IFOLDERID": {"$in": aIds}, "VSTATUS": "ACTIVE"}, {"IFILEID": 1, "VOBJKEY": 1}))
         pDb[sCOL_FILES].update_many({"IFOLDERID": {"$in": aIds}, "VSTATUS": "ACTIVE"}, {"$set": vSet})
         pDb[sCOL_FOLDERS].update_many({"IFOLDERID": {"$in": aIds}, "VSTATUS": "ACTIVE"}, {"$set": vSet})
         sName = vItem["VFOLDNM"]
     write_audit(pDb, pUserId, "TRASHED", pKind, pId, {"Name": sName}, vItem["BSHARED"])
     if vItem["BSHARED"] == "Y":
         notify_others(pDb, pUserId, "PARTNER_TRASHED", sName)
+    return share_service.open_links(pDb, aFiles)
 
 
 def _top(pDb, pUserId: int, pKind: str, pId: int) -> dict:
@@ -89,8 +94,18 @@ def restore(pDb, pUserId: int, pKind: str, pId: int) -> None:
     write_audit(pDb, pUserId, "RESTORED", pKind, pId, {"Name": sName}, vItem["BSHARED"])
 
 
+def _dead_copies(pDb, pFiles: list[dict]) -> list[dict]:
+    aCopies = copies_of(pDb, pFiles)
+    aGone = deleted_ids(pDb, aCopies)  # link lama: objek yang sama bisa masih dipakai file lain yang aktif
+    return [v for v in aCopies if v["IFILEID"] in aGone]
+
+
 def _purge_key(pDb, pKey: str) -> bool:
     aFiles = list(pDb[sCOL_FILES].find({"VTRASHKEY": pKey, "VSTATUS": "TRASH"}))
+    # Salinan di link dihapus lebih dulu: selama salinannya ada, isinya tidak akan hilang dari B2
+    aCopies = _dead_copies(pDb, aFiles)
+    if remove_objects(pDb, aCopies) < len(aCopies):
+        return False
     if remove_objects(pDb, aFiles) < len(aFiles):
         return False  # sebagian gagal: folder dipertahankan supaya bisa dicoba lagi
     pDb[sCOL_FOLDERS].delete_many({"VTRASHKEY": pKey, "VSTATUS": "TRASH"})

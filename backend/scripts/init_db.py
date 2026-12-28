@@ -40,6 +40,9 @@ aSCHEMA = [
         _ix("IX_TXNOTPS_VAVLT_1", ["DCREATED"], expireAfterSeconds=86400),
         _ix("IX_TXNOTPS_VAVLT_2", ["VEMAIL", "VPURPOSE"]),
     ]),
+    ("TXNGUARDS", "VKEY", "XVAGUARD_PK", False, [
+        _ix("IX_TXNGUARDS_VAVLT_1", ["DEXPIRES"], expireAfterSeconds=0),
+    ]),
     ("MSTFOLDERS", "IFOLDERID", "MVAFOLDR_PK", True, [
         _ix("IX_MSTFOLDERS_VAVLT_1", ["IUSERID", "IPARENTID", "VSTATUS"]),
         _ix("MVAFOLDR_UK_1", ["VLINKCD"], unique=True),

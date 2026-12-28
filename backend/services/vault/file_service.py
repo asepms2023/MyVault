@@ -33,8 +33,6 @@ def init_upload(pDb, pUserId: int, pName: str, pSize: int, pFolderId: int | None
         raise AppError(422, "FILE_SIZE")
     if pWarrantyId:
         pFolderId, pShared = None, get_warranty(pDb, pUserId, pWarrantyId)["BSHARED"]
-        if pDb[sCOL_FILES].count_documents({"IWARRANTYID": pWarrantyId, "VSTATUS": "WARRANTY"}) >= nMAX_WARRANTY:
-            raise AppError(422, "WARRANTY_FILES", n=nMAX_WARRANTY)
     elif pFolderId:
         pShared = get_folder(pDb, pUserId, pFolderId)["BSHARED"]
     require_space(pDb, pSize)
@@ -57,22 +55,33 @@ def init_upload(pDb, pUserId: int, pName: str, pSize: int, pFolderId: int | None
         "VSTATUS": "PENDING", "VTRASHKEY": None, "DTRASHED": None, "DCREATED": dNow, "DUPDATED": dNow,
         **({"IWARRANTYID": pWarrantyId, "VDOCTYPE": pDocType} if pWarrantyId else {}),
     })
+    if pWarrantyId:
+        _check_limit(pDb, pWarrantyId, iFileId)
     return {
         "Id": iFileId, "Key": base64.b64encode(bKey).decode(), "Url": objectstore.put_url(sObjKey),
         "ThumbUrl": objectstore.put_url(sThumbKey) if sThumbKey else None,
     }
 
 
+def _check_limit(pDb, pWarrantyId: int, pFileId: int) -> None:
+    """Dihitung SESUDAH dicatat, dan sekali lagi saat selesai, supaya unggahan bersamaan tidak bisa melewati batas."""
+    vSame = {"IWARRANTYID": pWarrantyId, "VSTATUS": {"$in": ["WARRANTY", "PENDING"]}, "IFILEID": {"$lte": pFileId}}
+    if pDb[sCOL_FILES].count_documents(vSame) > nMAX_WARRANTY:
+        remove_objects(pDb, list(pDb[sCOL_FILES].find({"IFILEID": pFileId})))
+        raise AppError(422, "WARRANTY_FILES", n=nMAX_WARRANTY)
+
+
 def complete_upload(pDb, pUserId: int, pFileId: int) -> dict:
     vFile = get_file(pDb, pUserId, pFileId, "PENDING")
     if vFile["IUSERID"] != pUserId:
         raise AppError(404, "NOT_FOUND")
-    # Ukuran di B2 harus persis = ukuran asli + tambahan enkripsi
-    if objectstore.object_size(vFile["VOBJKEY"]) != vFile["NSIZE"] + cipher.nOVERHEAD:
-        raise AppError(422, "UPLOAD_MISSING")
     iWarranty = vFile.get("IWARRANTYID")
     if iWarranty:
         vFile["BSHARED"] = get_warranty(pDb, pUserId, iWarranty)["BSHARED"]  # bisa berubah atau dihapus selama unggahan
+        _check_limit(pDb, iWarranty, pFileId)
+    # Ukuran di B2 harus persis = ukuran asli + tambahan enkripsi
+    if objectstore.object_size(vFile["VOBJKEY"]) != vFile["NSIZE"] + cipher.nOVERHEAD:
+        raise AppError(422, "UPLOAD_MISSING")
     vSet = {"VSTATUS": "WARRANTY" if iWarranty else "ACTIVE", "BSHARED": vFile["BSHARED"], "IREPLACEID": None, "DUPDATED": now_utc()}
     if vFile["VTHUMBKEY"]:
         nThumb = objectstore.object_size(vFile["VTHUMBKEY"])

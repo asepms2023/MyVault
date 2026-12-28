@@ -7,13 +7,14 @@ import { renderAsync } from 'docx-preview'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import IconButton from '../../shared/IconButton.jsx'
 import { usePrefs } from '../../shared/PrefsContext.jsx'
+import { checkZip } from './readers/zip.js'
 
 const sSTYLE = 'html,body{margin:0;background:#fff;overflow:hidden}.docx-wrapper{background:#fff!important;padding:0!important;display:block!important}.docx-wrapper>section.docx{box-shadow:none!important;margin:0 auto!important;border-bottom:1px solid #dde0e6}'
 
 export default function DocxView({ vBlob, sName, nZoom: nOuter }) {
   const { t } = usePrefs()
   const vFrame = useRef(null)
-  const [sState, setState] = useState('work') // work | ready | error
+  const [sState, setState] = useState('work') // work | ready | error | big
   const [nZoomUser, setZoom] = useState(1)
 
   // Halaman Word lebarnya tetap: dikecilkan agar pas di layar, tinggi bingkai mengikuti isi
@@ -38,7 +39,7 @@ export default function DocxView({ vBlob, sName, nZoom: nOuter }) {
     const vHold = vDoc.createElement('div')
     // Batas halaman tersimpan dari Word sering tidak cocok dengan huruf di browser, jadi hanya pemisah halaman
     // yang sengaja dibuat yang dipakai. Kaki halaman disembunyikan karena nomor halamannya akan salah.
-    renderAsync(vBlob, vHold, vDoc.head, { inWrapper: true, breakPages: true, useBase64URL: true, renderAltChunks: false, ignoreLastRenderedPageBreak: true, renderFooters: false })
+    checkZip(vBlob).then(() => renderAsync(vBlob, vHold, vDoc.head, { inWrapper: true, breakPages: true, useBase64URL: true, renderAltChunks: false, ignoreLastRenderedPageBreak: true, renderFooters: false }))
       .then(() => {
         if (bGone) return
         vDoc.body.replaceChildren(vHold)
@@ -53,7 +54,7 @@ export default function DocxView({ vBlob, sName, nZoom: nOuter }) {
         requestAnimationFrame(fit)
         setTimeout(fit, 400) // gambar & huruf bawaan dokumen selesai dimuat
       })
-      .catch(() => !bGone && setState('error'))
+      .catch((vErr) => !bGone && setState(vErr.message === 'fileTooBig' ? 'big' : 'error'))
     window.addEventListener('resize', fit)
     return () => {
       bGone = true
@@ -63,7 +64,7 @@ export default function DocxView({ vBlob, sName, nZoom: nOuter }) {
 
   return (
     <>
-      {sState !== 'ready' && <p className="preview-note">{t(sState === 'work' ? 'opening' : 'noPreview')}</p>}
+      {sState !== 'ready' && <p className="preview-note">{t({ work: 'opening', big: 'fileTooBig' }[sState] ?? 'noPreview')}</p>}
       {sState === 'ready' && !nOuter && (
         <div className="zoom">
           <IconButton sIcon="minus" sLabel={t('zoomOut')} disabled={nZoomUser <= 1} onClick={() => setZoom((n) => n - 0.5)} />
@@ -72,7 +73,7 @@ export default function DocxView({ vBlob, sName, nZoom: nOuter }) {
         </div>
       )}
       <div className="overflow-x-auto">
-        <iframe ref={vFrame} title={sName} sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" className="doc-frame" style={{ width: `${nZoomUser * 100}%` }} hidden={sState === 'error'} />
+        <iframe ref={vFrame} title={sName} sandbox="allow-same-origin allow-popups allow-popups-to-escape-sandbox" className="doc-frame" style={{ width: `${nZoomUser * 100}%` }} hidden={sState === 'error' || sState === 'big'} />
       </div>
       {sState === 'ready' && <p className="preview-foot">{t('docxNote')}</p>}
     </>

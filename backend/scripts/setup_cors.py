@@ -1,8 +1,10 @@
 # =========================
-# IZIN UNGGAH DARI BROWSER (CORS) di bucket B2
+# PENGATURAN BUCKET B2: izin unggah dari browser (CORS), dan penghapusan versi lama
 # Jalankan dari folder backend, sekali saja dan setiap kali alamat aplikasi berubah:
 #   python -m scripts.setup_cors
 #   python -m scripts.setup_cors https://alamat-lain.vercel.app      (menambah alamat)
+# Sekaligus memasang aturan "simpan versi terakhir saja". Bawaan B2 menyimpan semua versi: file yang dihapus permanen
+# sebenarnya hanya disembunyikan dan tetap memakan jatah. Dengan aturan ini B2 benar-benar menghapusnya dalam sekitar sehari.
 # Pengaturan ini butuh izin writeBuckets. Bila kunci myvault-app tidak punya, skrip meminta Master Key.
 # Master Key hanya dipakai saat itu juga dan TIDAK disimpan.
 # =========================
@@ -32,8 +34,10 @@ def _apply(pKeyId: str, pKey: str, pBucket: str, pOrigins: list[str]) -> list[st
         raise SystemExit(f"  ! Bucket {pBucket} tidak ditemukan oleh kunci ini.")
     vOld = next((v for v in aFound[0].get("corsRules", []) if v["corsRuleName"] == "myvault-web"), {})
     aOrigins = list(dict.fromkeys([*pOrigins, *vOld.get("allowedOrigins", [])]))
+    aRules = [v for v in aFound[0].get("lifecycleRules") or [] if v.get("fileNamePrefix")]  # aturan lain untuk folder tertentu dibiarkan
     _post(sApi + "b2_update_bucket", sToken, {
         "accountId": vAuth["accountId"], "bucketId": aFound[0]["bucketId"],
+        "lifecycleRules": [*aRules, {"fileNamePrefix": "", "daysFromHidingToDeleting": 1, "daysFromUploadingToHiding": None}],
         "corsRules": [{
             "corsRuleName": "myvault-web", "allowedOrigins": aOrigins, "allowedHeaders": ["*"],
             "allowedOperations": ["s3_put", "s3_get", "s3_head"], "maxAgeSeconds": 3600,
@@ -55,6 +59,7 @@ def main() -> int:
             print("  OK Alamat yang diizinkan mengunggah:")
             for sItem in aDone:
                 print(f"     {sItem}")
+            print("  OK File yang dihapus permanen kini benar-benar dihapus B2 (dalam sekitar sehari), bukan hanya disembunyikan.")
             return 0
         except urllib.error.HTTPError as vError:
             sBody = vError.read().decode(errors="replace")[:200]

@@ -35,7 +35,9 @@ def move(pDb, pUserId: int, pItems: list, pTargetId: int | None, pShared: str) -
 
 
 def trash(pDb, pUserId: int, pItems: list) -> dict:
-    return _each(pItems, lambda k, i, _: trash_service.trash(pDb, pUserId, k, i))
+    aLinks = set()  # satu link bisa memuat beberapa berkas, jadi dihitung sekali
+    vOut = _each(pItems, lambda k, i, _: aLinks.update(trash_service.trash(pDb, pUserId, k, i)))
+    return {**vOut, "Links": sorted(aLinks)}
 
 
 def restore(pDb, pUserId: int, pItems: list) -> dict:

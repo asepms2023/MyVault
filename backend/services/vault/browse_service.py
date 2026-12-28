@@ -42,6 +42,7 @@ def search(pDb, pUserId: int, pText: str, pKind: str, pSensitive: bool,
            pFrom: datetime | None, pTo: datetime | None) -> dict:
     """Mencari di Berkas Saya dan Berkas Bersama sekaligus (nama dan catatan)."""
     vRule = {"VSTATUS": "ACTIVE", "$and": [visible(pUserId)]}
+    pText = pText.replace("\0", "")
     vText = {"$regex": re.escape(pText.strip()), "$options": "i"} if pText.strip() else None
     vDate = {}
     if pFrom:

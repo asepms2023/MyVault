@@ -1,0 +1,70 @@
+import urllib.error
+import urllib.request
+
+from core.database import sCOL_FILES
+from tests.test_auth import post
+from tests.test_share import make, names, see, setup
+from tests.test_vault import aTwo, bulk, read  # noqa: F401
+
+
+# =========================
+# FILE ASLI DIHAPUS: langsung tidak bisa dibuka penerima
+# =========================
+def gone(c, sToken, sCode):
+    return c.get(f"/api/open/{sToken}/{sCode}").status_code, post(c, f"/open/{sToken}/downloaded", code=sCode).status_code
+
+
+def test_deleted_file_leaves_links(aTwo, fnClient, vDb):  # noqa: F811
+    a, _ = aTwo
+    iF, v = setup(a)
+    s, s2 = make(a, [("FOLDER", iF)]), make(a, [("FILE", v["cv"])])
+    hrd = fnClient()
+    vCode = {f["Name"]: f["Code"] for f in see(hrd, s["Token"]).json()["Data"]["Files"]}
+    assert len(vCode) == 3
+    r = bulk(a, "trash", [("FILE", v["cv"]), ("FILE", v["ktp"])]).json()["Data"]
+    assert r["Done"] == 2 and r["Links"] == [s["Id"], s2["Id"]]
+    assert names(hrd, s["Token"]) == ["Sertifikat/TOEFL.pdf"] and names(hrd, s2["Token"]) == []
+    assert gone(hrd, s["Token"], vCode["KTP.jpg"]) == (404, 404)
+    # pemilik melihat alasannya; mencentang lagi tidak membuka file yang sudah dihapus
+    vFile = next(f for f in a.get(f"/api/shares/{s['Id']}").json()["Data"]["Files"] if f["Name"] == "KTP.jpg")
+    assert vFile["Deleted"] and not vFile["Shown"] and vFile["Ticked"]
+    a.put(f"/api/shares/{s['Id']}/files/{vFile['Id']}", json={"name": "KTP.jpg", "shown": True})
+    assert gone(hrd, s["Token"], vCode["KTP.jpg"]) == (404, 404)
+    assert [x["Shown"] for x in a.get("/api/shares").json()["Data"]] == [0, 1]
+    # dipulihkan: kembali di link yang sama
+    bulk(a, "restore", [("FILE", v["ktp"])])
+    assert names(hrd, s["Token"]) == ["KTP.jpg", "Sertifikat/TOEFL.pdf"]
+    # folder dihapus: semua isinya ikut, termasuk subfolder
+    assert post(a, "/vault/trash", kind="FOLDER", id=iF).json()["Data"]["Links"] == [s["Id"]]
+    assert names(hrd, s["Token"]) == [] and gone(hrd, s["Token"], vCode["TOEFL.pdf"]) == (404, 404)
+
+
+def test_purge_removes_shared_copy_from_b2(aTwo, fnClient, vDb):  # noqa: F811
+    a, _ = aTwo
+    iF, v = setup(a)
+    s = make(a, [("FOLDER", iF)])
+    f = see(fnClient(), s["Token"]).json()["Data"]["Files"][0]
+    sUrl = fnClient().get(f"/api/open/{s['Token']}/{f['Code']}").json()["Data"]["Url"]
+    assert urllib.request.urlopen(sUrl).status == 200
+    post(a, "/vault/trash", kind="FILE", id=v["cv"])
+    assert post(a, "/vault/trash/purge", kind="FILE", id=v["cv"]).status_code == 200
+    try:
+        nCode = urllib.request.urlopen(sUrl).status
+    except urllib.error.HTTPError as vErr:
+        nCode = vErr.code
+    assert nCode == 404 and vDb[sCOL_FILES].count_documents({"VFILENM": "CV.pdf"}) == 0
+
+
+def test_old_links_and_copies(aTwo, fnClient, vDb):  # noqa: F811
+    """Link lama (tanpa ISRCID) juga ikut aturan. Salinan lain di Berkas tidak membuat file yang dihapus tetap terbuka."""
+    a, _ = aTwo
+    iF, v = setup(a)
+    s, s2 = make(a, [("FILE", v["cv"])]), make(a, [("FILE", v["ktp"])])
+    vDb[sCOL_FILES].update_many({"ISHAREID": s["Id"]}, {"$unset": {"ISRCID": ""}})
+    assert bulk(a, "copy", [("FILE", v["ktp"])], folderId=None).status_code == 200
+    bulk(a, "trash", [("FILE", v["cv"]), ("FILE", v["ktp"])])
+    assert names(fnClient(), s["Token"]) == [] and names(fnClient(), s2["Token"]) == []
+    # hapus permanen: salinan di link hilang, salinan lain di Berkas tetap bisa dibuka
+    bulk(a, "purge", [("FILE", v["ktp"])])
+    iCopy = next(f["Id"] for f in a.get("/api/vault/items").json()["Data"]["Files"] if f["Name"] == "KTP.jpg")
+    assert read(a, iCopy) == b"ktp"

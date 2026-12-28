@@ -22,7 +22,7 @@ import { Button } from '../../shared/ui.jsx'
 import useAction from '../../shared/useAction.js'
 import ShareDialog from '../share/ShareDialog.jsx'
 import { PasteBar, SelectionBar } from './ActionBars.jsx'
-import { bulkSend } from './bulkApi.js'
+import { bulkSend, leftLinks } from './bulkApi.js'
 import { useClipboard } from './ClipboardContext.jsx'
 import { useConflict } from './ConflictContext.jsx'
 import Empty from './Empty.jsx'
@@ -112,7 +112,7 @@ export default function BrowsePage({ sSpace: sRoot }) {
   const trashRows = (pRows) => pRows.length && run(async () => {
     const aRefs = toRefs(pRows)
     const vResult = await bulkSend('trash', aRefs)
-    if (vResult.Done) toast.success(pRows.length > 1 ? t('trashedMany', { n: vResult.Done }) : t('trashed', { name: pRows[0].vItem.Name }), { sLabel: t('undo'), onPick: () => undo(aRefs) })
+    if (vResult.Done) toast.success((pRows.length > 1 ? t('trashedMany', { n: vResult.Done }) : t('trashed', { name: pRows[0].vItem.Name })) + leftLinks(vResult.Links, t), { sLabel: t('undo'), onPick: () => undo(aRefs) })
     await after(vResult)
   })
   const undo = (pRefs) => run(async () => {

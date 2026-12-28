@@ -15,7 +15,7 @@ from core.sequence import next_seq
 from core.timeutil import now_utc
 from services.share import access_log
 from services.share.common import (
-    date_text, end_date, nMAX_FILES, settle_expired, share_files, share_token, share_url, token_hash,
+    copies_of, date_text, deleted_ids, end_date, nMAX_FILES, settle_expired, share_files, share_token, share_url, token_hash,
 )
 from services.vault.common import clean_file_name, get_file, get_folder, new_link, show_file, user_names
 from services.vault.file_service import remove_objects
@@ -76,7 +76,7 @@ def _add_files(pDb, pUserId: int, pShareId: int, pFiles: list[tuple[dict, str]],
             **{k: v for k, v in vFile.items() if k not in ("_id", "ITRASHBY", "VNOTE", "IREPLACEID")},
             "IFILEID": next_seq(pDb, "SE_MSTFILES"), "IUSERID": pUserId, "BSHARED": "N", "IFOLDERID": None, "VFILENM": sName,
             "VNOTE": "", "VLINKCD": new_link(), "VSTATUS": "SHARE", "VTRASHKEY": None, "DTRASHED": None,
-            "ISHAREID": pShareId, "VPATH": sPath, "BALLOW": "N" if vFile["IFILEID"] in pHidden else "Y", "NVIEW": 0, "NDOWN": 0,
+            "ISHAREID": pShareId, "ISRCID": vFile["IFILEID"], "VPATH": sPath, "BALLOW": "N" if vFile["IFILEID"] in pHidden else "Y", "NVIEW": 0, "NDOWN": 0,
             "DCREATED": dNow, "DUPDATED": vFile["DUPDATED"],
         })
     remove_objects(pDb, aOld)
@@ -134,11 +134,12 @@ def show(pShare: dict) -> dict:
 
 def list_shares(pDb, pUserId: int) -> list[dict]:
     settle_expired(pDb, {"IUSERID": pUserId})
-    vCount = {}
-    vRule = {"IUSERID": pUserId, "VSTATUS": "SHARE"}
-    for v in pDb[sCOL_FILES].aggregate([{"$match": vRule}, {"$group": {
-            "_id": "$ISHAREID", "n": {"$sum": 1}, "s": {"$sum": {"$cond": [{"$eq": ["$BALLOW", "Y"]}, 1, 0]}}}}]):
-        vCount[v["_id"]] = (v["n"], v["s"])
+    aFiles = list(pDb[sCOL_FILES].find({"IUSERID": pUserId, "VSTATUS": "SHARE"},
+                                       {"IFILEID": 1, "ISHAREID": 1, "ISRCID": 1, "VOBJKEY": 1, "BALLOW": 1}))
+    aGone, vCount = deleted_ids(pDb, aFiles), {}
+    for v in aFiles:
+        nAll, nShown = vCount.get(v["ISHAREID"], (0, 0))
+        vCount[v["ISHAREID"]] = (nAll + 1, nShown + (v["BALLOW"] == "Y" and v["IFILEID"] not in aGone))
     aOut = []
     for v in pDb[sCOL_SHARES].find({"IUSERID": pUserId}).sort("ISHAREID", -1):
         nAll, nShown = vCount.get(v["ISHAREID"], (0, 0))
@@ -157,8 +158,18 @@ def history(pDb, pUserId: int, pId: int) -> list[dict]:
 
 def detail(pDb, pUserId: int, pId: int) -> dict:
     vShare, vNames = get_share(pDb, pUserId, pId), user_names(pDb)
+    aFiles = share_files(pDb, pId)
+    aGone = deleted_ids(pDb, aFiles)
     return {**show(vShare), "Token": share_token(vShare), "Files": [
-        {**show_file(v, vNames), "Path": v["VPATH"], "Shown": v["BALLOW"] == "Y", "Views": v["NVIEW"], "Downloads": v.get("NDOWN", 0)} for v in share_files(pDb, pId)]}
+        {**show_file(v, vNames), "Path": v["VPATH"], "Shown": v["BALLOW"] == "Y" and v["IFILEID"] not in aGone, "Ticked": v["BALLOW"] == "Y",
+         "Deleted": v["IFILEID"] in aGone, "Views": v["NVIEW"], "Downloads": v.get("NDOWN", 0)} for v in aFiles]}
+
+
+def open_links(pDb, pFiles: list[dict]) -> list[int]:
+    """Link yang masih bisa dibuka dan memperlihatkan file-file ini, untuk memberi tahu yang menghapus."""
+    vRule = {"ISHAREID": {"$in": [v["ISHAREID"] for v in copies_of(pDb, pFiles) if v["BALLOW"] == "Y"]}}
+    settle_expired(pDb, vRule)
+    return pDb[sCOL_SHARES].distinct("ISHAREID", {**vRule, "VSTATUS": "ACTIVE"})
 
 
 # =========================

@@ -2,7 +2,7 @@
 # OTP 6 DIGIT VIA EMAIL (MYVVAVLT_TXNOTPS)
 # Dipakai untuk: REGISTER (daftar), RESET (lupa password), EMAIL2 (tambah email kedua), RESTORE (memulihkan cadangan)
 # - Berlaku 5 menit, maksimal 3 kali salah per kode
-# - Jeda kirim ulang 60 detik, maksimal 10 kode per email per 24 jam
+# - Jeda kirim ulang 60 detik, maksimal 10 kode per email per tujuan per 24 jam
 # =========================
 import hmac
 from datetime import timedelta
@@ -22,17 +22,18 @@ nRESEND_SECONDS = 60
 nMAX_FAIL = 3
 nMAX_PER_DAY = 10
 nTICKET_MINUTES = 10
+nMAX_ROWS = 20_000
 
 
 def _hash(pOtpId: int, pOtp: str) -> str:
     return keyed_hash("OTP", f"{pOtpId}:{pOtp}")
 
 
-def send_otp(pDb, pPurpose: str, pEmail: str, pLang: str, pUserId: int | None = None,
-             pPayload: dict | None = None) -> dict:
+def _throttle(pDb, pPurpose: str, pEmail: str) -> None:
+    """Dihitung per tujuan: membanjiri "lupa password" tidak menghabiskan jatah kode untuk memulihkan cadangan."""
     dNow = now_utc()
     aRecent = list(pDb[sCOL_OTPS].find(
-        {"VEMAIL": pEmail, "DCREATED": {"$gt": dNow - timedelta(days=1)}}, {"DCREATED": 1},
+        {"VEMAIL": pEmail, "VPURPOSE": pPurpose, "DCREATED": {"$gt": dNow - timedelta(days=1)}}, {"DCREATED": 1},
     ).sort("DCREATED", -1))
     if aRecent:
         nElapsed = (dNow - aRecent[0]["DCREATED"]).total_seconds()
@@ -41,6 +42,20 @@ def send_otp(pDb, pPurpose: str, pEmail: str, pLang: str, pUserId: int | None = 
             raise AppError(429, "OTP_WAIT", {"RetryAfter": nWait}, n=nWait)
     if len(aRecent) >= nMAX_PER_DAY:
         raise AppError(429, "OTP_LIMIT")
+
+
+def pretend(pDb, pPurpose: str, pEmail: str) -> None:
+    """Email tanpa akun: jedanya tetap dicatat supaya jawabannya sama, tetapi tidak ada kode dan tidak ada email."""
+    _throttle(pDb, pPurpose, pEmail)
+    if pDb[sCOL_OTPS].estimated_document_count() < nMAX_ROWS:
+        pDb[sCOL_OTPS].insert_one({"IOTPID": next_seq(pDb, "SE_TXNOTPS"), "IUSERID": None, "VPURPOSE": pPurpose, "VEMAIL": pEmail,
+                                   "BUSED": "Y", "BVERIFIED": "N", "DEXPIRES": now_utc(), "DCREATED": now_utc()})
+
+
+def send_otp(pDb, pPurpose: str, pEmail: str, pLang: str, pUserId: int | None = None,
+             pPayload: dict | None = None) -> dict:
+    dNow = now_utc()
+    _throttle(pDb, pPurpose, pEmail)
 
     # Kode lama untuk tujuan yang sama dibatalkan
     pDb[sCOL_OTPS].update_many({"VEMAIL": pEmail, "VPURPOSE": pPurpose, "BUSED": "N"}, {"$set": {"BUSED": "Y"}})

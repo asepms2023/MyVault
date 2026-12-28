@@ -9,6 +9,13 @@ const nMAX_XML = 40e6
 
 export class TooBig extends Error {}
 
+// Untuk pembaca lain yang tidak punya batas sendiri (Word): dihitung dari daftar isi, tanpa membuka apa pun
+export async function checkZip(pBlob) {
+  let nTotal = 0
+  unzipSync(new Uint8Array(await pBlob.arrayBuffer()), { filter: (v) => ((nTotal += v.originalSize), false) })
+  if (nTotal > nMAX_TOTAL) throw new TooBig('fileTooBig')
+}
+
 export async function openZip(pBlob, pWanted) {
   const aBytes = new Uint8Array(await pBlob.arrayBuffer())
   let nTotal = 0

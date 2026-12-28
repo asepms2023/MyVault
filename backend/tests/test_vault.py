@@ -242,4 +242,5 @@ def test_cors_script(monkeypatch, capsys):
     monkeypatch.setattr("sys.argv", ["x", "https://myvault.vercel.app/"])
     assert setup_cors.main() == 0
     assert aCalls[-1][1]["corsRules"][0]["allowedOrigins"] == ["http://localhost:5190", "https://myvault.vercel.app", "https://lama"]
+    assert aCalls[-1][1]["lifecycleRules"] == [{"fileNamePrefix": "", "daysFromHidingToDeleting": 1, "daysFromUploadingToHiding": None}]
     assert "kunci-master" not in capsys.readouterr().out

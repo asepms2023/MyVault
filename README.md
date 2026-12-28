@@ -23,7 +23,7 @@ Buka http://localhost:5190
 | Perintah | Fungsi |
 |---|---|
 | `python -m scripts.check_env` | Cek isi `.env`, MongoDB, dan Gmail |
-| `python -m scripts.setup_cors` | Mengizinkan browser mengunggah ke B2. Ulangi bila alamat aplikasi berubah |
+| `python -m scripts.setup_cors` | Mengizinkan browser mengunggah ke B2, dan membuat B2 benar-benar menghapus file yang dihapus permanen. Ulangi bila alamat aplikasi berubah |
 | `python -m scripts.contoh_link USERNAME` | Membuat link contoh untuk mencoba Bagikan. Tambahkan `--hapus` untuk menghapusnya |
 | `python -m scripts.cadangan` | Mencadangkan database sekarang. `--daftar` untuk melihat semuanya, `--unduh "D:\folder"` untuk menyalin yang terbaru |
 | `python -m scripts.pulihkan` | Memulihkan seluruh database. Hanya bila database hilang atau tidak bisa masuk (lihat di bawah) |

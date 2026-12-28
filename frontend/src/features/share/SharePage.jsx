@@ -80,9 +80,9 @@ export default function SharePage() {
   const sPath = `/shares/${vShare.Id}`
   const bLive = vShare.State === 'ACTIVE'
   const close = () => setOpen(null)
-  const saveFile = async (pFile, pChange) => setShare(await apiPut(`${sPath}/files/${pFile.Id}`, { shown: pFile.Shown, name: pFile.Name, ...pChange }))
+  const saveFile = async (pFile, pChange) => setShare(await apiPut(`${sPath}/files/${pFile.Id}`, { shown: pFile.Ticked, name: pFile.Name, ...pChange }))
   const toggle = (pFile) => run(async () => {
-    await saveFile(pFile, { shown: !pFile.Shown })
+    await saveFile(pFile, { shown: !pFile.Ticked })
     toast.success(t(pFile.Shown ? 'nowHidden' : 'nowShown', { name: pFile.Name }))
   })
   const remove = async (pFile) => {
@@ -116,7 +116,7 @@ export default function SharePage() {
             {vShare.Files.map((v) => (
               <li key={v.Id} className={`item ${v.Shown ? 'picked' : 'faded-soft'}`}>
                 <label className="share-row">
-                  <input type="checkbox" className="big-check" checked={v.Shown} disabled={bBusy} aria-label={t('canSee', { name: v.Name })} onChange={() => toggle(v)} />
+                  <input type="checkbox" className="big-check" checked={v.Shown} disabled={bBusy || v.Deleted} aria-label={t('canSee', { name: v.Name })} onChange={() => toggle(v)} />
                   <Thumb vItem={v} />
                   <span className="min-w-0 flex-1">
                     <span className="item-name">{v.Name}</span>
@@ -124,7 +124,7 @@ export default function SharePage() {
                       {[v.Path, formatBytes(v.Size, sLang), v.Views > 0 && t('viewedTimes', { n: v.Views }), v.Downloads > 0 && t('downTimes', { n: v.Downloads })].filter(Boolean).join(', ')}
                     </span>
                   </span>
-                  <span className={`pill ${v.Shown ? (v.Sensitive ? 'warn' : '') : 'mute'}`}><Icon sName={v.Sensitive ? 'shield' : v.Shown ? 'eye' : 'eye-off'} className="icon-sm" />{t(v.Sensitive ? (v.Shown ? 'sensitiveShown' : 'sensitiveHidden') : v.Shown ? 'isShown' : 'isHidden')}</span>
+                  {v.Deleted ? <span className="pill bad"><Icon sName="trash" className="icon-sm" />{t('srcDeleted')}</span> : <span className={`pill ${v.Shown ? (v.Sensitive ? 'warn' : '') : 'mute'}`}><Icon sName={v.Sensitive ? 'shield' : v.Shown ? 'eye' : 'eye-off'} className="icon-sm" />{t(v.Sensitive ? (v.Shown ? 'sensitiveShown' : 'sensitiveHidden') : v.Shown ? 'isShown' : 'isHidden')}</span>}
                 </label>
                 <PopMenu
                   fnButton={(vProps) => <IconButton sIcon="more" sLabel={`${t('options')}: ${v.Name}`} {...vProps} />}
@@ -136,7 +136,10 @@ export default function SharePage() {
               </li>
             ))}
           </ul>
-          <div className="mt-4"><Notice sType="info">{t('addMoreHint')}</Notice></div>
+          <div className="mt-4 space-y-3">
+            {vShare.Files.some((v) => v.Deleted) && <Notice>{t('srcDeletedHint')}</Notice>}
+            <Notice sType="info">{t('addMoreHint')}</Notice>
+          </div>
         </section>
         <aside className="space-y-4">
           {bLive ? <div className="card p-4"><h2 className="mb-3 font-semibold">{t('linkTitle')}</h2><ShareLink key={vShare.Expires} vShare={vShare} bNoTime /></div> : vShare.State === 'ENDED' && <Button className="w-full" onClick={() => setOpen({ sName: 'days' })}>{t('openAgain')}</Button>}

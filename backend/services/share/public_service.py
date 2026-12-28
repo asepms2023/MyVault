@@ -78,8 +78,7 @@ def open_share(pDb, pToken: str, pViewerId: int | None, pAgent: str = "") -> dic
 
 def open_file(pDb, pToken: str, pCode: str, pViewerId: int | None, pAgent: str = "") -> dict:
     vShare = _active(pDb, pToken)
-    vRule = {"ISHAREID": vShare["ISHAREID"], "VSTATUS": "SHARE", "BALLOW": "Y", "VLINKCD": pCode}
-    vFile = pDb[sCOL_FILES].find_one(vRule)
+    vFile = next((v for v in share_files(pDb, vShare["ISHAREID"], True) if v["VLINKCD"] == pCode), None)
     if not vFile:
         raise AppError(404, "NOT_FOUND")
     if pViewerId != vShare["IUSERID"]:
@@ -93,12 +92,11 @@ def downloaded(pDb, pToken: str, pCode: str, pViewerId: int | None, pAgent: str 
     vShare = _active(pDb, pToken)
     if pViewerId == vShare["IUSERID"]:
         return
-    vRule = {"ISHAREID": vShare["ISHAREID"], "VSTATUS": "SHARE", "BALLOW": "Y", **({"VLINKCD": pCode} if pCode else {})}
-    vFile = pDb[sCOL_FILES].find_one(vRule)
-    if not vFile:
+    aFiles = [v for v in share_files(pDb, vShare["ISHAREID"], True) if not pCode or v["VLINKCD"] == pCode]
+    if not aFiles:
         raise AppError(404, "NOT_FOUND")
-    pDb[sCOL_FILES].update_many(vRule, {"$inc": {"NDOWN": 1}})
-    sItem = _item(vFile) if pCode else ""
+    pDb[sCOL_FILES].update_many({"IFILEID": {"$in": [v["IFILEID"] for v in aFiles]}}, {"$inc": {"NDOWN": 1}})
+    sItem = _item(aFiles[0]) if pCode else ""
     access_log.write(pDb, vShare["ISHAREID"], "DOWNLOADED", pAgent, sItem)
     notify(pDb, vShare["IUSERID"], "SHARE_DOWNLOADED", vShare["VTITLE"], vShare["ISHAREID"], 60, sItem)
 
