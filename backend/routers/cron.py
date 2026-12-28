@@ -14,17 +14,31 @@ from core.response import res
 from core.settings import get_settings
 from services.backup import backup_service
 from services.vault import housekeeping
+from services.warranty import remind
 
 router = APIRouter(prefix="/api/cron", tags=["cron"])
 vLog = logging.getLogger("myvvavlt")
 
 
-@router.get("/daily")
-def daily(vRequest: Request):
+def _check(pRequest: Request) -> None:
     sSecret = get_settings().CRON_SECRET
-    sGiven = vRequest.headers.get("Authorization", "")
+    sGiven = pRequest.headers.get("Authorization", "")
     if not sSecret or not hmac.compare_digest(sGiven.encode(), f"Bearer {sSecret}".encode()):
         raise AppError(401, "NOT_SIGNED_IN")
+
+
+@router.get("/morning")
+def morning(vRequest: Request):
+    """Pengingat garansi, sekitar jam 07.00-08.00 WIB."""
+    _check(vRequest)
+    nSent = remind.run_now(get_db())
+    vLog.info(f"Cron | {nSent} pengingat garansi")
+    return res(1, tr("OK"), {"Sent": nSent})
+
+
+@router.get("/daily")
+def daily(vRequest: Request):
+    _check(vRequest)
     vDb = get_db()
     bBackup = backup_service.run(vDb)
     housekeeping.run_now(vDb)

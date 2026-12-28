@@ -1,7 +1,9 @@
 /* =========================
    HP & TABLET (di bawah 1024px): menu bawah, dan tabel menjadi daftar
    ========================= */
-.phone-only { @apply hidden; }
+.phone-only,
+.phone-block-only,
+.phone-inline-only { @apply hidden; }
 
 @media (min-width: 1024px) and (max-width: 1199px) {
   .cols,
@@ -15,7 +17,11 @@
 
   .phone-only,
   .toolbar.phone-only { @apply flex; }
-  .phone-block { @apply block; }
+  .phone-block,
+  .phone-block-only { @apply block; }
+  .phone-inline-only { @apply inline; }
+  .btn.laptop-only-flex,
+  .laptop-only-block { @apply hidden; }
   .laptop-only,
   .side.laptop-only,
   .auth-side.laptop-only,
@@ -41,6 +47,7 @@
   .item-info::before { @apply content-[',_']; }
   .item-link,
   .in-trash .item-link,
+  .in-warranty .item-link,
   .in-shares .item-link { @apply grid-cols-[minmax(0,1fr)] py-2.5 pl-3.5; }
   .trash-actions { @apply w-auto; }
   .trash-item { @apply pr-1.5; }

@@ -4,9 +4,9 @@
 import { keyOf } from './useSelection.js'
 
 const vKIND = { pdf: 'PDF', doc: 'WORD', docx: 'WORD', xls: 'EXCEL', xlsx: 'EXCEL', csv: 'EXCEL', ppt: 'PPT', pptx: 'PPT', txt: 'TEXT', log: 'TEXT' }
-export const kindOf = ({ vItem, bFolder }) => (bFolder ? (vItem.Type === 'SHARE' ? 'LINK' : 'FOLDER') : vKIND[vItem.Ext] ?? 'IMAGE')
+export const kindOf = ({ vItem, bFolder }) => (bFolder ? (vItem.Type === 'SHARE' ? 'LINK' : vItem.Type === 'WARRANTY' ? 'WARRANTY' : 'FOLDER') : vKIND[vItem.Ext] ?? 'IMAGE')
 const sizeOf = ({ vItem, bFolder }) => (bFolder ? 'NONE' : vItem.Size < 1e6 ? 'SMALL' : vItem.Size <= 1e7 ? 'MEDIUM' : 'LARGE')
-const aKINDS = ['FOLDER', 'LINK', 'PDF', 'WORD', 'EXCEL', 'PPT', 'IMAGE', 'TEXT']
+const aKINDS = ['FOLDER', 'LINK', 'WARRANTY', 'PDF', 'WORD', 'EXCEL', 'PPT', 'IMAGE', 'TEXT']
 
 export const groupFolders = (pRow) => (pRow.bFolder ? 0 : 1) // folder selalu di atas
 export const toRows = (pFolders, pFiles) => [...pFolders.map((v) => ({ sKey: keyOf(v, true), vItem: v, bFolder: true })), ...pFiles.map((v) => ({ sKey: keyOf(v, false), vItem: v, bFolder: false }))]

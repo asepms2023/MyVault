@@ -4,7 +4,7 @@
 import re
 from datetime import datetime, timedelta
 
-from core.database import sCOL_FILES, sCOL_FOLDERS
+from core.database import sCOL_FILES, sCOL_FOLDERS, sCOL_WARRANTIES
 from core.errors import AppError
 from services.vault.common import (
     add_where, breadcrumbs, get_folder, in_space, show_file, show_folder, user_names, visible,
@@ -82,4 +82,7 @@ def open_link(pDb, pUserId: int, pCode: str) -> dict:
     vFile = pDb[sCOL_FILES].find_one(vRule)
     if vFile:
         return {"Type": "FILE", "Id": vFile["IFILEID"]}
+    vItem = pDb[sCOL_WARRANTIES].find_one(vRule)
+    if vItem:
+        return {"Type": "WARRANTY", "Id": vItem["IWARRANTYID"]}
     raise AppError(404, "NOT_FOUND")

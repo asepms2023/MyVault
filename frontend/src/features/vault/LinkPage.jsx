@@ -12,7 +12,7 @@ export default function LinkPage() {
   useEffect(() => {
     apiFetch(`/vault/links/${encodeURIComponent(sCode)}`).then(setTo, (vErr) => setError(vErr.message))
   }, [sCode])
-  if (vTo) return <Navigate to={`/${vTo.Type === 'FOLDER' ? 'folder' : 'file'}/${vTo.Id}`} replace />
+  if (vTo) return <Navigate to={`/${vTo.Type.toLowerCase()}/${vTo.Id}`} replace />
   if (!sError) return null
   return (
     <div className="card empty">

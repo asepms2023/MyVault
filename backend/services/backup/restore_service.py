@@ -9,7 +9,7 @@ from datetime import timedelta
 
 from core import objectstore
 from core.audit import write_audit
-from core.database import sCOL_CONFIGS, sCOL_DEVICES, sCOL_FILES, sCOL_FOLDERS, sCOL_SEQS, sCOL_SHARES
+from core.database import sCOL_CONFIGS, sCOL_DEVICES, sCOL_FILES, sCOL_FOLDERS, sCOL_SEQS, sCOL_SHARES, sCOL_WARRANTIES
 from core.errors import AppError
 from core.settings import get_settings
 from core.timeutil import now_utc
@@ -19,6 +19,7 @@ from services.notice.notice_service import notify_others
 from services.vault.name_service import free_name, vPLACE
 
 vFIELDS = {"FILE": ("VFILENM", "VNOTE", "BSENSITIVE"), "FOLDER": ("VFOLDNM", "VNOTE")}
+vWAR_FIELDS = ("VNAME", "ACOVERS", "VBOUGHT", "VSTORE", "VSERIAL", "VNOTE")
 nNAMES = 5
 
 
@@ -53,7 +54,7 @@ def _place(pOld: dict, pNow: dict, pUserId: int, pParent: str) -> dict:
 
 
 def plan(pDb, pUserId: int, pSnap: dict) -> dict:
-    vPlan = {"Set": [], "Add": [], "Shares": [], "Back": [], "Changed": [], "Lost": [], "Newer": 0, "Shared": False}
+    vPlan = {"Set": [], "Add": [], "Shares": [], "War": [], "WarSet": [], "Back": [], "Changed": [], "Lost": [], "Newer": 0, "Shared": False}
     aObjects = None
     for sKind in ("FOLDER", "FILE"):
         sCol, sId, sName, sParent = vPLACE[sKind]
@@ -86,7 +87,46 @@ def plan(pDb, pUserId: int, pSnap: dict) -> dict:
                 vPlan["Back"].append(vOld[sName])
             vPlan["Shared"] |= vOld["BSHARED"] == "Y"
     _plan_shares(pDb, pUserId, pSnap, vPlan)
+    _plan_warranties(pDb, pUserId, pSnap, vPlan)
     return vPlan
+
+
+def _plan_warranties(pDb, pUserId: int, pSnap: dict, pPlan: dict) -> None:
+    """Barang yang hilang atau berubah, beserta file yang isinya masih ada. Milik pribadi/bersama tidak pernah diubah."""
+    aOld = [v for v in pSnap["Tables"].get(sCOL_WARRANTIES, []) if v["VSTATUS"] == "ACTIVE" and _mine(v, pUserId)]
+    vNow = {v["IWARRANTYID"]: v for v in pDb[sCOL_WARRANTIES].find({})}
+    aIds = {v["IWARRANTYID"] for v in aOld}
+    pPlan["Newer"] += sum(v["VSTATUS"] == "ACTIVE" and _mine(v, pUserId) and i not in aIds for i, v in vNow.items())
+    if not aOld:
+        return
+    vShared = {}
+    for vOld in aOld:
+        iId, vCur = vOld["IWARRANTYID"], vNow.get(vOld["IWARRANTYID"])
+        if vCur and not _mine(vCur, pUserId):
+            continue
+        vShared[iId] = (vCur or vOld)["BSHARED"]
+        if not vCur:
+            pPlan["War"].append(vOld)
+            pPlan["Back"].append(vOld["VNAME"])
+        else:
+            vDiff = {k: vOld.get(k) for k in vWAR_FIELDS if (vCur.get(k) or None) != (vOld.get(k) or None)}
+            if vCur["VSTATUS"] != "ACTIVE":
+                vDiff["VSTATUS"] = "ACTIVE"
+            if not vDiff:
+                continue
+            pPlan["WarSet"].append((iId, vDiff))
+            pPlan["Back" if "VSTATUS" in vDiff else "Changed"].append(vOld["VNAME"])
+        pPlan["Shared"] |= vShared[iId] == "Y"
+    aHave = set(pDb[sCOL_FILES].distinct("IFILEID", {"IWARRANTYID": {"$in": list(vShared)}}))
+    aGone = [v for v in pSnap["Tables"][sCOL_FILES] if v.get("IWARRANTYID") in vShared and v["IFILEID"] not in aHave]
+    aObjects = objectstore.list_objects("f/") if aGone else {}
+    for v in aGone:
+        if v["VOBJKEY"] in aObjects:
+            vThumb = {} if v.get("VTHUMBKEY") in aObjects else {"VTHUMBKEY": None}
+            pPlan["Add"].append(("FILE", {**v, **vThumb, "BSHARED": vShared[v["IWARRANTYID"]]}))
+            pPlan["Back"].append(v["VFILENM"])
+        else:
+            pPlan["Lost"].append(v["VFILENM"])
 
 
 def _plan_shares(pDb, pUserId: int, pSnap: dict, pPlan: dict) -> None:
@@ -158,6 +198,10 @@ def _apply(pDb, pPlan: dict) -> None:
         aTouched.append((sKind, vDoc[sId]))
     for v in pPlan["Shares"]:
         pDb[sCOL_SHARES].insert_one(dict(v))
+    for v in pPlan["War"]:
+        pDb[sCOL_WARRANTIES].insert_one(dict(v))
+    for iId, vDiff in pPlan["WarSet"]:
+        pDb[sCOL_WARRANTIES].update_one({"IWARRANTYID": iId}, {"$set": {**vDiff, "DTRASHED": None}})
     for sKind, iId, vDiff in pPlan["Set"]:
         sCol, sId, _, _ = vPLACE[sKind]
         vLive = {"VTRASHKEY": None, "DTRASHED": None} if "VSTATUS" in vDiff else {}
@@ -194,7 +238,7 @@ def _fix_places(pDb) -> list[tuple[str, int]]:
 def bump_sequences(pDb) -> None:
     """Nomor berikutnya tidak boleh menabrak nomor yang sudah dipakai."""
     for sSeq, sCol, sId in (("SE_MSTFILES", sCOL_FILES, "IFILEID"), ("SE_MSTFOLDERS", sCOL_FOLDERS, "IFOLDERID"),
-                            ("SE_MSTSHARES", sCOL_SHARES, "ISHAREID")):
+                            ("SE_MSTSHARES", sCOL_SHARES, "ISHAREID"), ("SE_MSTWARRANTIES", sCOL_WARRANTIES, "IWARRANTYID")):
         vTop = pDb[sCol].find_one({}, {sId: 1}, sort=[(sId, -1)])
         if vTop:
             pDb[sCOL_SEQS].update_one({"VSEQNM": sSeq}, {"$max": {"ISEQVAL": vTop[sId]}}, upsert=True)

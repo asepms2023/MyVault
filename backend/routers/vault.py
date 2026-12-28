@@ -18,6 +18,7 @@ from services.vault import (
     activity_service, browse_service, bulk_service, file_service, housekeeping, item_service, name_service,
     storage_service, trash_service,
 )
+from services.warranty import remind
 
 router = APIRouter(prefix="/api/vault", tags=["vault"])
 Kind = Literal["FILE", "FOLDER"]
@@ -57,6 +58,7 @@ class UploadIn(BaseModel):
     space: Space = "mine"
     thumb: bool = False
     conflict: Conflict = "keep"
+    warrantyId: int | None = None  # file untuk menu Garansi, bukan Berkas
 
 
 class ItemIn(BaseModel):
@@ -76,7 +78,7 @@ class BulkIn(BaseModel):
 
 
 class TrashItemIn(BaseModel):
-    kind: Literal["FILE", "FOLDER", "SHARE"]
+    kind: Literal["FILE", "FOLDER", "SHARE", "WARRANTY"]
     id: int
 
 
@@ -105,6 +107,7 @@ def items(space: Space = "mine", folder: int | None = None, vSession: Session = 
     vDb = get_db()
     backup_service.maybe_run(vDb)  # lebih dulu: dicadangkan sebelum ada yang dibersihkan
     housekeeping.maybe_run(vDb)
+    remind.maybe_run(vDb)
     return res(1, tr("OK"), browse_service.list_items(vDb, vSession.iUserId, _flag(space), folder))
 
 
@@ -148,7 +151,7 @@ def folder_update(iId: int, vBody: FolderEditIn, vSession: Session = Depends(get
 @router.post("/files")
 def file_init(vBody: UploadIn, vSession: Session = Depends(get_session)):
     return res(1, tr("OK"), file_service.init_upload(get_db(), vSession.iUserId, vBody.name, vBody.size, vBody.folderId,
-                                                     _flag(vBody.space), vBody.thumb, vBody.conflict))
+                                                     _flag(vBody.space), vBody.thumb, vBody.conflict, vBody.warrantyId))
 
 
 @router.post("/files/{iId}/complete")

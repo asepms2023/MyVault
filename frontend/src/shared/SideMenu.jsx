@@ -73,7 +73,8 @@ export function SideMenu({ nRequests, bSlim, onSlim, onLogout }) {
   )
 }
 
-const aBOTTOM = [aMAIN_MENU[0], aMAIN_MENU[1], null, aMAIN_MENU[2]]
+const pick = (pPath) => aMAIN_MENU.find((v) => v.sPath === pPath)
+const aBOTTOM = [pick('/'), pick('/warranty'), null, pick('/shares')] // Bersama ada di Lainnya
 
 export function BottomNav({ nRequests, onMore, bMore }) {
   const { t } = usePrefs()
@@ -82,7 +83,7 @@ export function BottomNav({ nRequests, onMore, bMore }) {
   const bFiles = sRoot === '/' || sRoot === '/shared'
   const add = () => {
     if (bFiles) window.dispatchEvent(new Event('add-files'))
-    else vNavigate('/', { state: { bAdd: true } })
+    else vNavigate(sRoot === '/warranty' ? '/warranty' : '/', { state: { bAdd: true } })
   }
   const bOther = !aBOTTOM.some((v) => v?.sPath === sRoot)
   return (

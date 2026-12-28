@@ -30,7 +30,7 @@ def list_activity(pDb, pUserId: int, pCursor: int | None = None, pOldest: bool =
     if pWho:
         aRules.append({"IACTORID": pUserId if pWho == "me" else {"$ne": pUserId} if pWho == "other" else int(pWho)})
     if pKind:
-        aRules.append({"VENTITY": {"$in" if pKind == "VAULT" else "$nin": ["FILE", "FOLDER", "SHARE"]}})
+        aRules.append({"VENTITY": {"$in" if pKind == "VAULT" else "$nin": ["FILE", "FOLDER", "SHARE", "WARRANTY"]}})
     if pFrom:
         aRules.append({"DLOGDT": {"$gte": pFrom}})
     if pTo:

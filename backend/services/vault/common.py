@@ -5,7 +5,7 @@ import re
 import secrets
 
 from core import cipher, objectstore
-from core.database import sCOL_FILES, sCOL_FOLDERS, sCOL_USERS
+from core.database import sCOL_FILES, sCOL_FOLDERS, sCOL_USERS, sCOL_WARRANTIES
 from core.errors import AppError
 
 nMAX_BYTES = 25 * 1024 * 1024
@@ -48,6 +48,22 @@ def get_file(pDb, pUserId: int, pFileId: int, pStatus: str = "ACTIVE") -> dict:
     if not vFile:
         raise AppError(404, "NOT_FOUND")
     return vFile
+
+
+def get_warranty(pDb, pUserId: int, pId: int, pStatus: str = "ACTIVE") -> dict:
+    vItem = pDb[sCOL_WARRANTIES].find_one({"IWARRANTYID": pId, "VSTATUS": pStatus, **visible(pUserId)})
+    if not vItem:
+        raise AppError(404, "NOT_FOUND")
+    return vItem
+
+
+def readable_file(pDb, pUserId: int, pFileId: int) -> dict:
+    """File di Berkas, atau file garansi yang barangnya tidak sedang di Sampah."""
+    vFile = pDb[sCOL_FILES].find_one({"IFILEID": pFileId, "VSTATUS": "WARRANTY"}, {"IWARRANTYID": 1})
+    if not vFile:
+        return get_file(pDb, pUserId, pFileId)
+    get_warranty(pDb, pUserId, vFile["IWARRANTYID"])
+    return get_file(pDb, pUserId, pFileId, "WARRANTY")
 
 
 # =========================
@@ -95,7 +111,7 @@ def show_file(pFile: dict, pNames: dict, pThumb: bool = True) -> dict:
         "Id": pFile["IFILEID"], "Name": pFile["VFILENM"], "Note": pFile.get("VNOTE") or "",
         "FolderId": pFile["IFOLDERID"], "Shared": pFile["BSHARED"] == "Y", "Link": pFile["VLINKCD"],
         "Kind": pFile["VKIND"], "Ext": pFile["VEXT"], "Size": pFile["NSIZE"], "Sensitive": pFile["BSENSITIVE"] == "Y",
-        "Owner": pNames.get(pFile["IUSERID"], ""), "Updated": pFile["DUPDATED"],
+        "Owner": pNames.get(pFile["IUSERID"], ""), "Updated": pFile["DUPDATED"], "WarrantyId": pFile.get("IWARRANTYID"),
     }
     if pThumb and pFile.get("VTHUMBKEY"):
         vOut["Thumb"] = {"Url": objectstore.get_url(pFile["VTHUMBKEY"]), "Key": file_key(pFile)}

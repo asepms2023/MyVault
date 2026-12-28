@@ -138,6 +138,23 @@
 .in-shares .item-link { @apply [--cols:minmax(0,1.3fr)_minmax(0,1fr)_170px_110px_120px]; }
 .in-shares .list-head { @apply pr-13; }
 
+/* ---- Garansi ---- */
+.in-warranty .cols,
+.in-warranty .item-link { @apply [--cols:minmax(0,1fr)_130px_130px_130px_100px]; }
+.in-warranty .list-head { @apply pr-13; }
+.tone-warn { @apply bg-warn-soft text-warn; }
+.tone-ok { @apply bg-success-soft text-success; }
+.tone-bad { @apply bg-sunken text-muted; }
+.cover { @apply grid min-w-0 justify-items-stretch gap-4 rounded-2xl border border-line p-4; }
+.cover > .seg,
+.cover .seg { @apply justify-self-start; }
+.cover-hint { @apply rounded-[10px] bg-accent-soft py-2 px-3 text-[0.8125rem] text-accent-text; }
+.chip-sm { @apply min-h-9 px-3 text-[0.8125rem]; }
+.receipt-box { @apply mt-1.5 rounded-xl border border-dashed border-line py-2 px-3.5; }
+.cover-list li { @apply flex items-center gap-3 py-3; }
+.cover-list li + li { @apply border-t border-t-line; }
+.cover-list li:last-child { @apply pb-0; }
+
 /* ---- Aktivitas ---- */
 .in-activity .list-head,
 .in-history .list-head { @apply pr-4; }

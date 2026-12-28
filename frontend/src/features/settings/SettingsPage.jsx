@@ -9,7 +9,7 @@ import { usePrefs } from '../../shared/PrefsContext.jsx'
 import AppearanceSection from './AppearanceSection.jsx'
 import DevicesSection from './DevicesSection.jsx'
 import EmailSection from './EmailSection.jsx'
-import MailSection from './MailSection.jsx'
+import NotifySection from './NotifySection.jsx'
 import ProfileSection from './ProfileSection.jsx'
 import SecuritySection from './SecuritySection.jsx'
 import StorageSection from './StorageSection.jsx'
@@ -19,7 +19,7 @@ const vPAGES = {
   devices: <DevicesSection />,
   profile: <ProfileSection />,
   email: <EmailSection />,
-  notifications: <MailSection />,
+  notifications: <NotifySection />,
   security: <SecuritySection />,
   storage: <StorageSection />,
 }

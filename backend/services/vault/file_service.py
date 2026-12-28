@@ -13,7 +13,7 @@ from core.errors import AppError
 from core.sequence import next_seq
 from core.timeutil import now_utc
 from services.vault.common import (
-    breadcrumbs, clean_file_name, extension, file_key, get_file, get_folder, new_link, nMAX_BYTES, show_file, user_names,
+    breadcrumbs, clean_file_name, extension, file_key, get_file, get_folder, get_warranty, new_link, nMAX_BYTES, readable_file, show_file, user_names,
     vTYPES,
 )
 from services.vault.name_service import find_same, free_name, replace_content
@@ -21,21 +21,26 @@ from services.vault.storage_service import require_space
 
 sSTORE = "B2-1"  # lokasi bucket; bucket tambahan kelak memakai kode lain
 nTHUMB_MAX = 300 * 1024
+nMAX_WARRANTY = 10  # file per barang garansi
 
 
 def init_upload(pDb, pUserId: int, pName: str, pSize: int, pFolderId: int | None, pShared: str, pThumb: bool,
-                pConflict: str = "keep") -> dict:
+                pConflict: str = "keep", pWarrantyId: int | None = None) -> dict:
     sName = clean_file_name(pName)
     sExt = extension(sName)
     if not 1 <= pSize <= nMAX_BYTES:
         raise AppError(422, "FILE_SIZE")
-    if pFolderId:
+    if pWarrantyId:
+        pFolderId, pShared = None, get_warranty(pDb, pUserId, pWarrantyId)["BSHARED"]
+        if pDb[sCOL_FILES].count_documents({"IWARRANTYID": pWarrantyId, "VSTATUS": "WARRANTY"}) >= nMAX_WARRANTY:
+            raise AppError(422, "WARRANTY_FILES", n=nMAX_WARRANTY)
+    elif pFolderId:
         pShared = get_folder(pDb, pUserId, pFolderId)["BSHARED"]
     require_space(pDb, pSize)
     cipher.guard_master(pDb)
 
-    vSame = find_same(pDb, "FILE", pUserId, pFolderId, pShared, sName) if pConflict == "replace" else None
-    if not vSame:
+    vSame = find_same(pDb, "FILE", pUserId, pFolderId, pShared, sName) if pConflict == "replace" and not pWarrantyId else None
+    if not vSame and not pWarrantyId:
         sName = free_name(pDb, "FILE", pUserId, pFolderId, pShared, sName)
 
     sObjKey = f"f/{secrets.token_hex(20)}"  # nama acak: B2 tidak pernah tahu nama file asli
@@ -49,6 +54,7 @@ def init_upload(pDb, pUserId: int, pName: str, pSize: int, pFolderId: int | None
         "VSTORCD": sSTORE, "VOBJKEY": sObjKey, "VTHUMBKEY": sThumbKey, "VKEYENC": cipher.wrap_key(bKey, sObjKey),
         "BSENSITIVE": "N", "VLINKCD": new_link(), "IREPLACEID": vSame["IFILEID"] if vSame else None,
         "VSTATUS": "PENDING", "VTRASHKEY": None, "DTRASHED": None, "DCREATED": dNow, "DUPDATED": dNow,
+        **({"IWARRANTYID": pWarrantyId} if pWarrantyId else {}),
     })
     return {
         "Id": iFileId, "Key": base64.b64encode(bKey).decode(), "Url": objectstore.put_url(sObjKey),
@@ -63,7 +69,10 @@ def complete_upload(pDb, pUserId: int, pFileId: int) -> dict:
     # Ukuran di B2 harus persis = ukuran asli + tambahan enkripsi
     if objectstore.object_size(vFile["VOBJKEY"]) != vFile["NSIZE"] + cipher.nOVERHEAD:
         raise AppError(422, "UPLOAD_MISSING")
-    vSet = {"VSTATUS": "ACTIVE", "IREPLACEID": None, "DUPDATED": now_utc()}
+    iWarranty = vFile.get("IWARRANTYID")
+    if iWarranty:
+        vFile["BSHARED"] = get_warranty(pDb, pUserId, iWarranty)["BSHARED"]  # bisa berubah atau dihapus selama unggahan
+    vSet = {"VSTATUS": "WARRANTY" if iWarranty else "ACTIVE", "BSHARED": vFile["BSHARED"], "IREPLACEID": None, "DUPDATED": now_utc()}
     if vFile["VTHUMBKEY"]:
         nThumb = objectstore.object_size(vFile["VTHUMBKEY"])
         if not nThumb or nThumb > nTHUMB_MAX:  # gambar kecil gagal: file utama tetap sah
@@ -94,7 +103,7 @@ def abort_upload(pDb, pUserId: int, pFileId: int) -> None:
 # BUKA & UNDUH
 # =========================
 def open_file(pDb, pUserId: int, pFileId: int) -> dict:
-    vFile = get_file(pDb, pUserId, pFileId)
+    vFile = readable_file(pDb, pUserId, pFileId)
     vFolder = get_folder(pDb, pUserId, vFile["IFOLDERID"]) if vFile["IFOLDERID"] else None
     # Dibuka berkali-kali dalam 10 menit dicatat sekali saja
     vRecent = {"IACTORID": pUserId, "VACTION": "OPENED", "IENTITYID": pFileId, "DLOGDT": {"$gt": now_utc() - timedelta(minutes=10)}}
@@ -107,7 +116,7 @@ def open_file(pDb, pUserId: int, pFileId: int) -> dict:
 
 
 def mark_downloaded(pDb, pUserId: int, pFileId: int) -> None:
-    vFile = get_file(pDb, pUserId, pFileId)
+    vFile = readable_file(pDb, pUserId, pFileId)
     write_audit(pDb, pUserId, "DOWNLOADED", "FILE", pFileId, {"Name": vFile["VFILENM"]}, vFile["BSHARED"])
 
 

@@ -99,3 +99,34 @@
 .dot.three { @apply bg-ink; }
 .dot.gone { @apply bg-muted; }
 .dot.free { @apply bg-sunken [box-shadow:inset_0_0_0_1px_var(--line)]; }
+
+/* ---- Matrix notifikasi ---- */
+.legend { @apply flex flex-wrap items-center gap-x-4 gap-y-1 text-[0.8125rem] text-muted; }
+.legend span { @apply inline-flex items-center gap-1.5; }
+.ways { @apply inline-flex gap-0.75 whitespace-nowrap; }
+.matrix td:last-child,
+.matrix th:last-child { @apply pr-3; }
+.way { @apply inline-grid h-7.5 w-7.5 place-items-center rounded-lg border border-line text-muted; }
+.way[aria-pressed="true"] { @apply border-accent-text bg-accent-soft font-semibold text-accent-text; }
+.way:disabled { @apply cursor-not-allowed opacity-45; }
+.way.wide { @apply h-10 w-auto min-w-11 px-1.5 text-[0.75rem]; }
+.matrix-box { @apply overflow-x-auto; }
+.matrix { @apply w-full border-collapse text-[0.875rem]; }
+.matrix th { @apply bg-sunken py-2.5 px-1 text-[0.8125rem] font-semibold; }
+.matrix td { @apply border-t border-t-line py-2 px-1 text-center; }
+.matrix th:first-child,
+.matrix td:first-child { @apply pl-4 text-left; }
+.matrix .end { @apply text-right whitespace-nowrap; }
+td .ways { @apply align-middle; }
+.matrix small { @apply block text-[0.78rem] text-muted; }
+.matrix .group th { @apply border-t border-t-line bg-page py-1.5 text-[0.75rem] text-muted; }
+.matrix .switch { @apply align-middle; }
+.kind-card { @apply px-4 pt-3.5 pb-1; }
+.kind-group { @apply text-[0.8125rem] font-semibold text-muted; }
+.kind { @apply py-3.5; }
+.kind + .kind { @apply border-t border-t-line; }
+.kind small { @apply block text-[0.8125rem] text-muted; }
+.kind-line { @apply mt-2 flex items-start gap-2; }
+.kind-line > .icon-sm { @apply mt-3; }
+.kind-line > span:last-child { @apply flex flex-wrap gap-1.25; }
+.kind .way:not(.wide) { @apply h-10 w-11; }

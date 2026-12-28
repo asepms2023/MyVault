@@ -93,7 +93,7 @@ function send(pUrl, pBlob, pSignal, pOnProgress) {
 
 export async function uploadOne(pFile, pTarget, pSignal, pOnProgress) {
   const bThumb = await makeThumb(pFile)
-  const vInit = await apiPost('/vault/files', { name: pFile.name, size: pFile.size, folderId: pTarget.iFolder, space: pTarget.sSpace, thumb: Boolean(bThumb), conflict: pTarget.sConflict ?? 'keep' })
+  const vInit = await apiPost('/vault/files', { name: pFile.name, size: pFile.size, folderId: pTarget.iFolder ?? null, space: pTarget.sSpace ?? 'mine', thumb: Boolean(bThumb), conflict: pTarget.sConflict ?? 'keep', warrantyId: pTarget.iWarranty ?? null })
   try {
     if (pSignal.aborted) throw new Error('aborted')
     await send(vInit.Url, await encryptBytes(await pFile.arrayBuffer(), vInit.Key), pSignal, pOnProgress)

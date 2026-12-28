@@ -15,6 +15,8 @@ import LinkPage from './features/vault/LinkPage.jsx'
 import ViewerPage from './features/vault/ViewerPage.jsx'
 import TrashPage from './features/vault/TrashPage.jsx'
 import SettingsPage from './features/settings/SettingsPage.jsx'
+import WarrantyDetail from './features/warranty/WarrantyDetail.jsx'
+import WarrantyPage from './features/warranty/WarrantyPage.jsx'
 import AppLayout from './shared/AppLayout.jsx'
 import RequireAuth from './shared/RequireAuth.jsx'
 
@@ -36,6 +38,8 @@ export default function App() {
           <Route path="/shared" element={<BrowsePage sSpace="shared" />} />
           <Route path="/folder/:iFolder" element={<BrowsePage sSpace="mine" />} />
           <Route path="/file/:iFile" element={<FilePage />} />
+          <Route path="/warranty" element={<WarrantyPage />} />
+          <Route path="/warranty/:iId" element={<WarrantyDetail />} />
           <Route path="/shares" element={<SharesPage />} />
           <Route path="/shares/:iShare" element={<SharePage />} />
           <Route path="/activity" element={<ActivityPage />} />

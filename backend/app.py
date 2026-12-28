@@ -19,7 +19,7 @@ from core.i18n import norm_lang, tr, vLangCtx
 from core.response import res
 from core.security import sCOOKIE_SESSION, session_cookie
 from core.settings import get_settings
-from routers import account, auth, backup, cron, health, notice, share, vault
+from routers import account, auth, backup, cron, health, notice, share, vault, warranty
 
 logging.basicConfig(level=logging.INFO, format="%(levelname)s | %(name)s | %(message)s")
 vLog = logging.getLogger("myvvavlt")
@@ -104,6 +104,7 @@ def create_app() -> FastAPI:
     vApp.include_router(account.router)
     vApp.include_router(vault.router)
     vApp.include_router(share.router)
+    vApp.include_router(warranty.router)
     vApp.include_router(notice.router)
     vApp.include_router(backup.router)
     vApp.include_router(cron.router)

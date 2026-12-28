@@ -28,11 +28,12 @@ export default function Thumb({ vItem, bFolder }) {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sObject])
-  if (bFolder && vItem.Type !== 'SHARE') return <span className="thumb thumb-folder"><FolderArt className="w-9" />{vItem.Shared && <span className="thumb-both"><Icon sName="users" className="icon-xs" /></span>}</span>
+  const sSpecial = { SHARE: 'share', WARRANTY: 'warranty' }[vItem.Type]
+  if (bFolder && !sSpecial) return <span className="thumb thumb-folder"><FolderArt className="w-9" />{vItem.Shared && <span className="thumb-both"><Icon sName="users" className="icon-xs" /></span>}</span>
   if (sUrl) return <img src={sUrl} alt="" draggable={false} className="thumb" />
   return (
     <span aria-hidden="true" className={`thumb thumb-${bFolder ? 'plain' : (vTONES[vItem.Ext] ?? 'plain')}`}>
-      <Icon sName={bFolder ? 'share' : 'file'} className="thumb-icon" />
+      <Icon sName={sSpecial ?? 'file'} className="thumb-icon" />
       {!bFolder && <span className="thumb-ext">{vItem.Ext}</span>}
     </span>
   )

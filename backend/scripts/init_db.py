@@ -50,10 +50,15 @@ aSCHEMA = [
         _ix("IX_MSTFILES_VAVLT_2", ["VOBJKEY"]),
         _ix("IX_MSTFILES_VAVLT_3", ["VTRASHKEY"]),
         _ix("IX_MSTFILES_VAVLT_4", ["ISHAREID"]),
+        _ix("IX_MSTFILES_VAVLT_5", ["IWARRANTYID"]),
     ]),
     ("MSTSHARES", "ISHAREID", "MVASHARE_PK", True, [
         _ix("IX_MSTSHARES_VAVLT_1", ["IUSERID", "VSTATUS"]),
         _ix("MVASHARE_UK_1", ["VTOKENHASH"], **_is_text("VTOKENHASH")),
+    ]),
+    ("MSTWARRANTIES", "IWARRANTYID", "MVAWARAN_PK", True, [
+        _ix("IX_MSTWARRANTIES_VAVLT_1", ["IUSERID", "VSTATUS"]),
+        _ix("MVAWARAN_UK_1", ["VLINKCD"], unique=True),
     ]),
     ("TXNNOTICES", "INOTICEID", "XVANOTIC_PK", True, [
         _ix("IX_TXNNOTICES_VAVLT_1", ["DCREATED"], expireAfterSeconds=30 * 86400),

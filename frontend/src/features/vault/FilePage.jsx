@@ -2,7 +2,7 @@
 // HALAMAN FILE: pratinjau, unduh, keterangan, tindakan
 // =========================
 import { useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { apiPost } from '../../shared/api.service.js'
 import { formatBytes, formatDate } from '../../shared/format.js'
 import BackTitle from '../../shared/BackTitle.jsx'
@@ -26,7 +26,7 @@ export default function FilePage() {
   const [bSharing, setSharing] = useState(false)
   const { vFile, vBlob, bFailed, load } = useFile(iFile, runLoad)
   useErrorToast(vFile ? sError : '')
-  useMenuPlace(vFile ? (vFile.Shared ? '/shared' : '/') : sError ? '/' : null, Boolean(sError && !vFile))
+  useMenuPlace(vFile?.WarrantyId ? null : vFile ? (vFile.Shared ? '/shared' : '/') : sError ? '/' : null, Boolean(sError && !vFile))
 
   const sBack = vFile?.FolderId ? `/folder/${vFile.FolderId}` : vFile?.Shared ? '/shared' : '/'
   const { act, vDialog } = useItemActions({
@@ -45,6 +45,8 @@ export default function FilePage() {
         <Link to="/" className="link">{t('toFiles')}</Link>
       </div>
     ) : null
+
+  if (vFile.WarrantyId) return <Navigate to={`/warranty/${vFile.WarrantyId}`} replace /> // file garansi hanya diatur dari menu Garansi
 
   const sWhere = [t(vFile.Shared ? 'titleShared' : 'titleMine'), ...vFile.Path.map((v) => v.Name)].join(' / ')
   return (

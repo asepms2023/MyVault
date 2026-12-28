@@ -42,6 +42,21 @@ class MailIn(BaseModel):
     on: bool
 
 
+class SlotIn(BaseModel):
+    app: bool = False
+    email: bool = False
+
+
+class NotifyKindIn(BaseModel):
+    on: bool
+    slots: dict[str, SlotIn] = Field(default={}, max_length=10)
+
+
+class NotifyIn(BaseModel):
+    email: bool
+    kinds: dict[str, NotifyKindIn] = Field(max_length=30)
+
+
 class ChangePasswordIn(BaseModel):
     currentPassword: str = Field(max_length=128)
     newPassword: str = Field(max_length=128)
@@ -87,6 +102,17 @@ def people(vSession: Session = Depends(get_session)):
 @router.put("/mails")
 def mails(vBody: MailIn, vSession: Session = Depends(get_session)):
     return res(1, tr("OK"), public_user(mail_prefs.save(get_db(), vSession.vUser, vBody.mail, vBody.on)))
+
+
+@router.get("/notify")
+def notify_get(vSession: Session = Depends(get_session)):
+    return res(1, tr("OK"), mail_prefs.prefs(vSession.vUser))
+
+
+@router.put("/notify")
+def notify_put(vBody: NotifyIn, vSession: Session = Depends(get_session)):
+    vUser = mail_prefs.save_all(get_db(), vSession.vUser, vBody.email, {s: v.model_dump() for s, v in vBody.kinds.items()})
+    return res(1, tr("OK"), mail_prefs.prefs(vUser))
 
 
 @router.post("/password")

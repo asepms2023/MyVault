@@ -18,7 +18,7 @@ from core import cipher, mailer, objectstore
 from core.audit import write_audit
 from core.background import defer
 from core.database import (
-    sCOL_AUDITS, sCOL_CONFIGS, sCOL_FILES, sCOL_FOLDERS, sCOL_SEQS, sCOL_SHARES, sCOL_USERS,
+    sCOL_AUDITS, sCOL_CONFIGS, sCOL_FILES, sCOL_FOLDERS, sCOL_SEQS, sCOL_SHARES, sCOL_USERS, sCOL_WARRANTIES,
 )
 from core.errors import AppError
 from core.mailtext import mail_text
@@ -29,7 +29,7 @@ from services.notice.notice_service import notify
 
 vLog = logging.getLogger("myvvavlt")
 # Tidak dicadangkan: perangkat & kode OTP (harus masuk ulang) dan notifikasi
-aTABLES = (sCOL_USERS, sCOL_FOLDERS, sCOL_FILES, sCOL_SHARES, sCOL_CONFIGS, sCOL_AUDITS, sCOL_SEQS)
+aTABLES = (sCOL_USERS, sCOL_FOLDERS, sCOL_FILES, sCOL_SHARES, sCOL_WARRANTIES, sCOL_CONFIGS, sCOL_AUDITS, sCOL_SEQS)
 nKEEP_DAYS, nKEEP_MIN, nWARN_DAYS, nWAIT_SECONDS = 30, 3, 3, 15
 _reNAME = re.compile(r"^(\d{8}T\d{6}Z)-([AMR])-(\d+)-(\d+)-(\d+)-[0-9a-f]{8}$")
 vKINDS = {"A": "AUTO", "M": "MANUAL", "R": "BEFORE"}

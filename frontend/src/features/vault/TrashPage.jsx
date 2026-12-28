@@ -36,7 +36,7 @@ export default function TrashPage() {
     runLoad(load)
   }, [load, runLoad])
 
-  const from = useCallback(({ vItem: v }) => (v.Type === 'SHARE' ? t('shares') : [t(v.Shared ? 'titleShared' : 'titleMine'), v.Where].filter(Boolean).join(' / ')), [t])
+  const from = useCallback(({ vItem: v }) => (v.Type === 'SHARE' ? t('shares') : v.Type === 'WARRANTY' ? t('warranties') : [t(v.Shared ? 'titleShared' : 'titleMine'), v.Where].filter(Boolean).join(' / ')), [t])
   const aRows = useMemo(() => (aItems ?? []).map((v) => toRows(v.Type === 'FILE' ? [] : [v], v.Type === 'FILE' ? [v] : [])[0]), [aItems])
   const aCols = useMemo(() => [
     colName(t),

@@ -1,8 +1,8 @@
 # =========================
 # NOTIFIKASI DI DALAM APLIKASI (MYVVAVLT_TXNNOTICES), dihapus otomatis setelah 30 hari
-# Tidak bergantung pada tombol email: yang dimatikan di Pengaturan hanya emailnya.
+# Jenis yang dimatikan untuk aplikasi di Pengaturan > Notifikasi tidak ditulis. Garansi sudah disaring di services/warranty/remind.py.
 # Jenis (teksnya di layar: n<JENIS>): SHARE_FIRST, SHARE_OPENED (hanya data lama), SHARE_DOWNLOADED, SHARE_ASKED, SHARE_ENDING,
-# SHARE_ENDED, DEVICE, BACKUP_FAILED, BACKUP_RESTORED, STORAGE, PARTNER_TRASHED
+# SHARE_ENDED, WARRANTY, DEVICE, BACKUP_FAILED, BACKUP_RESTORED, STORAGE, PARTNER_TRASHED
 # =========================
 from datetime import datetime, timedelta
 from zoneinfo import ZoneInfo
@@ -12,8 +12,12 @@ from core.database import sCOL_NOTICES, sCOL_USERS
 from core.sequence import next_seq
 from core.settings import get_settings
 from core.timeutil import now_utc
+from services.auth.mail_prefs import ways
 
 nKEEP_DAYS = 30
+# Jenis notifikasi -> baris di matrix Pengaturan. Yang tidak ada di sini selalu ditulis.
+vPREF = {"SHARE_FIRST": "SHAREOPEN", "SHARE_DOWNLOADED": "SHAREOPEN", "SHARE_ASKED": "SHAREREQ", "SHARE_ENDING": "SHAREEND",
+         "SHARE_ENDED": "SHAREEND", "DEVICE": "DEVICE", "STORAGE": "STORAGE", "BACKUP_FAILED": "BACKUP", "PARTNER_TRASHED": "PARTNER"}
 
 
 # pMerge = menit. Kejadian yang SAMA (jenis, link, dan file yang sama) dan belum dibaca digabung menjadi satu.
@@ -34,6 +38,10 @@ def notify_others(pDb, pActor: int, pKind: str, pName: str) -> None:
 
 
 def _write(pDb, pUserId, pKind, pName, pRefId, pMerge, pItem, pBy) -> None:
+    if pKind in vPREF:
+        vUser = pDb[sCOL_USERS].find_one({"IUSERID": pUserId})
+        if vUser and not ways(vUser, vPREF[pKind])["App"]:
+            return
     dNow = now_utc()
     if pMerge:
         vRule = {"IUSERID": pUserId, "VKIND": pKind, "IREFID": pRefId, "VBY": pBy, "VITEM": pItem, "BREAD": "N",

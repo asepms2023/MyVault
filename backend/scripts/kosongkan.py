@@ -1,6 +1,6 @@
 # =========================
 # KOSONGKAN DATA PERCOBAAN, sekali saja, sebelum simpanaa dipakai sungguhan
-# Dihapus : semua file (termasuk isinya di B2), folder, link, notifikasi, aktivitas, dan cadangan database ini.
+# Dihapus : semua file (termasuk isinya di B2), folder, garansi, link, notifikasi, aktivitas, dan cadangan database ini.
 # Tetap   : akun, password, PIN, perangkat tepercaya, dan pengaturan.
 # Setelah berhasil, database ini ditandai sudah dipakai dan perintah ini menolak dijalankan lagi.
 # Jalankan dari folder backend:  python -m scripts.kosongkan --online
@@ -12,7 +12,7 @@ from pymongo.errors import PyMongoError
 from core import cipher, objectstore
 from core.database import (
     get_db, sCOL_AUDITS, sCOL_CONFIGS, sCOL_FILES, sCOL_FOLDERS, sCOL_LOGSHARES, sCOL_NOTICES, sCOL_OTPS, sCOL_SHARES,
-    sCOL_USERS,
+    sCOL_USERS, sCOL_WARRANTIES,
 )
 from core.errors import AppError
 from core.i18n import tr
@@ -39,7 +39,7 @@ def main() -> int:
         print(f"Akun     : {', '.join(v['VUSERNAME'] for v in vDb[sCOL_USERS].find({}))} (tetap ada)\n")
         print("Yang dihapus permanen, untuk SEMUA PENGGUNA:")
         print(f"  {len(aOwn)} file (termasuk di Sampah), {vDb[sCOL_FOLDERS].count_documents({})} folder, "
-              f"{vDb[sCOL_SHARES].count_documents({})} link, {len(aBackups)} cadangan, dan semua aktivitas")
+              f"{vDb[sCOL_WARRANTIES].count_documents({})} garansi, {vDb[sCOL_SHARES].count_documents({})} link, {len(aBackups)} cadangan, dan semua aktivitas")
         for v in aOwn[:nNAMES]:
             print(f"    {v['VFILENM']}")
         if len(aOwn) > nNAMES:
@@ -56,7 +56,7 @@ def main() -> int:
             return 1
         for v in aBackups:
             objectstore.delete_object(backup_service.path(v["Name"]))
-        for sCol in (sCOL_FOLDERS, sCOL_NOTICES, sCOL_AUDITS, sCOL_OTPS, sCOL_LOGSHARES):
+        for sCol in (sCOL_FOLDERS, sCOL_WARRANTIES, sCOL_NOTICES, sCOL_AUDITS, sCOL_OTPS, sCOL_LOGSHARES):
             vDb[sCol].delete_many({})
         vDb[sCOL_CONFIGS].update_one({"ICONFIGID": 0}, {"$set": {"DEMPTIED": now_utc()},
                                                         "$unset": {"DLASTBACKUP": "", "DBACKUPTRY": "", "DBACKUPWARN": "", "DBACKUPSINCE": ""}})

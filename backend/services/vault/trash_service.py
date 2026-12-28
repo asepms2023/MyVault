@@ -13,6 +13,7 @@ from services.share import share_service
 from services.vault.common import add_where, descendants, get_file, get_folder, show_file, show_folder, user_names, visible
 from services.vault.file_service import remove_objects
 from services.vault.name_service import free_name
+from services.warranty import warranty_service
 
 nTRASH_DAYS = 30
 
@@ -24,6 +25,8 @@ def _key(pKind: str, pId: int) -> str:
 def trash(pDb, pUserId: int, pKind: str, pId: int) -> None:
     if pKind == "SHARE":
         return share_service.trash(pDb, pUserId, pId)
+    if pKind == "WARRANTY":
+        return warranty_service.trash(pDb, pUserId, pId)
     vSet = {"VSTATUS": "TRASH", "VTRASHKEY": _key(pKind, pId), "DTRASHED": now_utc(), "ITRASHBY": pUserId}
     if pKind == "FILE":
         vItem = get_file(pDb, pUserId, pId)
@@ -63,13 +66,15 @@ def list_trash(pDb, pUserId: int) -> list[dict]:
             aOut.append({**fnShow(v, vNames), **vMore, "Type": sKind, "Trashed": v["DTRASHED"], "By": vNames.get(v["ITRASHBY"], ""),
                          "DaysLeft": max(nLeft, 0)})
     add_where(pDb, aOut)
-    aOut += share_service.list_trash(pDb, pUserId)
+    aOut += share_service.list_trash(pDb, pUserId) + warranty_service.list_trash(pDb, pUserId)
     return sorted(aOut, key=lambda x: x["Trashed"], reverse=True)
 
 
 def restore(pDb, pUserId: int, pKind: str, pId: int) -> None:
     if pKind == "SHARE":
         return share_service.restore(pDb, pUserId, pId)
+    if pKind == "WARRANTY":
+        return warranty_service.restore(pDb, pUserId, pId)
     vItem = _top(pDb, pUserId, pKind, pId)
     sParent, sCol, sId = ("IFOLDERID", sCOL_FILES, "IFILEID") if pKind == "FILE" else ("IPARENTID", sCOL_FOLDERS, "IFOLDERID")
     vParent = pDb[sCOL_FOLDERS].find_one({"IFOLDERID": vItem[sParent], "VSTATUS": "ACTIVE"}) if vItem[sParent] else None
@@ -95,6 +100,8 @@ def _purge_key(pDb, pKey: str) -> bool:
 def purge(pDb, pUserId: int, pKind: str, pId: int) -> None:
     if pKind == "SHARE":
         return share_service.purge(pDb, pUserId, pId)
+    if pKind == "WARRANTY":
+        return warranty_service.purge(pDb, pUserId, pId)
     vItem = _top(pDb, pUserId, pKind, pId)
     if not _purge_key(pDb, vItem["VTRASHKEY"]):
         raise AppError(503, "STORAGE_DOWN")
@@ -102,6 +109,7 @@ def purge(pDb, pUserId: int, pKind: str, pId: int) -> None:
 
 
 def purge_expired(pDb) -> int:
-    vRule = {"VSTATUS": "TRASH", "DTRASHED": {"$lt": now_utc() - timedelta(days=nTRASH_DAYS)}}
+    dBefore = now_utc() - timedelta(days=nTRASH_DAYS)
+    vRule = {"VSTATUS": "TRASH", "DTRASHED": {"$lt": dBefore}}
     aKeys = set(pDb[sCOL_FILES].distinct("VTRASHKEY", vRule)) | set(pDb[sCOL_FOLDERS].distinct("VTRASHKEY", vRule))
-    return sum(_purge_key(pDb, sKey) for sKey in aKeys)
+    return sum(_purge_key(pDb, sKey) for sKey in aKeys) + warranty_service.purge_expired(pDb, dBefore)

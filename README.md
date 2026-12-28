@@ -76,8 +76,16 @@ Dua project dari repo yang sama: `backend` (API) dan `frontend` (layar). Bila re
 Link dan QR baru memakai `PUBLIC_BASE_URL` (project API). Bila kosong, memakai `FRONTEND_ORIGIN`. Alamat lama tidak perlu dihapus: link lama tetap terbuka.
 Setiap alamat baru wajib didaftarkan dulu dengan `setup_cors`, kalau tidak file tidak bisa diunggah atau dibuka dari sana.
 
-Jadwal harian (cadangan, bersih-bersih, pengingat) ada di `backend/vercel.json`: jam 19.00 UTC = sekitar 02.00-03.00 WIB.
+Jadwal ada di `backend/vercel.json`: cadangan dan bersih-bersih jam 19.00 UTC (sekitar 02.00-03.00 WIB), pengingat garansi jam 00.00 UTC (sekitar 07.00-08.00 WIB).
 Aturan keamanan halaman (CSP) ada di `frontend/vercel.json`. Layanan luar yang baru harus ditambahkan di sana.
+
+## Garansi dan notifikasi
+
+- Tanggal berakhir disimpan sebagai `2027-01-05` atau `2027-01` (bulan & tahun saja, pengingat dihitung dari tanggal 1). Aturannya di `services/warranty/rules.py`;
+  salinannya untuk layar di `features/warranty/warrantyDates.js`. Keduanya harus sama.
+- File garansi disimpan di tabel file dengan status `WARRANTY`, sehingga tidak muncul di Berkas, pencarian, atau Bagikan.
+- Pengingat (`services/warranty/remind.py`) mencatat yang sudah dikirim, jadi aman dijalankan berkali-kali. Bila jadwal paginya terlewat, dijalankan saat aplikasi dibuka.
+- Jenis notifikasi baru: tambahkan di `vKINDS` (`services/auth/mail_prefs.py`), lalu teks `kind...` di i18n. Barisnya muncul sendiri di matrix.
 
 ## Aturan kode
 
