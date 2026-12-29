@@ -94,12 +94,39 @@ def follow_new(pDb, pOld: dict, pNew: dict, pSrcId: int) -> None:
             "ISRCID": pSrcId, "DUPDATED": now_utc()}})
 
 
+# =========================
+# WATERMARK (dibuat mark_service). Di sini hanya memilih apa yang boleh dilihat penerima.
+# =========================
+def can_mark(pFile: dict) -> bool:
+    return pFile["VKIND"] in ("PDF", "IMAGE")
+
+
+def ready_marks(pDb, pFiles: list[dict]) -> dict[int, dict]:
+    """Salinan bertanda yang sah: dibuat dari isi file yang SEKARANG dan memakai tulisan yang SEKARANG."""
+    vNeed = {v["IFILEID"]: v for v in pFiles if v.get("VWMARK")}
+    if not vNeed:
+        return {}
+    vRule = {"ISHAREID": {"$in": list({v["ISHAREID"] for v in vNeed.values()})}, "VSTATUS": "MARK"}
+    return {m["IMARKOF"]: m for m in pDb[sCOL_FILES].find(vRule) if m["IMARKOF"] in vNeed
+            and m["VMARKSRC"] == vNeed[m["IMARKOF"]]["VOBJKEY"] and m["VWMARK"] == vNeed[m["IMARKOF"]]["VWMARK"]}
+
+
+def _with_mark(pFile: dict, pMark: dict) -> dict:
+    sName = pFile["VFILENM"]
+    if pMark["VEXT"] != pFile["VEXT"]:
+        sName = f"{sName.rpartition('.')[0]}.{pMark['VEXT']}"
+    return {**pFile, **{k: pMark[k] for k in ("VEXT", "VKIND", "NSIZE", "VOBJKEY", "VTHUMBKEY", "VKEYENC")}, "VFILENM": sName}
+
+
 def share_files(pDb, pShareId: int, pOnlyShown: bool = False) -> list[dict]:
-    """pOnlyShown = hanya yang boleh dilihat penerima: dicentang pemilik DAN file aslinya belum dihapus."""
+    """pOnlyShown = hanya yang boleh dilihat penerima: dicentang pemilik, file aslinya belum dihapus, dan
+    bila memakai watermark: isinya salinan bertanda. Salinan itu belum ada = filenya tidak ikut."""
     aFiles = list(pDb[sCOL_FILES].find({"ISHAREID": pShareId, "VSTATUS": "SHARE", **({"BALLOW": "Y"} if pOnlyShown else {})}))
     if pOnlyShown:
         aGone = deleted_ids(pDb, aFiles)
-        aFiles = [v for v in aFiles if v["IFILEID"] not in aGone]
+        vMarks = ready_marks(pDb, aFiles)
+        aFiles = [_with_mark(v, vMarks[v["IFILEID"]]) if v.get("VWMARK") else v for v in aFiles
+                  if v["IFILEID"] not in aGone and (not v.get("VWMARK") or v["IFILEID"] in vMarks)]
     return sorted(aFiles, key=lambda v: (v["VPATH"].lower(), v["VFILENM"].lower()))
 
 

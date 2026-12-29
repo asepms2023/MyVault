@@ -1,13 +1,10 @@
 // =========================
 // PEMBACA PDF (sama di laptop, Android, dan iPhone). Halaman digambar saat mendekati layar.
 // =========================
-import * as pdfjs from 'pdfjs-dist/legacy/build/pdf.min.mjs'
-import sWorker from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url'
 import { useEffect, useRef, useState } from 'react'
 import { usePrefs } from '../../shared/PrefsContext.jsx'
 import { Notice } from '../../shared/ui.jsx'
-
-pdfjs.GlobalWorkerOptions.workerSrc = sWorker
+import { openPdf, pdfjs } from './pdfLib.js'
 
 const nMAX_PIXELS = 16_000_000 // batas canvas di iPhone
 
@@ -112,7 +109,7 @@ export default function PdfView({ vBlob, nZoom, onPage }) {
     let bGone = false
     vBlob.arrayBuffer().then((bData) => {
       if (bGone) return
-      vTask = pdfjs.getDocument({ data: bData, wasmUrl: '/pdfjs/', isEvalSupported: false, enableXfa: false })
+      vTask = openPdf(bData)
       vTask.promise.then((v) => !bGone && setDoc(v), () => !bGone && setError(true))
     })
     return () => {

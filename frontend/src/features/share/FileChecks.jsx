@@ -5,7 +5,7 @@ import { usePrefs } from '../../shared/PrefsContext.jsx'
 import { Notice } from '../../shared/ui.jsx'
 import Thumb from '../vault/Thumb.jsx'
 
-export default function FileChecks({ aFiles, aShown, setShown }) {
+export default function FileChecks({ aFiles, aShown, setShown, bMark }) {
   const { t, sLang } = usePrefs()
   const aSensitive = aFiles.filter((v) => v.Sensitive && aShown.includes(v.Id))
   const toggle = (pId) => setShown((a) => (a.includes(pId) ? a.filter((n) => n !== pId) : [...a, pId]))
@@ -31,7 +31,7 @@ export default function FileChecks({ aFiles, aShown, setShown }) {
           )
         })}
       </ul>
-      {aSensitive.length > 0 && <div className="mt-3"><Notice>{t('sensitiveWarn', { names: aSensitive.map((v) => v.Name).join(', ') })}</Notice></div>}
+      {!bMark && aSensitive.length > 0 && <div className="mt-3"><Notice>{t('sensitiveWarn', { names: aSensitive.map((v) => v.Name).join(', ') })}</Notice></div>}
     </fieldset>
   )
 }

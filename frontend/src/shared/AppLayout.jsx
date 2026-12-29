@@ -7,6 +7,7 @@ import { useCallback, useState } from 'react'
 import { Link, Outlet } from 'react-router-dom'
 import NoticeBell from '../features/notice/NoticeBell.jsx'
 import useCounts from '../features/notice/useCounts.js'
+import { useMarkRunner } from '../features/share/marks.js'
 import { ClipboardProvider } from '../features/vault/ClipboardContext.jsx'
 import { ConflictProvider } from '../features/vault/ConflictContext.jsx'
 import { UploadProvider } from '../features/vault/UploadContext.jsx'
@@ -29,6 +30,7 @@ export default function AppLayout() {
   const [bSlim, setSlim] = useState((readLocal(sKEY_SLIM) ?? (window.innerWidth < 1200 ? 'SLIM' : 'WIDE')) === 'SLIM') // laptop kecil: ikon saja, supaya nama file tidak terpotong
   const closeDrawer = useCallback(() => setDrawer(false), [])
   useScrollMemory()
+  useMarkRunner()
   const slim = () => {
     writeLocal(sKEY_SLIM, bSlim ? 'WIDE' : 'SLIM')
     setSlim(!bSlim)

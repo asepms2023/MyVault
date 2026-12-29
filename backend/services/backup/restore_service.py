@@ -139,7 +139,7 @@ def _plan_shares(pDb, pUserId: int, pSnap: dict, pPlan: dict) -> None:
     aObjects = objectstore.list_objects("f/")
     pPlan["Shares"] = aGone
     pPlan["Back"] += [v["VTITLE"] for v in aGone]
-    pPlan["Add"] += [("FILE", v) for v in pSnap["Tables"][sCOL_FILES] if v["VSTATUS"] == "SHARE" and v["ISHAREID"] in aIds
+    pPlan["Add"] += [("FILE", v) for v in pSnap["Tables"][sCOL_FILES] if v["VSTATUS"] in ("SHARE", "MARK") and v["ISHAREID"] in aIds
                      and v["IFILEID"] not in aFiles and v["VOBJKEY"] in aObjects]
 
 

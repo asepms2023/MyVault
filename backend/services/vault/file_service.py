@@ -137,6 +137,10 @@ def remove_objects(pDb, pFiles: list[dict]) -> int:
     """Objek di B2 dihapus hanya bila tidak dipakai data file lain (salinan Bagikan memakai objek yang sama)."""
     nDone = 0
     for vFile in pFiles:
+        if vFile["VSTATUS"] == "SHARE":  # salinan ber-watermark ikut pergi bersama file di link-nya
+            aMarks = list(pDb[sCOL_FILES].find({"ISHAREID": vFile["ISHAREID"], "IMARKOF": vFile["IFILEID"]}))
+            if remove_objects(pDb, aMarks) < len(aMarks):
+                continue
         vOther = {"VOBJKEY": vFile["VOBJKEY"], "IFILEID": {"$ne": vFile["IFILEID"]}}
         if not pDb[sCOL_FILES].find_one(vOther):
             aKeys = [vFile["VOBJKEY"], *([vFile["VTHUMBKEY"]] if vFile.get("VTHUMBKEY") else [])]

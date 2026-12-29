@@ -41,7 +41,7 @@ def run(pDb) -> None:
     trash_service.purge_expired(pDb)
     share_service.purge_expired(pDb)
     reminders.run(pDb)
-    vStale = {"VSTATUS": "PENDING", "DCREATED": {"$lt": now_utc() - timedelta(hours=24)}}
+    vStale = {"VSTATUS": {"$in": ["PENDING", "MARKING"]}, "DCREATED": {"$lt": now_utc() - timedelta(hours=24)}}
     remove_objects(pDb, list(pDb[sCOL_FILES].find(vStale)))
     pDb[sCOL_AUDITS].delete_many({"DLOGDT": {"$lt": now_utc() - timedelta(days=nACTIVITY_DAYS)}})
     purge_old(pDb)

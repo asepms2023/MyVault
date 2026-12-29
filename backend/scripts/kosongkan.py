@@ -34,7 +34,7 @@ def main() -> int:
             return 1
         cipher.guard_master(vDb)
         aFiles, aBackups = list(vDb[sCOL_FILES].find({})), backup_service.list_backups()
-        aOwn = [v for v in aFiles if v["VSTATUS"] != "SHARE"]
+        aOwn = [v for v in aFiles if v["VSTATUS"] not in ("SHARE", "MARK", "MARKING")]
         print(f"Database : {sName}")
         print(f"Akun     : {', '.join(v['VUSERNAME'] for v in vDb[sCOL_USERS].find({}))} (tetap ada)\n")
         print("Yang dihapus permanen, untuk SEMUA PENGGUNA:")

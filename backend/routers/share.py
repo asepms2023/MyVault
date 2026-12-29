@@ -10,7 +10,7 @@ from core.auth_deps import find_session, get_session, Session
 from core.database import get_db
 from core.i18n import tr
 from core.response import res
-from services.share import public_service, share_service
+from services.share import mark_service, public_service, share_service
 
 router = APIRouter(tags=["share"])
 
@@ -23,6 +23,8 @@ class PickIn(BaseModel):
 class ItemsIn(BaseModel):
     items: list[PickIn] = Field(min_length=1, max_length=300)
     hidden: list[int] = Field(default=[], max_length=300)
+    marks: list[int] = Field(default=[], max_length=300)  # file yang diberi watermark
+    mark: str = Field(default="", max_length=200)
 
     def pairs(self) -> list[tuple[str, int]]:
         return [(v.kind, v.id) for v in self.items]
@@ -46,6 +48,16 @@ class DaysIn(BaseModel):
 class ShareFileIn(BaseModel):
     shown: bool
     name: str = Field(max_length=300)
+
+
+class MarkIn(BaseModel):
+    text: str = Field(max_length=200)
+
+
+class MarkFileIn(MarkIn):
+    size: int
+    thumb: bool = False
+    of: str = Field(max_length=100)
 
 
 class DownloadedIn(BaseModel):
@@ -77,7 +89,12 @@ def preview(vBody: ItemsIn, vSession: Session = Depends(get_session)):
 @router.post("/api/shares")
 def create(vBody: ShareIn, vSession: Session = Depends(get_session)):
     return res(1, tr("OK"), share_service.create(get_db(), vSession.vUser, vBody.type, vBody.name, vBody.company, vBody.days,
-                                                 vBody.pairs(), vBody.hidden))
+                                                 vBody.pairs(), vBody.hidden, vBody.marks, vBody.mark))
+
+
+@router.get("/api/shares/marks")
+def marks(vSession: Session = Depends(get_session)):
+    return res(1, tr("OK"), mark_service.waiting(get_db(), vSession.iUserId))
 
 
 @router.get("/api/shares/{iId}")
@@ -113,7 +130,7 @@ def reject(iId: int, vSession: Session = Depends(get_session)):
 
 @router.post("/api/shares/{iId}/files")
 def add_items(iId: int, vBody: ItemsIn, vSession: Session = Depends(get_session)):
-    return res(1, tr("OK"), share_service.add_items(get_db(), vSession.iUserId, iId, vBody.pairs(), vBody.hidden))
+    return res(1, tr("OK"), share_service.add_items(get_db(), vSession.iUserId, iId, vBody.pairs(), vBody.hidden, vBody.marks, vBody.mark))
 
 
 @router.put("/api/shares/{iId}/files/{iFileId}")
@@ -124,6 +141,29 @@ def update_file(iId: int, iFileId: int, vBody: ShareFileIn, vSession: Session = 
 @router.post("/api/shares/{iId}/files/{iFileId}/remove")
 def remove_file(iId: int, iFileId: int, vSession: Session = Depends(get_session)):
     return res(1, tr("OK"), share_service.remove_file(get_db(), vSession.iUserId, iId, iFileId))
+
+
+# Watermark: baca isi asli -> browser membuat salinan bertanda -> kirim ke B2 -> selesai
+@router.put("/api/shares/{iId}/files/{iFileId}/mark")
+def set_mark(iId: int, iFileId: int, vBody: MarkIn, vSession: Session = Depends(get_session)):
+    return res(1, tr("OK"), share_service.set_mark(get_db(), vSession.iUserId, iId, iFileId, vBody.text))
+
+
+@router.get("/api/shares/{iId}/files/{iFileId}/mark")
+def mark_source(iId: int, iFileId: int, vSession: Session = Depends(get_session)):
+    return res(1, tr("OK"), mark_service.source(share_service.share_file(get_db(), vSession.iUserId, iId, iFileId)))
+
+
+@router.post("/api/shares/{iId}/files/{iFileId}/mark")
+def mark_start(iId: int, iFileId: int, vBody: MarkFileIn, vSession: Session = Depends(get_session)):
+    vFile = share_service.share_file(get_db(), vSession.iUserId, iId, iFileId)
+    return res(1, tr("OK"), mark_service.start(get_db(), vSession.iUserId, vFile, vBody.size, vBody.thumb, vBody.of, vBody.text))
+
+
+@router.post("/api/shares/{iId}/files/{iFileId}/mark/{iMarkId}/complete")
+def mark_done(iId: int, iFileId: int, iMarkId: int, vSession: Session = Depends(get_session)):
+    mark_service.complete(get_db(), share_service.share_file(get_db(), vSession.iUserId, iId, iFileId), iMarkId)
+    return res(1, tr("OK"))
 
 
 # =========================

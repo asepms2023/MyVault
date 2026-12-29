@@ -1,6 +1,7 @@
 // =========================
 // MENGIRIM TINDAKAN UNTUK BANYAK BERKAS: dibagi per bagian supaya server tidak kehabisan waktu
 // =========================
+import { needMarks } from '../share/marks.js'
 import { apiPost } from '../../shared/api.service.js'
 
 const vPART = { purge: 15 } // hapus permanen menghubungi B2 satu per satu, jadi bagiannya kecil
@@ -23,6 +24,7 @@ export async function bulkSend(pAction, pRefs, pTarget = {}) {
       vTotal.Errors.push(vErr.message)
     }
   }
+  if (['copy', 'move', 'restore'].includes(pAction)) needMarks() // bisa mengganti atau mengembalikan file yang dibagikan
   if (pAction === 'purge') window.dispatchEvent(new Event('storage-changed'))
   return { ...vTotal, Errors: [...new Set(vTotal.Errors)], Links: [...new Set(vTotal.Links)] }
 }

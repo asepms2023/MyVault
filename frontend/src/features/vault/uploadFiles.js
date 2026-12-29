@@ -78,7 +78,7 @@ async function makeThumb(pFile) {
   }
 }
 
-function send(pUrl, pBlob, pSignal, pOnProgress) {
+export function sendBlob(pUrl, pBlob, pSignal, pOnProgress) {
   return new Promise((ok, no) => {
     const vXhr = new XMLHttpRequest()
     vXhr.open('PUT', pUrl)
@@ -96,9 +96,9 @@ export async function uploadOne(pFile, pTarget, pSignal, pOnProgress) {
   const vInit = await apiPost('/vault/files', { name: pFile.name, size: pFile.size, folderId: pTarget.iFolder ?? null, space: pTarget.sSpace ?? 'mine', thumb: Boolean(bThumb), conflict: pTarget.sConflict ?? 'keep', warrantyId: pTarget.iWarranty ?? null, docType: pTarget.sDocType ?? 'OTHER' })
   try {
     if (pSignal.aborted) throw new Error('aborted')
-    await send(vInit.Url, await encryptBytes(await pFile.arrayBuffer(), vInit.Key), pSignal, pOnProgress)
+    await sendBlob(vInit.Url, await encryptBytes(await pFile.arrayBuffer(), vInit.Key), pSignal, pOnProgress)
     // Gambar kecil gagal terkirim: file utama tetap disimpan
-    if (bThumb) await send(vInit.ThumbUrl, await encryptBytes(await bThumb.arrayBuffer(), vInit.Key), pSignal).catch(() => {})
+    if (bThumb) await sendBlob(vInit.ThumbUrl, await encryptBytes(await bThumb.arrayBuffer(), vInit.Key), pSignal).catch(() => {})
     return await apiPost(`/vault/files/${vInit.Id}/complete`)
   } catch (vErr) {
     apiPost(`/vault/files/${vInit.Id}/abort`).catch(() => {})

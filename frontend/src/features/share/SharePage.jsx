@@ -19,17 +19,18 @@ import useAction from '../../shared/useAction.js'
 import Thumb from '../vault/Thumb.jsx'
 import AccessHistory from './AccessHistory.jsx'
 import DaysPicker from './DaysPicker.jsx'
+import { markText, needMarks, runMarks, useMarksDone, vMarkErrors } from './marks.js'
 import ShareLink from './ShareLink.jsx'
 import { timeLeft } from './shareText.js'
 
-function NameDialog({ sTitle, sStart, sExt = '', onSave, onClose }) {
+function NameDialog({ sTitle, sStart, sExt = '', sLabel = 'colName', nMax = 160, onSave, onClose }) {
   const { t } = usePrefs()
   const { bBusy, sError, run } = useAction()
   const [sName, setName] = useState(sStart)
   return (
     <Modal sTitle={sTitle} onClose={onClose}>
       <form onSubmit={(e) => (e.preventDefault(), run(() => onSave(sName + sExt)))} className="space-y-5">
-        <Field sLabel={t('colName')} autoFocus maxLength={160} value={sName} onChange={(e) => setName(e.target.value)} required />
+        <Field sLabel={t(sLabel)} autoFocus maxLength={nMax} value={sName} onChange={(e) => setName(e.target.value)} required />
         <Notice>{sError}</Notice>
         <Button type="submit" bBusy={bBusy} disabled={!sName.trim()} className="w-full">{t('save')}</Button>
       </form>
@@ -69,6 +70,9 @@ export default function SharePage() {
     runLoad(load)
   }, [load, runLoad])
 
+  const refresh = useCallback(() => load().catch(() => {}), [load])
+  useMarksDone(refresh)
+
   if (!vShare)
     return sError ? (
       <div className="card empty">
@@ -88,6 +92,23 @@ export default function SharePage() {
   const remove = async (pFile) => {
     if (await ask({ sTitle: t('takeOutAsk', { name: pFile.Name }), sBody: t('takeOutText'), sOk: t('takeOut'), bDanger: true })) run(async () => setShare(await apiPost(`${sPath}/files/${pFile.Id}/remove`)))
   }
+  const saveMark = async (pFile, pText) => {
+    vMarkErrors.delete(pFile.Id)
+    setShare(await apiPut(`${sPath}/files/${pFile.Id}/mark`, { text: pText }))
+    if (pText) needMarks()
+  }
+  const unmark = async (pFile) => {
+    const sBody = `${t(vShare.Opened ? 'unmarkOpened' : 'unmarkNever', { n: vShare.Opened })} ${t('unmarkText')}`
+    if (await ask({ sTitle: t('unmarkAsk', { name: pFile.Name }), sBody, sOk: t('unmark'), bDanger: true })) run(async () => (await saveMark(pFile, ''), toast.success(t('unmarked', { name: pFile.Name }))))
+  }
+  const remark = () => run(async () => {
+    await runMarks({ iShare: vShare.Id, bRetry: true })
+    await load()
+  })
+  const aNoMark = vShare.Files.filter((v) => v.Shown && v.Mark && !v.MarkReady && vMarkErrors.has(v.Id))
+  const markItems = (v) => (v.Mark
+    ? [{ sIcon: 'shield', sLabel: t('markEdit'), onPick: () => setOpen({ sName: 'mark', vFile: v }) }, { sIcon: 'eye', sLabel: t('unmark'), onPick: () => unmark(v) }]
+    : v.CanMark ? [{ sIcon: 'shield', sLabel: t('markAdd'), onPick: () => setOpen({ sName: 'mark', vFile: v }) }] : [])
   const endNow = async () => {
     if (await ask({ sTitle: t('endNowAsk'), sBody: t('endNowText'), sOk: t('endNow'), bDanger: true })) run(async () => (setShare(await apiPost(`${sPath}/end`)), toast.success(t('linkEnded'))))
   }
@@ -121,7 +142,7 @@ export default function SharePage() {
                   <span className="min-w-0 flex-1">
                     <span className="item-name">{v.Name}</span>
                     <span className="item-sub">
-                      {[v.Path, formatBytes(v.Size, sLang), v.Views > 0 && t('viewedTimes', { n: v.Views }), v.Downloads > 0 && t('downTimes', { n: v.Downloads })].filter(Boolean).join(', ')}
+                      {[v.Path, formatBytes(v.Size, sLang), v.Views > 0 && t('viewedTimes', { n: v.Views }), v.Downloads > 0 && t('downTimes', { n: v.Downloads }), v.Mark && !v.Deleted && t(v.MarkReady ? 'markIs' : vMarkErrors.has(v.Id) ? 'markNot' : 'markSoon')].filter(Boolean).join(', ')}
                     </span>
                   </span>
                   {v.Deleted ? <span className="pill bad"><Icon sName="trash" className="icon-sm" />{t('srcDeleted')}</span> : <span className={`pill ${v.Shown ? (v.Sensitive ? 'warn' : '') : 'mute'}`}><Icon sName={v.Sensitive ? 'shield' : v.Shown ? 'eye' : 'eye-off'} className="icon-sm" />{t(v.Sensitive ? (v.Shown ? 'sensitiveShown' : 'sensitiveHidden') : v.Shown ? 'isShown' : 'isHidden')}</span>}
@@ -130,6 +151,7 @@ export default function SharePage() {
                   fnButton={(vProps) => <IconButton sIcon="more" sLabel={`${t('options')}: ${v.Name}`} {...vProps} />}
                   aItems={[
                     { sIcon: 'edit', sLabel: t('rename'), onPick: () => setOpen({ sName: 'file', vFile: v }) },
+                    ...markItems(v),
                     { sIcon: 'trash', sLabel: t('takeOut'), bDanger: true, onPick: () => remove(v) },
                   ]}
                 />
@@ -137,6 +159,7 @@ export default function SharePage() {
             ))}
           </ul>
           <div className="mt-4 space-y-3">
+            {aNoMark.map((v) => <Notice key={v.Id}>{t('markFailed', { name: v.Name })} {t(vMarkErrors.get(v.Id))} <button type="button" className="link" disabled={bBusy} onClick={remark}>{t('retry')}</button></Notice>)}
             {vShare.Files.some((v) => v.Deleted) && <Notice>{t('srcDeletedHint')}</Notice>}
             <Notice sType="info">{t('addMoreHint')}</Notice>
           </div>
@@ -156,6 +179,7 @@ export default function SharePage() {
       <AccessHistory iShare={vShare.Id} nOpened={vShare.Opened} />
       {vOpen?.sName === 'days' && <DaysDialog onClose={close} onSave={async (n) => (setShare(await apiPost(`${sPath}/days`, { days: n })), close())} />}
       {vOpen?.sName === 'title' && <NameDialog sTitle={t('rename')} sStart={vShare.Title} onClose={close} onSave={async (s) => (setShare(await apiPut(sPath, { title: s })), close())} />}
+      {vOpen?.sName === 'mark' && <NameDialog sTitle={t(vOpen.vFile.Mark ? 'markEdit' : 'markAdd')} sLabel="markTextLabel" nMax={120} sStart={vOpen.vFile.Mark || markText(vShare, t, formatDate(new Date(), sLang))} onClose={close} onSave={async (s) => (await saveMark(vOpen.vFile, s), close())} />}
       {vOpen?.sName === 'file' && <NameDialog sTitle={t('rename')} sStart={vOpen.vFile.Name.slice(0, -vOpen.vFile.Ext.length - 1)} sExt={`.${vOpen.vFile.Ext}`} onClose={close} onSave={async (s) => (await saveFile(vOpen.vFile, { name: s }), close())} />}
     </>
   )

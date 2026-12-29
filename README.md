@@ -100,3 +100,7 @@ Ingatan tampilan (folder, filter, gulir) ada di `shared/sticky.js` dan dihapus s
 Pembaca Excel, CSV, dan PowerPoint ada di `features/vault/readers`. Semua dibaca di browser; file lama (.xls, .doc, .ppt) hanya bisa diunduh.
 
 Teks layar ada di `frontend/src/i18n/id.js` dan `en.js` (kuncinya harus sama). Teks server ada di `backend/core/i18n.py`.
+
+## Watermark di link bagikan
+- Untuk file bertanda sensitif (foto dan PDF). Dibuat di browser pemilik (`frontend/src/features/share/stamp.js`), disimpan sebagai file terenkripsi tersendiri (`VSTATUS "MARK"`, `IMARKOF`).
+- Tiap link punya salinannya sendiri. Selama salinan bertanda belum jadi atau sudah usang, penerima tidak melihat file itu; server tidak pernah menggantinya dengan file asli (`services/share/common.py`, `ready_marks`).

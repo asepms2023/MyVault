@@ -13,9 +13,9 @@ from core.mailer import try_send
 from core.mailtext import mail_text
 from core.sequence import next_seq
 from core.timeutil import now_utc
-from services.share import access_log
+from services.share import access_log, mark_service
 from services.share.common import (
-    date_text, deleted_ids, end_date, link_ids, nMAX_FILES, settle_expired, share_files, share_token, share_url, token_hash,
+    can_mark, date_text, deleted_ids, end_date, link_ids, nMAX_FILES, ready_marks, settle_expired, share_files, share_token, share_url, token_hash,
 )
 from services.vault.common import clean_file_name, get_file, get_folder, new_link, show_file, user_names
 from services.vault.file_service import remove_objects
@@ -54,13 +54,13 @@ def collect(pDb, pUserId: int, pItems: list[tuple[str, int]]) -> list[tuple[dict
 
 
 def preview(pDb, pUserId: int, pItems: list) -> list[dict]:
-    return [{"Id": f["IFILEID"], "Name": f["VFILENM"], "Path": sPath, "Size": f["NSIZE"], "Kind": f["VKIND"], "Ext": f["VEXT"],
-             "Sensitive": f["BSENSITIVE"] == "Y"} for f, sPath in collect(pDb, pUserId, pItems)]
+    return [{**show_file(f, {}), "Path": sPath, "CanMark": can_mark(f)} for f, sPath in collect(pDb, pUserId, pItems)]
 
 
-def _add_files(pDb, pUserId: int, pShareId: int, pFiles: list[tuple[dict, str]], pHidden: set[int]) -> None:
+def _add_files(pDb, pUserId: int, pShareId: int, pFiles: list[tuple[dict, str]], pHidden: set[int],
+               pMarks: list[int] = (), pMark: str = "") -> None:
     """Nama & folder yang sama di dalam link diganti isinya, sehingga CV lama bisa diperbarui di link yang sama."""
-    dNow = now_utc()
+    dNow, sMark = now_utc(), mark_service.clean_text(pMark)
     vHave = {(v["VPATH"].lower(), v["VFILENM"].lower()): v for v in share_files(pDb, pShareId)}
     aOld, aTaken = [], set()
     for vFile, sPath in pFiles:
@@ -77,12 +77,14 @@ def _add_files(pDb, pUserId: int, pShareId: int, pFiles: list[tuple[dict, str]],
             "IFILEID": next_seq(pDb, "SE_MSTFILES"), "IUSERID": pUserId, "BSHARED": "N", "IFOLDERID": None, "VFILENM": sName,
             "VNOTE": "", "VLINKCD": new_link(), "VSTATUS": "SHARE", "VTRASHKEY": None, "DTRASHED": None,
             "ISHAREID": pShareId, "ISRCID": vFile["IFILEID"], "VPATH": sPath, "BALLOW": "N" if vFile["IFILEID"] in pHidden else "Y", "NVIEW": 0, "NDOWN": 0,
+            "VWMARK": (sMark or None) if vFile["IFILEID"] in pMarks and can_mark(vFile) else None,
             "DCREATED": dNow, "DUPDATED": vFile["DUPDATED"],
         })
     remove_objects(pDb, aOld)
 
 
-def create(pDb, pUser: dict, pType: str, pName: str, pCompany: str, pDays: int | None, pItems: list, pHidden: list[int]) -> dict:
+def create(pDb, pUser: dict, pType: str, pName: str, pCompany: str, pDays: int | None, pItems: list, pHidden: list[int],
+           pMarks: list[int] = (), pMark: str = "") -> dict:
     sName, sCompany = (" ".join(s.split())[:80] for s in (pName, pCompany))
     if not sName or (pType == "JOB" and not sCompany):
         raise AppError(422, "SHARE_NAME")
@@ -102,7 +104,7 @@ def create(pDb, pUser: dict, pType: str, pName: str, pCompany: str, pDays: int |
         "VREQSTAT": None, "DREQUESTED": None, "VREQEMAIL": None, "BENDMAIL": "N", "DLASTMAIL": dNow,
         "NOPENED": 0, "DFIRSTOPEN": None, "DLASTOPEN": None, "DCREATED": dNow, "DUPDATED": dNow,
     }
-    _add_files(pDb, pUser["IUSERID"], iId, aFiles, set(pHidden))
+    _add_files(pDb, pUser["IUSERID"], iId, aFiles, set(pHidden), pMarks, pMark)
     pDb[sCOL_SHARES].insert_one(vShare)  # terakhir: link baru bisa dibuka setelah isinya lengkap
     write_audit(pDb, pUser["IUSERID"], "SHARED", "SHARE", iId, {"Name": vShare["VTITLE"]})
     return detail(pDb, pUser["IUSERID"], iId)
@@ -159,10 +161,10 @@ def history(pDb, pUserId: int, pId: int) -> list[dict]:
 def detail(pDb, pUserId: int, pId: int) -> dict:
     vShare, vNames = get_share(pDb, pUserId, pId), user_names(pDb)
     aFiles = share_files(pDb, pId)
-    aGone = deleted_ids(pDb, aFiles)
+    aGone, vReady = deleted_ids(pDb, aFiles), ready_marks(pDb, aFiles)
     return {**show(vShare), "Token": share_token(vShare), "Files": [
         {**show_file(v, vNames), "Path": v["VPATH"], "Shown": v["BALLOW"] == "Y" and v["IFILEID"] not in aGone, "Ticked": v["BALLOW"] == "Y",
-         "Deleted": v["IFILEID"] in aGone, "Views": v["NVIEW"], "Downloads": v.get("NDOWN", 0)} for v in aFiles]}
+         "Deleted": v["IFILEID"] in aGone, "Mark": v.get("VWMARK") or "", "MarkReady": v["IFILEID"] in vReady, "CanMark": can_mark(v), "Views": v["NVIEW"], "Downloads": v.get("NDOWN", 0)} for v in aFiles]}
 
 
 def open_links(pDb, pFiles: list[dict]) -> list[int]:
@@ -182,17 +184,17 @@ def rename(pDb, pUserId: int, pId: int, pTitle: str) -> dict:
     return detail(pDb, pUserId, pId)
 
 
-def add_items(pDb, pUserId: int, pId: int, pItems: list, pHidden: list[int]) -> dict:
+def add_items(pDb, pUserId: int, pId: int, pItems: list, pHidden: list[int], pMarks: list[int] = (), pMark: str = "") -> dict:
     vShare = get_share(pDb, pUserId, pId, "ACTIVE")
     aFiles = collect(pDb, pUserId, pItems)
     if len(aFiles) + len(share_files(pDb, pId)) > nMAX_FILES:
         raise AppError(422, "SHARE_MANY", n=nMAX_FILES)
-    _add_files(pDb, pUserId, pId, aFiles, set(pHidden))
+    _add_files(pDb, pUserId, pId, aFiles, set(pHidden), pMarks, pMark)
     write_audit(pDb, pUserId, "SHARE_ADDED", "SHARE", pId, {"Name": vShare["VTITLE"]})
     return detail(pDb, pUserId, pId)
 
 
-def _share_file(pDb, pUserId: int, pId: int, pFileId: int) -> dict:
+def share_file(pDb, pUserId: int, pId: int, pFileId: int) -> dict:
     get_share(pDb, pUserId, pId)
     vFile = pDb[sCOL_FILES].find_one({"IFILEID": pFileId, "ISHAREID": pId, "VSTATUS": "SHARE"})
     if not vFile:
@@ -201,7 +203,7 @@ def _share_file(pDb, pUserId: int, pId: int, pFileId: int) -> dict:
 
 
 def update_file(pDb, pUserId: int, pId: int, pFileId: int, pShown: bool, pName: str) -> dict:
-    vFile = _share_file(pDb, pUserId, pId, pFileId)
+    vFile = share_file(pDb, pUserId, pId, pFileId)
     sName = clean_file_name(pName)
     if not sName.lower().endswith("." + vFile["VEXT"]):
         sName = clean_file_name(f"{sName}.{vFile['VEXT']}")
@@ -215,8 +217,13 @@ def update_file(pDb, pUserId: int, pId: int, pFileId: int, pShown: bool, pName: 
     return detail(pDb, pUserId, pId)
 
 
+def set_mark(pDb, pUserId: int, pId: int, pFileId: int, pText: str) -> dict:
+    mark_service.set_mark(pDb, pUserId, share_file(pDb, pUserId, pId, pFileId), pText)
+    return detail(pDb, pUserId, pId)
+
+
 def remove_file(pDb, pUserId: int, pId: int, pFileId: int) -> dict:
-    vFile = _share_file(pDb, pUserId, pId, pFileId)
+    vFile = share_file(pDb, pUserId, pId, pFileId)
     if not remove_objects(pDb, [vFile]):
         raise AppError(503, "STORAGE_DOWN")
     return detail(pDb, pUserId, pId)
