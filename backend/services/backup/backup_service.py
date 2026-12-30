@@ -2,7 +2,7 @@
 # CADANGAN DATABASE: isi tabel -> JSON -> dipadatkan -> dikunci MASTER_KEY -> disimpan di B2 (folder "b/", atau "b-dev/" untuk database uji coba)
 # - Daftarnya dibaca dari B2, bukan dari database, sehingga tetap terlihat walaupun database hilang.
 # - Jenis: A = otomatis harian, M = dibuat sendiri, R = dibuat tepat sebelum memulihkan.
-# - Disimpan 30 hari. Tiga yang terbaru tidak pernah dihapus, walaupun simpanaa lama tidak dibuka.
+# - Disimpan 3 hari. Tiga yang terbaru tidak pernah dihapus, walaupun simpanaa lama tidak dibuka.
 # =========================
 import gzip
 import hashlib
@@ -30,7 +30,7 @@ from services.notice.notice_service import notify
 vLog = logging.getLogger("myvvavlt")
 # Tidak dicadangkan: perangkat & kode OTP (harus masuk ulang) dan notifikasi
 aTABLES = (sCOL_USERS, sCOL_FOLDERS, sCOL_FILES, sCOL_SHARES, sCOL_WARRANTIES, sCOL_CONFIGS, sCOL_AUDITS, sCOL_SEQS)
-nKEEP_DAYS, nKEEP_MIN, nWARN_DAYS, nWAIT_SECONDS = 30, 3, 3, 15
+nKEEP_DAYS, nKEEP_MIN, nWARN_DAYS, nWAIT_SECONDS = 3, 3, 3, 15
 _reNAME = re.compile(r"^(\d{8}T\d{6}Z)-([AMR])-(\d+)-(\d+)-(\d+)-[0-9a-f]{8}$")
 vKINDS = {"A": "AUTO", "M": "MANUAL", "R": "BEFORE"}
 _vJSON = json_util.JSONOptions(json_mode=json_util.JSONMode.CANONICAL, tz_aware=True, tzinfo=timezone.utc)
@@ -127,6 +127,7 @@ def make(pDb, pUserId: int) -> dict:
         raise AppError(429, "BACKUP_WAIT", {"RetryAfter": nWait}, n=nWait)
     vItem = save(pDb, "M")
     write_audit(pDb, pUserId, "BACKED_UP", "BACKUP")
+    prune()
     return vItem
 
 
@@ -154,11 +155,16 @@ def run(pDb) -> bool:
         vLog.error(f"Backup | gagal | {vError!r}")
         _warn(pDb)
         return False
+    prune()
+    return True
+
+
+def prune() -> None:
+    """Hanya dipanggil setelah cadangan baru berhasil, jadi yang lama tidak hilang ketika pembuatannya sedang bermasalah."""
     dLimit = now_utc() - timedelta(days=nKEEP_DAYS)
     for v in list_backups()[nKEEP_MIN:]:
         if v["At"] < dLimit:
             objectstore.delete_object(path(v["Name"]))
-    return True
 
 
 def _warn(pDb) -> None:

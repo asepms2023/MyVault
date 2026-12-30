@@ -84,7 +84,7 @@ def test_trust_pin_unlock_lockout(fnClient, aMails, vDb):
     assert post(c, "/auth/trust", pin="274913").json()["Data"]["Trusted"] is True
     assert "iPhone" in aMails[-1]["Text"]
     post(c, "/auth/lock")
-    assert c.get("/api/auth/status").json()["Data"] == {"State": "LOCKED", "DisplayName": "Anti"}
+    assert c.get("/api/auth/status").json()["Data"] == {"State": "LOCKED", "DisplayName": "Anti", "Passkey": False}
     assert c.get("/api/account/devices").status_code == 401
     assert post(c, "/auth/unlock", pin="000001").json()["Data"]["AttemptsLeft"] == 4
     assert post(c, "/auth/unlock", pin="274913").status_code == 200

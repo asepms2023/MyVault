@@ -17,7 +17,7 @@ import Empty from './Empty.jsx'
 
 const vICONS = {
   UPLOADED: 'upload', REPLACED: 'upload', DOWNLOADED: 'download', OPENED: 'eye', FOLDER_CREATED: 'folder', RENAMED: 'edit', MOVED: 'move', COPIED: 'copy', TRASHED: 'trash', PURGED: 'trash', RESTORED: 'restore',
-  DEVICE_TRUSTED: 'devices', DEVICE_REVOKED: 'logout', PIN_LOCKED: 'warning', PASSWORD_LOCKED: 'warning', LOGIN: 'user', REGISTERED: 'user', MAIL_ON: 'bell', MAIL_OFF: 'bell',
+  BIO_ON: 'fingerprint', BIO_OFF: 'fingerprint', DEVICE_TRUSTED: 'devices', DEVICE_REVOKED: 'logout', PIN_LOCKED: 'warning', PASSWORD_LOCKED: 'warning', LOGIN: 'user', REGISTERED: 'user', MAIL_ON: 'bell', MAIL_OFF: 'bell',
   WARRANTY_ADDED: 'warranty', WARRANTY_EDITED: 'edit', NOTIFY_SET: 'bell',
   SHARED: 'share', SHARE_ADDED: 'share', SHARE_EXTENDED: 'share', SHARE_ENDED: 'clock', SHARE_SHOWN: 'eye', SHARE_HIDDEN: 'eye-off', SHARE_MARKED: 'shield', SHARE_UNMARKED: 'shield',
 }

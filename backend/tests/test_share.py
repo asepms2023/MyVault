@@ -283,7 +283,7 @@ def test_recipient_colour(aTwo, fnClient):  # noqa: F811
 # KEAMANAN: penerima mencoba SEMUA alamat API. Endpoint baru otomatis ikut diuji.
 # =========================
 aPUBLIC = {"/api/health", "/api/auth/status", "/api/auth/register", "/api/auth/register/verify", "/api/auth/register/resend", "/api/auth/login",
-           "/api/auth/unlock", "/api/auth/lock", "/api/auth/logout", "/api/auth/forgot", "/api/auth/forgot/verify", "/api/auth/forgot/reset",
+           "/api/auth/unlock", "/api/auth/passkey/unlock", "/api/auth/passkey/unlock-options", "/api/auth/lock", "/api/auth/logout", "/api/auth/forgot", "/api/auth/forgot/verify", "/api/auth/forgot/reset",
            "/api/open/{sToken}", "/api/open/{sToken}/{sCode}", "/api/open/{sToken}/ask", "/api/open/{sToken}/downloaded"}
 
 

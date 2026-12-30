@@ -175,10 +175,10 @@ def test_daily_keep_and_warn(aTrust, vDb, aMails, monkeypatch):
     assert len(backup_service.list_backups()) == 1  # sekali sehari
     bOld = objectstore.get_object(f"{backup_service.folder()}{backup_service.list_backups()[0]['Name']}.myv")
     for i in range(5):
-        objectstore.put_object(f"{backup_service.folder()}{(now_utc() - timedelta(days=31 + i)):%Y%m%dT%H%M%SZ}-A-1-0-0-0000000{i}.myv", bOld)
+        objectstore.put_object(f"{backup_service.folder()}{(now_utc() - timedelta(days=4 + i)):%Y%m%dT%H%M%SZ}-A-1-0-0-0000000{i}.myv", bOld)
     vCfg.update_one({}, {"$set": {"DLASTBACKUP": now_utc() - timedelta(days=2), "DBACKUPTRY": now_utc() - timedelta(days=2)}})
     items(a)
-    assert len(backup_service.list_backups()) == 3  # tiga terbaru selalu ada walaupun lewat 30 hari
+    assert len(backup_service.list_backups()) == 3  # tiga terbaru selalu ada walaupun lewat 3 hari
     # gagal: dicoba lagi sejam kemudian, diberitahukan setelah 3 hari, sekali saja
     monkeypatch.setattr(objectstore, "put_object", lambda *p: (_ for _ in ()).throw(OSError("putus")))
     aMails.clear()

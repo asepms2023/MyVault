@@ -64,7 +64,7 @@ def status(vRequest: Request):
     vDevice = device_service.find_trusted(vDb, vRequest.cookies.get(sCOOKIE_DEVICE))
     vUser = vDb[sCOL_USERS].find_one({"IUSERID": vDevice["IUSERID"], "BACTIVE": "Y"}) if vDevice else None
     if vUser and vUser.get("VPINHASH"):
-        return res(1, tr("OK"), {"State": "LOCKED", "DisplayName": vUser["VDISPNAME"]})
+        return res(1, tr("OK"), {"State": "LOCKED", "DisplayName": vUser["VDISPNAME"], "Passkey": bool(vDevice.get("VPKCRED"))})
     return res(1, tr("OK"), {"State": "OUT", "RegistrationOpen": auth_service.is_registration_open(vDb)})
 
 
@@ -112,12 +112,15 @@ def trust(vBody: TrustIn, vRequest: Request, vSession: Session = Depends(get_ses
     return vResp
 
 
+def opened(pUser: dict, pToken: str):
+    vResp = res(1, tr("OK"), {"State": "ACTIVE", "User": public_user(pUser), "Trusted": True})
+    vResp.set_cookie(value=pToken, **session_cookie())
+    return vResp
+
+
 @router.post("/unlock")
 def unlock(vBody: PinIn, vRequest: Request):
-    vUser, sToken = device_service.unlock(get_db(), vRequest.cookies.get(sCOOKIE_DEVICE), vBody.pin)
-    vResp = res(1, tr("OK"), {"State": "ACTIVE", "User": public_user(vUser), "Trusted": True})
-    vResp.set_cookie(value=sToken, **session_cookie())
-    return vResp
+    return opened(*device_service.unlock(get_db(), vRequest.cookies.get(sCOOKIE_DEVICE), vBody.pin))
 
 
 @router.post("/lock")

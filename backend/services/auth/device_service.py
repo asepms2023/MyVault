@@ -132,6 +132,11 @@ def unlock(pDb, pDeviceToken: str | None, pPin: str) -> tuple[dict, str]:
     if not vUser:
         raise AppError(423, "DEVICE_UNKNOWN")
     check_pin(pDb, vUser, vDevice, pPin)
+    return vUser, open_session(pDb, vDevice)
+
+
+def open_session(pDb, vDevice: dict) -> str:
+    """Setelah PIN atau sidik jari benar."""
     dNow = now_utc()
     sJti = new_jti()
     vDone = pDb[sCOL_DEVICES].update_one(
@@ -141,7 +146,7 @@ def unlock(pDb, pDeviceToken: str | None, pPin: str) -> tuple[dict, str]:
     )
     if not vDone.matched_count:  # dicabut tepat saat PIN sedang dicek
         raise AppError(423, "DEVICE_UNKNOWN")
-    return vUser, create_session_token(vUser["IUSERID"], vDevice["IDEVICEID"], sJti)
+    return create_session_token(vDevice["IUSERID"], vDevice["IDEVICEID"], sJti)
 
 
 # =========================
@@ -155,6 +160,7 @@ def list_devices(pDb, pUserId: int, pCurrentId: int) -> list[dict]:
     aOut = [{
         "DeviceId": v["IDEVICEID"], "Name": v["VDEVNM"], "Trusted": v["BTRUSTED"] == "Y",
         "Current": v["IDEVICEID"] == pCurrentId, "LastUsed": v["DLASTUSED"], "Added": v["DCREATED"],
+        "Passkey": v["BTRUSTED"] == "Y" and bool(v.get("VPKCRED")),
     } for v in vCursor]
     return sorted(aOut, key=lambda x: not x["Current"])
 

@@ -47,7 +47,7 @@ export default function DevicesSection() {
           <li key={v.DeviceId}>
             <div className="flex items-center justify-between gap-4">
               <div>
-                <p className="font-semibold">{v.Name}</p>
+                <p className="font-semibold">{v.Name}{v.Passkey && <span className="pill ok ml-2">{t('bioBadge')}</span>}</p>
                 <p className="text-sm text-muted">
                   {t(v.Trusted ? 'trusted' : 'untrusted')}. {v.Current ? t('thisDevice') : t('lastUsed', { t: when(v.LastUsed) })}.
                 </p>

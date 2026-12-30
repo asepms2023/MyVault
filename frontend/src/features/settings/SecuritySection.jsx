@@ -11,6 +11,7 @@ import { useToast } from '../../shared/Toast.jsx'
 import { Button, Field, Notice, TextButton } from '../../shared/ui.jsx'
 import useAction from '../../shared/useAction.js'
 import NewPin from '../auth/NewPin.jsx'
+import BioCard from './BioCard.jsx'
 import Section from './Section.jsx'
 
 function PasswordForm({ onDone, onCancel }) {
@@ -64,10 +65,13 @@ export default function SecuritySection() {
   return (
     <Section sTitle={t('security')}>
       {!sMode && (
+        <>
+        <BioCard />
         <div className="flex flex-col items-start">
           <TextButton onClick={() => setMode('password')}>{t('changePassword')}</TextButton>
           <TextButton onClick={() => setMode('pin')}>{t('changePin')}</TextButton>
         </div>
+        </>
       )}
       {sMode === 'password' && <PasswordForm {...vForm} />}
       {sMode === 'pin' && <PinForm {...vForm} />}

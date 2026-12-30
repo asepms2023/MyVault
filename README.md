@@ -39,7 +39,7 @@ dan pakai nilai yang sama di Vercel.
 
 ## Cadangan database
 
-Dibuat otomatis sekali sehari saat simpanaa dibuka, dikunci dengan `MASTER_KEY`, dan disimpan di B2 selama 30 hari.
+Dibuat otomatis sekali sehari saat simpanaa dibuka, dikunci dengan `MASTER_KEY`, dan disimpan di B2 selama 3 hari (tiga yang terbaru tidak pernah dihapus).
 
 - **simpanaa masih bisa dibuka:** Pengaturan > Penyimpanan > Cadangan database > Pulihkan.
 - **Database hilang atau tidak bisa masuk:**
@@ -104,3 +104,7 @@ Teks layar ada di `frontend/src/i18n/id.js` dan `en.js` (kuncinya harus sama). T
 ## Watermark di link bagikan
 - Untuk file bertanda sensitif (foto dan PDF). Dibuat di browser pemilik (`frontend/src/features/share/stamp.js`), disimpan sebagai file terenkripsi tersendiri (`VSTATUS "MARK"`, `IMARKOF`).
 - Tiap link punya salinannya sendiri. Selama salinan bertanda belum jadi atau sudah usang, penerima tidak melihat file itu; server tidak pernah menggantinya dengan file asli (`services/share/common.py`, `ready_marks`).
+
+## Sidik jari / Face ID / Windows Hello
+- Diaktifkan per perangkat di Pengaturan > Password dan PIN, wajib PIN. Kuncinya ada di baris perangkat, jadi ikut mati saat perangkat dicabut atau password diganti.
+- Terikat ke alamat website: yang diaktifkan di alamat lama tidak berlaku di alamat baru. Pakai pustaka `webauthn` (`pip install -r requirements-dev.txt`).

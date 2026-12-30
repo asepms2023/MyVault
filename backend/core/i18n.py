@@ -30,6 +30,9 @@ vTEXT = {
                  "PIN must be 6 digits, not all the same and not in sequence"),
     "PIN_WRONG": ("PIN salah. Sisa {n} percobaan.", "Wrong PIN. {n} attempt(s) left."),
     "PIN_LOCKED": ("PIN salah 5 kali. Masuk dengan password.", "Wrong PIN 5 times. Sign in with your password."),
+    "BIO_FAILED": ("Sidik jari tidak bisa dipastikan. Pakai PIN.", "Your fingerprint could not be verified. Use your PIN."),
+    "BIO_EXPIRED": ("Permintaan sidik jari sudah lewat waktunya. Coba lagi.", "The fingerprint request has expired. Try again."),
+    "BIO_OFF": ("Sidik jari tidak aktif di perangkat ini. Pakai PIN.", "Fingerprint is off on this device. Use your PIN."),
     "DEVICE_UNKNOWN": ("Perangkat ini belum dipercaya. Masuk dengan password.",
                        "This device is not trusted. Sign in with your password."),
     # Login
