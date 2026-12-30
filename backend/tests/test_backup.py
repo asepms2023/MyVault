@@ -282,3 +282,17 @@ def test_empty_once(aTrust, fnClient, vDb, monkeypatch, capsys):
     upload(a, "asli.pdf")
     answer(monkeypatch, "HAPUS DVMYVLT")
     assert kosongkan.main() == 1 and items(a) == ["asli.pdf"] and "hanya bisa dipakai sekali" in capsys.readouterr().out
+
+
+def test_deleted_link_stays_deleted(aTrust, fnClient, vDb):
+    """Link yang dihapus permanen tidak hidup lagi oleh cadangan yang dibuat sebelum dihapus."""
+    a, _ = aTrust
+    v = upload(a, "cv.pdf")
+    s = make_share(a, [("FILE", v["Id"])])
+    sName = back_up(vDb)
+    iId = a.get("/api/shares").json()["Data"][0]["Id"]
+    bulk(a, "trash", [("SHARE", iId)])
+    bulk(a, "purge", [("SHARE", iId)])
+    assert vDb[sS].count_documents({}) == 0 and preview(a, sName)[0] == 0
+    restore(a, sName)
+    assert vDb[sS].count_documents({}) == 0 and see(fnClient(), s["Token"]).status_code == 404

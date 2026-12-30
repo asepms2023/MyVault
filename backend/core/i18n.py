@@ -98,6 +98,7 @@ vTEXT = {
     "MARK_TYPE": ("Watermark hanya bisa untuk foto dan PDF", "Watermarks only work on photos and PDFs"),
     "MARK_SIZE": ("Hasil watermark terlalu besar (maksimal 25 MB)", "The watermarked copy is too large (25 MB at most)"),
     "MARK_CHANGED": ("File atau tulisannya baru saja diubah. Coba lagi.", "The file or text has just changed. Try again."),
+    "WARRANTY_FIRST": ("Barangnya ada di Sampah. Pulihkan barangnya dulu.", "The item is in Trash. Restore the item first."),
     "SHARE_NONE": ("Centang minimal satu file yang boleh dilihat", "Tick at least one file that can be seen"),
     "SHARE_DELETED": ("Link ini sudah dihapus. Pulihkan dulu dari Sampah.", "This link was deleted. Restore it from Trash first."),
     "SHARE_ENDED": ("Link yang sudah berakhir dibuka lagi dari menu Dibagikan, dengan memilih waktu baru",

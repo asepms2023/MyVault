@@ -133,12 +133,11 @@ def test_expiry_request_approve(aTwo, fnClient, vDb, aMails, monkeypatch):  # no
     post(hrd, f"/open/{s['Token']}/ask")
     assert post(b, f"/shares/{s['Id']}/reject").status_code == 404 and post(a, f"/shares/{s['Id']}/reject").status_code == 200
     assert see(hrd, s["Token"]).json()["Data"]["Ask"] == "NO"
-    # 30 hari kemudian: isi hilang, riwayat tinggal
+    # 30 hari kemudian: semuanya hilang dari database, file asli di Berkas tetap ada
     vDb[sCOL_SHARES].update_one({"ISHAREID": s["Id"]}, {"$set": {"DTRASHED": now_utc() - timedelta(days=31)}})
     housekeeping.run(vDb)
     assert see(hrd, s["Token"]).status_code == 404 and vDb[sCOL_FILES].count_documents({"VSTATUS": "SHARE"}) == 0
-    h = a.get("/api/shares").json()["Data"][0]
-    assert h["Gone"] and h["Company"] == "PT Contoh" and h["Opened"] == 1 and read(a, v["Id"]) == b"isi rahasia"
+    assert a.get("/api/shares").json()["Data"] == [] and vDb[sCOL_SHARES].count_documents({}) == 0 and read(a, v["Id"]) == b"isi rahasia"
 
 
 def test_delete_restore_and_reminders(aTwo, fnClient, vDb, aMails):  # noqa: F811

@@ -7,17 +7,15 @@ from datetime import timedelta
 from pymongo.errors import DuplicateKeyError
 
 from core.background import defer
-from core.database import sCOL_AUDITS, sCOL_CONFIGS, sCOL_FILES, sCOL_USERS
+from core.database import sCOL_CONFIGS, sCOL_FILES, sCOL_USERS
 from core.mailer import send_mail
 from core.mailtext import mail_text
 from core.timeutil import now_utc
 from services.auth.mail_prefs import wants
-from services.notice.notice_service import notify, purge_old
+from services.notice.notice_service import notify
 from services.share import reminders, share_service
 from services.vault import storage_service, trash_service
 from services.vault.file_service import remove_objects
-
-nACTIVITY_DAYS = 90
 
 
 def maybe_run(pDb) -> None:
@@ -43,8 +41,6 @@ def run(pDb) -> None:
     reminders.run(pDb)
     vStale = {"VSTATUS": {"$in": ["PENDING", "MARKING"]}, "DCREATED": {"$lt": now_utc() - timedelta(hours=24)}}
     remove_objects(pDb, list(pDb[sCOL_FILES].find(vStale)))
-    pDb[sCOL_AUDITS].delete_many({"DLOGDT": {"$lt": now_utc() - timedelta(days=nACTIVITY_DAYS)}})
-    purge_old(pDb)
     _storage_alert(pDb)
 
 

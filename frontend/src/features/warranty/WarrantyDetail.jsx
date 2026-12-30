@@ -52,9 +52,10 @@ export default function WarrantyDetail() {
     await load()
   })
   const setType = (pFile, pType) => run(async () => setItem(await apiPut(`/warranties/${v.Id}/files/${pFile.Id}`, { docType: pType })))
-  const removeFile = async (pFile) => {
-    if (await ask({ sTitle: t('fileRemoveAsk', { name: pFile.Name }), sBody: t('fileRemoveText'), sOk: t('purge'), bDanger: true })) run(async () => setItem(await apiPost(`/warranties/${v.Id}/files/${pFile.Id}/remove`)))
-  }
+  const removeFile = (pFile) => run(async () => {
+    setItem(await apiPost(`/warranties/${v.Id}/files/${pFile.Id}/remove`))
+    toast.success(t('trashed', { name: pFile.Name }), { sLabel: t('undo'), onPick: () => run(async () => (await apiPost('/vault/trash/restore', { kind: 'FILE', id: pFile.Id }), await load())) })
+  })
   const trash = () => run(async () => {
     await apiPost('/vault/trash', { kind: 'WARRANTY', id: v.Id })
     toast.success(t('trashed', { name: v.Name }))
@@ -100,7 +101,7 @@ export default function WarrantyDetail() {
                         fnButton={(vProps) => <IconButton sIcon="more" sLabel={`${t('options')}: ${f.Name}`} disabled={bBusy} {...vProps} />}
                         aItems={[
                           ...aDOC_TYPES.map((sNew) => ({ sLabel: t(`doc${sNew}`), bChecked: sNew === s, onPick: () => sNew !== s && setType(f, sNew) })),
-                          { sIcon: 'trash', sLabel: t('purge'), bDanger: true, onPick: () => removeFile(f) },
+                          { sIcon: 'trash', sLabel: t('toTrash'), bDanger: true, onPick: () => removeFile(f) },
                         ]}
                       />
                     </li>

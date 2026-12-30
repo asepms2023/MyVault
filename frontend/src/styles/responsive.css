@@ -54,7 +54,7 @@
   .pager-foot { @apply px-3.5; }
   .pager-foot .icon-btn { @apply h-10 w-10; }
 
-  .activity-item { @apply grid-cols-[auto_minmax(0,1fr)_auto] gap-x-1 gap-y-0.5 py-3 px-3.5; }
+  .activity-row { @apply grid-cols-[auto_minmax(0,1fr)_auto] gap-x-1 gap-y-0.5 py-3 pr-3.5 pl-3; }
   .activity-name { @apply col-span-3 row-start-1; }
   .activity-name:empty { @apply hidden; }
   .activity-who { @apply col-start-1 text-[0.8125rem] text-muted; }
@@ -73,7 +73,8 @@
 
   /* Kotak centang baru muncul setelah "Pilih" ditekan di menu titik tiga */
   .item:not(.picking) .item-check { @apply hidden; }
-  .trash-item:not(.picking) .item-check { @apply flex; } /* Sampah tidak punya menu titik tiga */
+  .trash-item:not(.picking) .item-check,
+  .activity-item:not(.picking) .item-check { @apply flex; } /* Sampah dan Aktivitas tidak punya menu titik tiga */
 
   /* Bar tindakan di atas menu bawah */
   .action-bar { @apply right-2 bottom-[calc(72px_+_env(safe-area-inset-bottom))] left-2 flex-wrap gap-y-1 gap-x-2; }

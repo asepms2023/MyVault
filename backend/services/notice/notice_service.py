@@ -13,8 +13,8 @@ from core.sequence import next_seq
 from core.settings import get_settings
 from core.timeutil import now_utc
 from services.auth.mail_prefs import ways
+from services.vault import log_trash
 
-nKEEP_DAYS = 30
 # Jenis notifikasi -> baris di matrix Pengaturan. Yang tidak ada di sini selalu ditulis.
 vPREF = {"SHARE_FIRST": "SHAREOPEN", "SHARE_DOWNLOADED": "SHAREOPEN", "SHARE_ASKED": "SHAREREQ", "SHARE_ENDING": "SHAREEND",
          "SHARE_ENDED": "SHAREEND", "DEVICE": "DEVICE", "STORAGE": "STORAGE", "BACKUP_FAILED": "BACKUP", "PARTNER_TRASHED": "PARTNER"}
@@ -44,7 +44,7 @@ def _write(pDb, pUserId, pKind, pName, pRefId, pMerge, pItem, pBy) -> None:
             return
     dNow = now_utc()
     if pMerge:
-        vRule = {"IUSERID": pUserId, "VKIND": pKind, "IREFID": pRefId, "VBY": pBy, "VITEM": pItem, "BREAD": "N",
+        vRule = {"IUSERID": pUserId, "VKIND": pKind, "IREFID": pRefId, "VBY": pBy, "VITEM": pItem, "BREAD": "N", **log_trash.vLIVE,
                  "DCREATED": {"$gt": dNow - timedelta(minutes=pMerge)}}
         vChange = {"$inc": {"NCOUNT": 1}, "$set": {"VNAME": pName, "DCREATED": dNow}}
         if pDb[sCOL_NOTICES].update_one(vRule, vChange).matched_count:
@@ -65,7 +65,7 @@ def _tab(pTab: str) -> dict:
 
 
 def list_notices(pDb, pUserId: int, pTab: str = "all", pPage: int = 1, pSize: int = 20) -> dict:
-    vMine = {"IUSERID": pUserId}
+    vMine = {"IUSERID": pUserId, **log_trash.vLIVE}
     vRule = {**vMine, **_tab(pTab)}
     vCol = pDb[sCOL_NOTICES]
     nAll, nNew = vCol.count_documents(vMine), unread(pDb, pUserId)
@@ -84,7 +84,7 @@ def list_notices(pDb, pUserId: int, pTab: str = "all", pPage: int = 1, pSize: in
 
 
 def unread(pDb, pUserId: int) -> int:
-    return pDb[sCOL_NOTICES].count_documents({"IUSERID": pUserId, "BREAD": "N"})
+    return pDb[sCOL_NOTICES].count_documents({"IUSERID": pUserId, "BREAD": "N", **log_trash.vLIVE})
 
 
 def mark(pDb, pUserId: int, pIds: list[int] | None, pRead: bool) -> None:
@@ -93,14 +93,10 @@ def mark(pDb, pUserId: int, pIds: list[int] | None, pRead: bool) -> None:
     pDb[sCOL_NOTICES].update_many(vRule, {"$set": {"BREAD": "Y" if pRead else "N"}})
 
 
-def remove(pDb, pUserId: int, pIds: list[int], pOld: bool, pTab: str = "", pUpTo: int = 0) -> int:
-    """pOld: semua dari bulan-bulan sebelum bulan ini. pTab: seluruh isi tab sampai nomor pUpTo. Selain itu: yang ada di pIds."""
+def remove(pDb, pUserId: int, pIds: list[int], pOld: bool, pTab: str = "", pUpTo: int = 0) -> dict:
+    """Masuk Sampah. pOld: semua dari bulan-bulan sebelum bulan ini. pTab: seluruh isi tab sampai nomor pUpTo. Selain itu: yang ada di pIds."""
     if pOld:
         vRule = {"DCREATED": {"$lt": _month_start()}}
     else:
         vRule = {**_tab(pTab), "INOTICEID": {"$lte": pUpTo}} if pTab else {"INOTICEID": {"$in": pIds}}
-    return pDb[sCOL_NOTICES].delete_many({"IUSERID": pUserId, **vRule}).deleted_count
-
-
-def purge_old(pDb) -> None:
-    pDb[sCOL_NOTICES].delete_many({"DCREATED": {"$lt": now_utc() - timedelta(days=nKEEP_DAYS)}})
+    return log_trash.trash(pDb, pUserId, "NOTICE", vRule)

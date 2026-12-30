@@ -160,8 +160,8 @@
 .in-activity .list-head,
 .in-history .list-head { @apply pr-4; }
 .in-activity .cols,
-.activity-item { @apply [--cols:170px_150px_minmax(0,0.8fr)_minmax(0,1fr)]; }
-.activity-item { @apply grid min-h-13 grid-cols-[var(--cols)] gap-3 py-2 px-4; }
+.activity-row { @apply [--cols:170px_150px_minmax(0,0.8fr)_minmax(0,1fr)]; }
+.activity-row { @apply grid min-h-13 min-w-0 flex-1 grid-cols-[var(--cols)] items-center gap-3 py-2 px-4; }
 .activity-who,
 .activity-what { @apply flex min-w-0 items-center gap-2.5; }
 .activity-name { @apply min-w-0 wrap-anywhere; }

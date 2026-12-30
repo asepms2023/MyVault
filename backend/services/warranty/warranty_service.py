@@ -13,12 +13,11 @@ from core.timeutil import now_utc
 from services.auth.mail_prefs import ways
 from services.notice.notice_service import notify_others
 from services.vault.common import get_warranty, new_link, show_file, user_names, visible
-from services.vault.file_service import remove_objects
+from services.vault.file_service import nMAX_WARRANTY, remove_objects
 from services.warranty import rules
 
 nTRASH_DAYS = 30
 nMAX_COVERS = 6
-_vOPEN = {"VSTATUS": {"$in": ["WARRANTY", "PENDING"]}}
 
 
 def _text(pText: str, pMax: int) -> str:
@@ -129,7 +128,7 @@ def update(pDb, pUser: dict, pId: int, pBody: dict) -> dict:
     aEnds = {f"{v['VCOVERID']}:{v['VEND']}" for v in vSet["ACOVERS"]}
     aSent = [s for s in vOld["ASENT"] if s.rsplit(":", 2)[0] in aEnds]  # catatan kirim untuk tanggal lama dibuang
     pDb[sCOL_WARRANTIES].update_one({"IWARRANTYID": pId}, {"$set": {**vSet, "ASENT": aSent, "DUPDATED": now_utc()}})
-    pDb[sCOL_FILES].update_many({"IWARRANTYID": pId, **_vOPEN}, {"$set": {"BSHARED": vSet["BSHARED"]}})
+    pDb[sCOL_FILES].update_many({"IWARRANTYID": pId}, {"$set": {"BSHARED": vSet["BSHARED"]}})
     sShared = "Y" if "Y" in (vOld["BSHARED"], vSet["BSHARED"]) else "N"
     write_audit(pDb, pUser["IUSERID"], "WARRANTY_EDITED", "WARRANTY", pId, {"Name": vSet["VNAME"]}, sShared)
     return get_one(pDb, pUser, pId)
@@ -148,10 +147,24 @@ def remove_file(pDb, pUser: dict, pId: int, pFileId: int) -> dict:
     vFile = pDb[sCOL_FILES].find_one({"IFILEID": pFileId, "IWARRANTYID": pId, "VSTATUS": "WARRANTY"})
     if not vFile:
         raise AppError(404, "NOT_FOUND")
-    if not remove_objects(pDb, [vFile]):
-        raise AppError(503, "STORAGE_DOWN")
-    write_audit(pDb, pUser["IUSERID"], "PURGED", "WARRANTY", pId, {"Name": vFile["VFILENM"]}, vItem["BSHARED"])
+    pDb[sCOL_FILES].update_one({"IFILEID": pFileId}, {"$set": {
+        "VSTATUS": "TRASH", "VTRASHKEY": f"FILE:{pFileId}", "DTRASHED": now_utc(), "ITRASHBY": pUser["IUSERID"]}})
+    write_audit(pDb, pUser["IUSERID"], "TRASHED", "FILE", pFileId, {"Name": vFile["VFILENM"]}, vItem["BSHARED"])
+    if vItem["BSHARED"] == "Y":
+        notify_others(pDb, pUser["IUSERID"], "PARTNER_TRASHED", vFile["VFILENM"])
     return get_one(pDb, pUser, pId)
+
+
+def restore_file(pDb, pUserId: int, pFile: dict) -> None:
+    """Kembali ke barangnya. Barangnya sendiri di Sampah: pulihkan barangnya dulu."""
+    vItem = pDb[sCOL_WARRANTIES].find_one({"IWARRANTYID": pFile["IWARRANTYID"], "VSTATUS": "ACTIVE"})
+    if not vItem:
+        raise AppError(422, "WARRANTY_FIRST")
+    if pDb[sCOL_FILES].count_documents({"IWARRANTYID": vItem["IWARRANTYID"], "VSTATUS": {"$in": ["WARRANTY", "PENDING"]}}) >= nMAX_WARRANTY:
+        raise AppError(422, "WARRANTY_FILES", n=nMAX_WARRANTY)
+    pDb[sCOL_FILES].update_one({"IFILEID": pFile["IFILEID"], "VSTATUS": "TRASH"}, {
+        "$set": {"VSTATUS": "WARRANTY", "VTRASHKEY": None, "DTRASHED": None}, "$unset": {"ITRASHBY": ""}})
+    write_audit(pDb, pUserId, "RESTORED", "FILE", pFile["IFILEID"], {"Name": pFile["VFILENM"]}, vItem["BSHARED"])
 
 
 # =========================

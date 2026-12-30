@@ -7,7 +7,7 @@ from datetime import timedelta
 
 from core import cipher
 from core.audit import write_audit
-from core.database import sCOL_FILES, sCOL_FOLDERS, sCOL_SHARES
+from core.database import sCOL_CONFIGS, sCOL_FILES, sCOL_FOLDERS, sCOL_SHARES
 from core.errors import AppError
 from core.mailer import try_send
 from core.mailtext import mail_text
@@ -128,7 +128,7 @@ def _state(pShare: dict) -> str:
 def show(pShare: dict) -> dict:
     return {
         "Id": pShare["ISHAREID"], "Title": pShare["VTITLE"], "Type": pShare["VTYPE"], "Company": pShare["VCOMPANY"],
-        "Name": pShare["VNAME"], "State": _state(pShare), "Gone": pShare["VSTATUS"] == "GONE", "Expires": pShare["DEXPIRES"],
+        "Name": pShare["VNAME"], "State": _state(pShare), "Expires": pShare["DEXPIRES"],
         "Created": pShare["DCREATED"], "Opened": pShare["NOPENED"], "FirstOpen": pShare["DFIRSTOPEN"], "LastOpen": pShare["DLASTOPEN"],
         "Request": {"At": pShare["DREQUESTED"], "Email": pShare["VREQEMAIL"]} if pShare["VREQSTAT"] == "PENDING" else None,
     }
@@ -143,7 +143,7 @@ def list_shares(pDb, pUserId: int) -> list[dict]:
         nAll, nShown = vCount.get(v["ISHAREID"], (0, 0))
         vCount[v["ISHAREID"]] = (nAll + 1, nShown + (v["BALLOW"] == "Y" and v["IFILEID"] not in aGone))
     aOut = []
-    for v in pDb[sCOL_SHARES].find({"IUSERID": pUserId}).sort("ISHAREID", -1):
+    for v in pDb[sCOL_SHARES].find({"IUSERID": pUserId, "VSTATUS": {"$ne": "GONE"}}).sort("ISHAREID", -1):
         nAll, nShown = vCount.get(v["ISHAREID"], (0, 0))
         aOut.append({**show(v), "Count": nAll, "Shown": nShown, "Token": share_token(v) if v["VSTATUS"] == "ACTIVE" else None})
     return aOut
@@ -292,13 +292,13 @@ def restore(pDb, pUserId: int, pId: int) -> None:
 
 
 def _purge(pDb, pShare: dict) -> bool:
-    """Isi dihapus, riwayat (tujuan, tanggal, jumlah dibuka) disimpan. Token dibuang, jadi link tidak mungkin hidup lagi."""
-    aFiles = share_files(pDb, pShare["ISHAREID"])
+    """Semua tentang link ini dihapus. Yang disimpan hanya nomornya, supaya memulihkan cadangan tidak menghidupkannya lagi."""
+    iId, aFiles = pShare["ISHAREID"], share_files(pDb, pShare["ISHAREID"])
     if remove_objects(pDb, aFiles) < len(aFiles):
         return False
-    pDb[sCOL_SHARES].update_one({"ISHAREID": pShare["ISHAREID"]}, {
-        "$set": {"VSTATUS": "GONE", "VREQSTAT": None, "VREQEMAIL": None}, "$unset": {"VTOKENHASH": "", "VTOKENENC": ""}})
-    access_log.forget(pDb, pShare["ISHAREID"])
+    pDb[sCOL_CONFIGS].update_one({"ICONFIGID": 0}, {"$push": {"AGONESHARES": {"$each": [iId], "$slice": -5000}}})
+    pDb[sCOL_SHARES].delete_one({"ISHAREID": iId})
+    access_log.forget(pDb, iId)
     return True
 
 
@@ -311,5 +311,7 @@ def purge(pDb, pUserId: int, pId: int) -> None:
 
 def purge_expired(pDb) -> None:
     settle_expired(pDb)
-    for v in list(pDb[sCOL_SHARES].find({"VSTATUS": "TRASH", "DTRASHED": {"$lt": now_utc() - timedelta(days=nTRASH_DAYS)}})):
+    # GONE = sisa riwayat dari versi lama, yang sebenarnya sudah dihapus permanen oleh pemiliknya
+    vRule = {"$or": [{"VSTATUS": "GONE"}, {"VSTATUS": "TRASH", "DTRASHED": {"$lt": now_utc() - timedelta(days=nTRASH_DAYS)}}]}
+    for v in list(pDb[sCOL_SHARES].find(vRule)):
         _purge(pDb, v)

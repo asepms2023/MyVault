@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { apiFetch } from '../../shared/api.service.js'
 import { useConfirm } from '../../shared/Confirm.jsx'
+import { formatDate } from '../../shared/format.js'
 import Icon from '../../shared/Icon.jsx'
 import { usePrefs } from '../../shared/PrefsContext.jsx'
 import ColHead from '../../shared/table/ColHead.jsx'
@@ -22,8 +23,17 @@ import TrashRow from './TrashRow.jsx'
 import useSelection, { toRefs } from './useSelection.js'
 import useShortcuts from './useShortcuts.js'
 
+const vFROM = { SHARE: 'shares', WARRANTY: 'warranties', NOTICE: 'notices', ACTIVITY: 'activity' }
+
+// Notifikasi dan aktivitas: sekali hapus menjadi satu baris, dengan jumlah dan rentang tanggalnya
+function logName(v, t, pLang) {
+  if (v.Type !== 'NOTICE' && v.Type !== 'ACTIVITY') return v.Name
+  const [sFrom, sTo] = [formatDate(v.From, pLang), formatDate(v.To, pLang)]
+  return `${t(v.Type === 'NOTICE' ? 'nNoticesOf' : 'nActivitiesOf', { n: v.Count })}, ${sFrom === sTo ? sTo : `${sFrom} – ${sTo}`}`
+}
+
 export default function TrashPage() {
-  const { t } = usePrefs()
+  const { t, sLang } = usePrefs()
   const toast = useToast()
   const ask = useConfirm()
   const { bBusy, sError, run, runLoad } = useAction()
@@ -31,12 +41,12 @@ export default function TrashPage() {
   useErrorToast(sError)
 
   // Tanggal di halaman ini = tanggal dihapus. Server sudah mengurutkan dari yang terbaru.
-  const load = useCallback(async () => setItems((await apiFetch('/vault/trash')).map((v) => ({ ...v, Updated: v.Trashed }))), [])
+  const load = useCallback(async () => setItems((await apiFetch('/vault/trash')).map((v) => ({ ...v, Name: logName(v, t, sLang), Updated: v.Trashed }))), [t, sLang])
   useEffect(() => {
     runLoad(load)
   }, [load, runLoad])
 
-  const from = useCallback(({ vItem: v }) => (v.Type === 'SHARE' ? t('shares') : v.Type === 'WARRANTY' ? t('warranties') : [t(v.Shared ? 'titleShared' : 'titleMine'), v.Where].filter(Boolean).join(' / ')), [t])
+  const from = useCallback(({ vItem: v }) => (vFROM[v.Type] ? t(vFROM[v.Type]) : v.Warranty !== undefined ? [t('warranties'), v.Warranty].filter(Boolean).join(' / ') : [t(v.Shared ? 'titleShared' : 'titleMine'), v.Where].filter(Boolean).join(' / ')), [t])
   const aRows = useMemo(() => (aItems ?? []).map((v) => toRows(v.Type === 'FILE' ? [] : [v], v.Type === 'FILE' ? [v] : [])[0]), [aItems])
   const aCols = useMemo(() => [
     colName(t),
@@ -56,6 +66,7 @@ export default function TrashPage() {
       if (v.Errors.length) toast.error(v.Errors.join('. '))
       if (v.Done) toast.success(t(pAction === 'restore' ? 'restoredMany' : 'purgedMany', { n: v.Done }))
       clear()
+      if (pRows.some((r) => r.vItem.Type === 'NOTICE')) window.dispatchEvent(new Event('notices-changed'))
     } finally {
       await load()
     }

@@ -3,8 +3,8 @@
 // =========================
 import { useCallback, useMemo, useRef, useState } from 'react'
 
-// Link Bagikan dan garansi di Sampah ditampilkan seperti folder, tetapi jenisnya tetap SHARE atau WARRANTY
-const kindOf = (pItem, pFolder) => (['SHARE', 'WARRANTY'].includes(pItem.Type) ? pItem.Type : pFolder ? 'FOLDER' : 'FILE')
+// Link Bagikan, garansi, notifikasi, dan aktivitas di Sampah ditampilkan seperti folder, tetapi jenisnya tetap memakai Type
+const kindOf = (pItem, pFolder) => (['SHARE', 'WARRANTY', 'NOTICE', 'ACTIVITY'].includes(pItem.Type) ? pItem.Type : pFolder ? 'FOLDER' : 'FILE')
 export const keyOf = (pItem, pFolder) => `${kindOf(pItem, pFolder)}:${pItem.Id}`
 
 // aRows: { sKey, vItem, bFolder } sesuai urutan tampilan, dipakai untuk memilih rentang

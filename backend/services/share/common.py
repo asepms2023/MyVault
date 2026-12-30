@@ -4,7 +4,7 @@
 #   Berkas Saya, pencarian, atau Sampah, tetapi tetap dihitung oleh remove_objects (objek B2 dipakai bersama aslinya).
 # - ISRCID = file asli di Berkas. File asli masuk Sampah atau hilang: penerima langsung tidak bisa membukanya. Dipulihkan: kembali.
 #   File asli diganti isinya: link ikut memperlihatkan versi baru (follow_new).
-# - ACTIVE = bisa dibuka. TRASH = berakhir (EXPIRED) atau dihapus pemilik (DELETED), 30 hari. GONE = tinggal riwayat.
+# - ACTIVE = bisa dibuka. TRASH = berakhir (EXPIRED) atau dihapus pemilik (DELETED), 30 hari. Dihapus permanen = datanya tidak ada lagi.
 # =========================
 import base64
 from datetime import datetime, timedelta

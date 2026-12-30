@@ -130,9 +130,11 @@ def _plan_warranties(pDb, pUserId: int, pSnap: dict, pPlan: dict) -> None:
 
 
 def _plan_shares(pDb, pUserId: int, pSnap: dict, pPlan: dict) -> None:
-    """Hanya link yang datanya benar-benar tidak ada. Aplikasi tidak pernah menghapus data link, jadi ini akibat kerusakan."""
+    """Hanya link yang datanya benar-benar tidak ada. Yang dihapus permanen oleh pemiliknya (AGONESHARES) tidak pernah dihidupkan lagi."""
     aHave = set(pDb[sCOL_SHARES].distinct("ISHAREID"))
+    aPurged = set((pDb[sCOL_CONFIGS].find_one({"ICONFIGID": 0}) or {}).get("AGONESHARES", []))
     aGone = [v for v in pSnap["Tables"][sCOL_SHARES] if v["IUSERID"] == pUserId and v["ISHAREID"] not in aHave]
+    aGone = [v for v in aGone if v["ISHAREID"] not in aPurged and v["VSTATUS"] != "GONE"]
     if not aGone:
         return
     aIds, aFiles = {v["ISHAREID"] for v in aGone}, set(pDb[sCOL_FILES].distinct("IFILEID"))

@@ -49,4 +49,4 @@ def mark(vBody: MarkIn, vSession: Session = Depends(get_session)):
 
 @router.post("/remove")
 def remove(vBody: RemoveIn, vSession: Session = Depends(get_session)):
-    return res(1, tr("OK"), {"Done": notice_service.remove(get_db(), vSession.iUserId, vBody.ids, vBody.old, vBody.tab, vBody.upTo)})
+    return res(1, tr("OK"), notice_service.remove(get_db(), vSession.iUserId, vBody.ids, vBody.old, vBody.tab, vBody.upTo))

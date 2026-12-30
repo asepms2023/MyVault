@@ -1,5 +1,5 @@
 // =========================
-// DIBAGIKAN: permintaan perpanjangan, link aktif, yang berakhir, dan riwayat
+// DIBAGIKAN: permintaan perpanjangan, link aktif, dan yang berakhir
 // =========================
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -23,7 +23,7 @@ import Empty from '../vault/Empty.jsx'
 import RequestCard from './RequestCard.jsx'
 import { daysLeft, shareLink } from './shareText.js'
 
-const aTABS = [['live', 'tabLive', 'noneLive'], ['ended', 'tabEnded', 'noneEnded'], ['gone', 'tabGone', 'noneGone']]
+const aTABS = [['live', 'tabLive', 'noneLive'], ['ended', 'tabEnded', 'noneEnded']]
 
 export function LeftPill({ vShare }) {
   const { t } = usePrefs()
@@ -49,9 +49,9 @@ function ShareRow({ vShare: v }) {
           <span className="item-sub">
             <span className="phone-block">{sFor}</span>
             <span className="phone-block">{v.Opened ? t('openedTimes', { n: v.Opened, d: formatDate(v.LastOpen, sLang, true) }) : sOpened}</span>
-            <span className="laptop-inline">{v.Gone ? t('madeOn', { d: formatDate(v.Created, sLang) }) : t('nVisible', { n: v.Shown, m: v.Count })}</span>
+            <span className="laptop-inline">{t('nVisible', { n: v.Shown, m: v.Count })}</span>
           </span>
-          {!v.Gone && <span className="phone-block mt-1"><LeftPill vShare={v} /></span>}
+          <span className="phone-block mt-1"><LeftPill vShare={v} /></span>
         </span>
       </span>
       <span className="cell truncate">{sFor}</span>
@@ -62,7 +62,7 @@ function ShareRow({ vShare: v }) {
   )
   return (
     <li className="item share-item">
-      {v.Gone ? <div className="item-link">{vBody}</div> : <Link to={`/shares/${v.Id}`} className="item-link">{vBody}</Link>}
+      <Link to={`/shares/${v.Id}`} className="item-link">{vBody}</Link>
       {v.Token ? <IconButton sIcon="copy" sLabel={`${t('copyLink')}: ${v.Title}`} onClick={async () => (await copyText(shareLink(v.Token, vUser)), toast.success(t('linkCopied')))} /> : <span className="w-11" />}
     </li>
   )
@@ -72,7 +72,8 @@ export default function SharesPage() {
   const { t } = usePrefs()
   const { sError, runLoad } = useAction()
   const [aShares, setShares] = useState(null)
-  const [sTab, setTab] = useSticky('dibagikan:tab', 'live')
+  const [sSaved, setTab] = useSticky('dibagikan:tab', 'live')
+  const sTab = sSaved === 'ended' ? 'ended' : 'live'
   useMenuPlace('/shares')
   const load = useCallback(async () => setShares(await apiFetch('/shares')), [])
   useEffect(() => {
@@ -81,8 +82,7 @@ export default function SharesPage() {
 
   const vTabs = useMemo(() => ({
     live: (aShares ?? []).filter((v) => v.State === 'ACTIVE'),
-    ended: (aShares ?? []).filter((v) => v.State !== 'ACTIVE' && !v.Gone),
-    gone: (aShares ?? []).filter((v) => v.Gone),
+    ended: (aShares ?? []).filter((v) => v.State !== 'ACTIVE'),
   }), [aShares])
   const aCols = useMemo(() => [
     { sKey: 'title', sLabel: t('colItem'), sKind: 'text', get: (v) => v.Title },
@@ -106,7 +106,7 @@ export default function SharesPage() {
           <div className="seg tabs">
             {aTABS.map(([sKey, sLabel]) => <button key={sKey} type="button" aria-pressed={sTab === sKey} onClick={() => setTab(sKey)}>{t(sLabel)} <span className="tabular-nums">{vTabs[sKey].length}</span></button>)}
           </div>
-          {sTab === 'gone' && <p className="mt-3 text-sm text-muted">{t('goneHint')}</p>}
+          {sTab === 'ended' && <p className="mt-3 text-sm text-muted">{t('endedHint')}</p>}
           {!vTabs[sTab].length ? <p className="card none mt-4">{t(aTABS.find(([s]) => s === sTab)[2])}</p> : (
             <>
               <TableTools vTable={vTable} sHint={t('searchShares')} />

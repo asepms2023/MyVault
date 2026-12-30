@@ -15,7 +15,7 @@ from core.response import res
 from core.settings import get_settings
 from services.backup import backup_service
 from services.vault import (
-    activity_service, browse_service, bulk_service, file_service, housekeeping, item_service, name_service,
+    log_trash, activity_service, browse_service, bulk_service, file_service, housekeeping, item_service, name_service,
     storage_service, trash_service,
 )
 from services.warranty import remind
@@ -79,7 +79,7 @@ class BulkIn(BaseModel):
 
 
 class TrashItemIn(BaseModel):
-    kind: Literal["FILE", "FOLDER", "SHARE", "WARRANTY"]
+    kind: Literal["FILE", "FOLDER", "SHARE", "WARRANTY", "NOTICE", "ACTIVITY"]
     id: int
 
 
@@ -250,6 +250,15 @@ def activity(cursor: int | None = None, oldest: bool = False, q: str = "", who: 
              every: bool = False, vSession: Session = Depends(get_session)):
     return res(1, tr("OK"), activity_service.list_activity(get_db(), vSession.iUserId, cursor, oldest, q[:100], who, kind,
                                                            *_range(since, until), every))
+
+
+class ActivityTrashIn(BaseModel):
+    ids: list[int] = Field(min_length=1, max_length=3000)
+
+
+@router.post("/activity/trash")
+def activity_trash(vBody: ActivityTrashIn, vSession: Session = Depends(get_session)):
+    return res(1, tr("OK"), log_trash.trash(get_db(), vSession.iUserId, "ACTIVITY", {"IAUDITID": {"$in": vBody.ids}}))
 
 
 @router.get("/storage")

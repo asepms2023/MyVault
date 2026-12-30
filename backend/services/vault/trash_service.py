@@ -1,17 +1,18 @@
 # =========================
-# SAMPAH (30 hari)
+# SAMPAH (30 hari): SATU-SATUNYA jalan menghapus data. Keluar dari Sampah = hilang dari database dan B2.
 # File yang masuk Sampah langsung hilang dari semua link bagikan (share/common.py), dan kembali bila dipulihkan.
 # Satu kali hapus = satu VTRASHKEY. Folder dan seluruh isinya memakai kunci yang sama, sehingga pulih bersama.
 # =========================
 from datetime import timedelta
 
 from core.audit import write_audit
-from core.database import sCOL_FILES, sCOL_FOLDERS
+from core.database import sCOL_FILES, sCOL_FOLDERS, sCOL_WARRANTIES
 from core.errors import AppError
 from core.timeutil import now_utc
 from services.notice.notice_service import notify_others
 from services.share import share_service
 from services.share.common import copies_of, deleted_ids
+from services.vault import log_trash
 from services.vault.common import add_where, descendants, get_file, get_folder, show_file, show_folder, user_names, visible
 from services.vault.file_service import remove_objects
 from services.vault.name_service import free_name
@@ -26,6 +27,10 @@ def _key(pKind: str, pId: int) -> str:
 
 def trash(pDb, pUserId: int, pKind: str, pId: int) -> list[int]:
     """Hasilnya link aktif yang ikut kehilangan file ini."""
+    if pKind in log_trash.vLOGS:
+        if not log_trash.trash(pDb, pUserId, pKind, {log_trash.vLOGS[pKind][1]: pId})["Done"]:
+            raise AppError(404, "NOT_FOUND")
+        return []
     if pKind in ("SHARE", "WARRANTY"):
         (share_service if pKind == "SHARE" else warranty_service).trash(pDb, pUserId, pId)
         return []
@@ -71,16 +76,32 @@ def list_trash(pDb, pUserId: int) -> list[dict]:
             aOut.append({**fnShow(v, vNames), **vMore, "Type": sKind, "Trashed": v["DTRASHED"], "By": vNames.get(v["ITRASHBY"], ""),
                          "DaysLeft": max(nLeft, 0)})
     add_where(pDb, aOut)
+    _add_warranty(pDb, aOut)
+    aOut += log_trash.list_trash(pDb, pUserId, nTRASH_DAYS, vNames)
     aOut += share_service.list_trash(pDb, pUserId) + warranty_service.list_trash(pDb, pUserId)
     return sorted(aOut, key=lambda x: x["Trashed"], reverse=True)
 
 
+def _add_warranty(pDb, pItems: list[dict]) -> None:
+    """File yang dihapus dari sebuah garansi: tulis nama barangnya sebagai asal."""
+    vOf = {v["IFILEID"]: v["IWARRANTYID"] for v in pDb[sCOL_FILES].find(
+        {"IFILEID": {"$in": [v["Id"] for v in pItems if v["Type"] == "FILE"]}, "IWARRANTYID": {"$ne": None}}, {"IFILEID": 1, "IWARRANTYID": 1})}
+    vNames = {v["IWARRANTYID"]: v["VNAME"] for v in pDb[sCOL_WARRANTIES].find({"IWARRANTYID": {"$in": list(vOf.values())}})}
+    for v in pItems:
+        if v["Type"] == "FILE" and v["Id"] in vOf:
+            v["Warranty"] = vNames.get(vOf[v["Id"]], "")
+
+
 def restore(pDb, pUserId: int, pKind: str, pId: int) -> None:
+    if pKind in log_trash.vLOGS:
+        return log_trash.restore(pDb, pUserId, pKind, pId)
     if pKind == "SHARE":
         return share_service.restore(pDb, pUserId, pId)
     if pKind == "WARRANTY":
         return warranty_service.restore(pDb, pUserId, pId)
     vItem = _top(pDb, pUserId, pKind, pId)
+    if vItem.get("IWARRANTYID"):
+        return warranty_service.restore_file(pDb, pUserId, vItem)
     sParent, sCol, sId = ("IFOLDERID", sCOL_FILES, "IFILEID") if pKind == "FILE" else ("IPARENTID", sCOL_FOLDERS, "IFOLDERID")
     vParent = pDb[sCOL_FOLDERS].find_one({"IFOLDERID": vItem[sParent], "VSTATUS": "ACTIVE"}) if vItem[sParent] else None
     # Folder asal sudah tidak ada atau pindah ruang: kembali ke halaman utama ruangnya
@@ -113,6 +134,8 @@ def _purge_key(pDb, pKey: str) -> bool:
 
 
 def purge(pDb, pUserId: int, pKind: str, pId: int) -> None:
+    if pKind in log_trash.vLOGS:
+        return log_trash.purge(pDb, pUserId, pKind, pId)
     if pKind == "SHARE":
         return share_service.purge(pDb, pUserId, pId)
     if pKind == "WARRANTY":
@@ -125,6 +148,7 @@ def purge(pDb, pUserId: int, pKind: str, pId: int) -> None:
 
 def purge_expired(pDb) -> int:
     dBefore = now_utc() - timedelta(days=nTRASH_DAYS)
+    log_trash.purge_expired(pDb, dBefore)
     vRule = {"VSTATUS": "TRASH", "DTRASHED": {"$lt": dBefore}}
     aKeys = set(pDb[sCOL_FILES].distinct("VTRASHKEY", vRule)) | set(pDb[sCOL_FOLDERS].distinct("VTRASHKEY", vRule))
     return sum(_purge_key(pDb, sKey) for sKey in aKeys) + warranty_service.purge_expired(pDb, dBefore)

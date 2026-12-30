@@ -19,9 +19,11 @@ export default function useCounts() {
     const tick = () => document.visibilityState === 'visible' && used() && load()
     const iTimer = setInterval(tick, nEVERY_MS)
     window.addEventListener('focus', tick)
+    window.addEventListener('notices-changed', load) // notifikasi dipulihkan atau dihapus lewat Sampah
     return () => {
       clearInterval(iTimer)
       window.removeEventListener('focus', tick)
+      window.removeEventListener('notices-changed', load)
     }
   }, [load])
   return { ...vCounts, load }

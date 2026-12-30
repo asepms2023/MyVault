@@ -7,6 +7,7 @@ from datetime import datetime, timedelta
 
 from core.database import sCOL_AUDITS
 from services.vault.common import user_names
+from services.vault.log_trash import sTRACE, vLIVE
 
 nPAGE = 50
 nMAX_ROWS = 3000  # tabel Aktivitas: 90 hari terakhir dimuat sekaligus, lalu disaring di layar
@@ -22,7 +23,7 @@ def list_activity(pDb, pUserId: int, pCursor: int | None = None, pOldest: bool =
                   pKind: str = "", pFrom: datetime | None = None, pTo: datetime | None = None,
                   pAll: bool = False) -> dict:
     nLimit = nMAX_ROWS if pAll else nPAGE
-    aRules = [{"$or": [{"IACTORID": pUserId}, {"BSHARED": "Y"}]}]
+    aRules = [{"$or": [{"IACTORID": pUserId}, {"BSHARED": "Y"}]}, vLIVE]
     if pCursor:
         aRules.append({"IAUDITID": {"$gt" if pOldest else "$lt": pCursor}})
     if pText.strip():
@@ -43,6 +44,6 @@ def list_activity(pDb, pUserId: int, pCursor: int | None = None, pOldest: bool =
         aItems.append({
             "Id": v["IAUDITID"], "At": v["DLOGDT"], "Action": v["VACTION"], "Entity": v["VENTITY"],
             "Name": vDetail.get("Name", ""), "Old": vDetail.get("Old", ""), "Shared": v.get("BSHARED") == "Y",
-            "Who": vNames.get(v["IACTORID"], ""), "Mine": v["IACTORID"] == pUserId,
+            "Who": vNames.get(v["IACTORID"], ""), "Mine": v["IACTORID"] == pUserId, "Fixed": v["VENTITY"] == sTRACE,
         })
     return {"Items": aItems, "More": len(aRows) > nLimit}
