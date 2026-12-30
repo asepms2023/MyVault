@@ -74,6 +74,7 @@ export default {
   bioShared: 'Any fingerprint or face registered on this device can open simpanaa. Your fingerprint data is never sent.', bioAsk: 'Turn on {name}?', bioAskHint: 'Enter your PIN first. Your device will then ask for your fingerprint, face, or screen lock.',
   bioCancelled: 'Cancelled. Enter your PIN again to retry.', bioFailed: 'This device could not process your fingerprint. Use your PIN.', bioIsOn: '{name} is on for this device', bioIsOff: '{name} is off for this device',
   aBIO_ON: 'turned on fingerprint on', aBIO_OFF: 'turned off fingerprint on',
+  pickNotice: 'Select this notification', pickThisPage: 'Select all on this page', pickEvery: 'Select all', deletePicked: 'Delete {n} notification(s)?', deletePickedText: 'Deleted notifications cannot be brought back. The files, links, and warranties stay.',
   shareSetup: 'Share {name}', stepOf: 'Step {n} of {m}', validFor: 'Valid for {n} days', partPeople: 'Recipient and sender', partTime: 'Validity', partFiles: 'Files they can see', sensitiveHidden: 'Sensitive, hidden', sensitiveShown: 'Sensitive, visible', isShown: 'Visible', isHidden: 'Hidden', linkTitle: 'Link', manageTitle: 'Manage', requestTitle: 'Extension request',
   noneLive: 'No active links.', noneEnded: 'No ended links.', noneGone: 'No history yet.', zipAll: 'Download all ({s})', zipStep: 'Preparing {n} of {m}…', guestNothing: 'There are no files to view yet.',
   // Notifications
@@ -125,7 +126,7 @@ export default {
   outDevice: 'Sign out of this device', outDeviceHint: 'Other devices stay signed in',
   outAll: 'Sign out of all devices', outAllHint: 'Every device will need the password again', 
   // simpanaa redesign
-  brandLine: 'DOCUMENT & WARRANTY VAULT', managedBy: 'Managed by', poweredBy: 'Powered by', more: 'More', sideSlim: 'Collapse menu',
+  brandLine: 'DOCUMENT & WARRANTY VAULT', more: 'More', sideSlim: 'Collapse menu',
   sideWide: 'Expand menu', ofSize: '{a} of {b}', langAsk: 'Change language now?', langUpload: 'An upload is still running. It will stop because the page needs to reload.', langForm: 'Anything you have not saved will be lost because the page needs to reload.',
   langGo: 'Change language', search: 'Search', searchTitle: 'Search results', searchValues: 'Search options', searchFile: 'Search file names',
   searchShares: 'Search link names', searchActivity: 'Search item names', filterSort: 'Filter & sort', filterOf: 'Filter {name}', pickAll: 'All',

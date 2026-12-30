@@ -60,15 +60,21 @@ def _month_start() -> datetime:
     return dLocal.replace(day=1, hour=0, minute=0, second=0, microsecond=0)
 
 
+def _tab(pTab: str) -> dict:
+    return {} if pTab == "all" else {"BREAD": "N" if pTab == "new" else "Y"}
+
+
 def list_notices(pDb, pUserId: int, pTab: str = "all", pPage: int = 1, pSize: int = 20) -> dict:
     vMine = {"IUSERID": pUserId}
-    vRule = {**vMine, **({} if pTab == "all" else {"BREAD": "N" if pTab == "new" else "Y"})}
+    vRule = {**vMine, **_tab(pTab)}
     vCol = pDb[sCOL_NOTICES]
     nAll, nNew = vCol.count_documents(vMine), unread(pDb, pUserId)
     nTotal = {"all": nAll, "new": nNew, "read": nAll - nNew}[pTab]
     nPage = min(max(pPage, 1), max((nTotal + pSize - 1) // pSize, 1))  # halaman terakhir bila isinya sudah berkurang
     aRows = vCol.find(vRule).sort([("DCREATED", -1), ("INOTICEID", -1)]).skip((nPage - 1) * pSize).limit(pSize)
+    vTop = vCol.find_one(vMine, {"INOTICEID": 1}, sort=[("INOTICEID", -1)])
     return {
+        "Top": vTop["INOTICEID"] if vTop else 0,
         "Items": [{"Id": v["INOTICEID"], "Kind": v["VKIND"], "Name": v["VNAME"], "Item": v.get("VITEM", ""), "By": v.get("VBY", ""),
                    "RefId": v["IREFID"], "Count": v["NCOUNT"], "Read": v["BREAD"] == "Y", "At": v["DCREATED"]} for v in aRows],
         "Page": nPage, "Pages": max((nTotal + pSize - 1) // pSize, 1),
@@ -87,9 +93,12 @@ def mark(pDb, pUserId: int, pIds: list[int] | None, pRead: bool) -> None:
     pDb[sCOL_NOTICES].update_many(vRule, {"$set": {"BREAD": "Y" if pRead else "N"}})
 
 
-def remove(pDb, pUserId: int, pIds: list[int], pOld: bool) -> int:
-    """pOld: hapus semua notifikasi dari bulan-bulan sebelum bulan ini."""
-    vRule = {"DCREATED": {"$lt": _month_start()}} if pOld else {"INOTICEID": {"$in": pIds}}
+def remove(pDb, pUserId: int, pIds: list[int], pOld: bool, pTab: str = "", pUpTo: int = 0) -> int:
+    """pOld: semua dari bulan-bulan sebelum bulan ini. pTab: seluruh isi tab sampai nomor pUpTo. Selain itu: yang ada di pIds."""
+    if pOld:
+        vRule = {"DCREATED": {"$lt": _month_start()}}
+    else:
+        vRule = {**_tab(pTab), "INOTICEID": {"$lte": pUpTo}} if pTab else {"INOTICEID": {"$in": pIds}}
     return pDb[sCOL_NOTICES].delete_many({"IUSERID": pUserId, **vRule}).deleted_count
 
 

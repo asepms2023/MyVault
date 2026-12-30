@@ -38,6 +38,8 @@
 .pager button:disabled { @apply opacity-35; }
 .notices { @apply overflow-hidden; }
 .notices li { @apply pr-1.5; }
+.notice-all { @apply flex min-h-12 items-center gap-3.5 border-b border-b-line px-4 font-medium cursor-pointer; }
+.notice-pick { @apply flex min-h-11 shrink-0 items-center self-stretch pl-4 cursor-pointer; }
 
 @media (max-width: 639px) {
   .bell-pop { @apply fixed top-[calc(66px_+_env(safe-area-inset-top))] right-2 left-2 w-auto; }

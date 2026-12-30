@@ -109,3 +109,23 @@ def test_replaced_file_updates_links(aTwo, fnClient, vDb):  # noqa: F811
     # setelah itu dihapus: tetap hilang dari link
     assert post(a, "/vault/trash", kind="FILE", id=n).json()["Data"]["Links"] == [s["Id"], old["Id"]]
     assert "CV.pdf" not in names(hrd, s["Token"]) and names(hrd, old["Token"]) == []
+
+
+def test_notice_remove_all_in_tab(aTwo, vDb):  # noqa: F811
+    """"Pilih semua" menghapus seluruh isi tab, tetapi bukan milik orang lain dan bukan yang baru masuk."""
+    from services.notice import notice_service
+    a, b = aTwo
+    for i in range(5):
+        notice_service.notify(vDb, 1, "STORAGE", f"{i}%")
+    notice_service.notify(vDb, 2, "STORAGE", "asep")
+    get = lambda c, s="all": c.get(f"/api/notices?tab={s}&size=2").json()["Data"]  # noqa: E731
+    v = get(a)
+    post(a, "/notices/mark", ids=[x["Id"] for x in v["Items"]])
+    nTop = v["Top"]
+    notice_service.notify(vDb, 1, "STORAGE", "baru masuk")
+    assert post(a, "/notices/remove", tab="read", upTo=nTop).json()["Data"]["Done"] == 2
+    assert post(b, "/notices/remove", tab="all", upTo=nTop).json()["Data"]["Done"] == 0  # milik b bernomor lebih baru dari nTop
+    assert post(a, "/notices/remove", tab="all", upTo=nTop).json()["Data"]["Done"] == 3
+    assert [x["Name"] for x in get(a)["Items"]] == ["baru masuk"] and get(b)["Counts"]["all"] == 1
+    assert post(a, "/notices/remove").json()["Data"]["Done"] == 0  # permintaan kosong tidak menghapus apa pun
+    assert post(a, "/notices/remove", tab="semua", upTo=9).status_code == 422

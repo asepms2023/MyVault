@@ -239,7 +239,7 @@ def test_notices(aTwo, fnClient, vDb):  # noqa: F811
     assert (vN["Kind"], vN["Name"], vN["By"], vN["Count"]) == ("PARTNER_TRASHED", "2.pdf", "Asep", 3) and kinds(b) == []
 
 
-def test_notice_pages_and_delete(aTwo, vDb):  # noqa: F811
+def test_notice_pages_and_delete(aTwo, vDb, monkeypatch):  # noqa: F811
     from services.notice import notice_service
     from services.vault import housekeeping
     a, b = aTwo
@@ -258,7 +258,8 @@ def test_notice_pages_and_delete(aTwo, vDb):  # noqa: F811
     assert post(a, "/notices/remove", ids=[i1]).json()["Data"]["Done"] == 1
     # sebelum bulan ini: manual; lebih dari 30 hari: otomatis
     from core.database import sCOL_NOTICES
-    dMonth = notice_service._month_start()
+    dMonth = now_utc() - timedelta(days=10)  # tetap, supaya hasilnya sama di tanggal berapa pun tes dijalankan
+    monkeypatch.setattr(notice_service, "_month_start", lambda: dMonth)
     vDb[sCOL_NOTICES].update_one({"VNAME": "0%"}, {"$set": {"DCREATED": dMonth - timedelta(minutes=1)}})
     vDb[sCOL_NOTICES].update_one({"VNAME": "1%"}, {"$set": {"DCREATED": now_utc() - timedelta(days=31)}})
     assert notes(a)["Counts"]["old"] == 2

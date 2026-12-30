@@ -74,6 +74,7 @@ export default {
   bioShared: 'Semua sidik jari atau wajah yang terdaftar di perangkat ini bisa membuka simpanaa. Data sidik jarimu tidak pernah dikirim.', bioAsk: 'Aktifkan {name}?', bioAskHint: 'Masukkan PIN dulu. Setelah itu perangkatmu meminta sidik jari, wajah, atau kunci layar.',
   bioCancelled: 'Dibatalkan. Masukkan PIN lagi untuk mencoba ulang.', bioFailed: 'Perangkat ini gagal memproses sidik jari. Pakai PIN.', bioIsOn: '{name} aktif di perangkat ini', bioIsOff: '{name} dimatikan di perangkat ini',
   aBIO_ON: 'mengaktifkan sidik jari di', aBIO_OFF: 'mematikan sidik jari di',
+  pickNotice: 'Pilih notifikasi ini', pickThisPage: 'Pilih semua di halaman ini', pickEvery: 'Pilih semua', deletePicked: 'Hapus {n} notifikasi?', deletePickedText: 'Notifikasi yang dihapus tidak bisa dikembalikan. File, link, dan garansinya tidak ikut terhapus.',
   shareSetup: 'Bagikan {name}', stepOf: 'Langkah {n} dari {m}', validFor: 'Berlaku {n} hari', partPeople: 'Penerima dan pengirim', partTime: 'Masa berlaku', partFiles: 'File yang bisa dilihat', sensitiveHidden: 'Sensitif, tersembunyi', sensitiveShown: 'Sensitif, terlihat', isShown: 'Terlihat', isHidden: 'Tersembunyi', linkTitle: 'Link', manageTitle: 'Kelola', requestTitle: 'Permintaan perpanjangan',
   noneLive: 'Nggak ada link yang aktif.', noneEnded: 'Nggak ada link yang berakhir.', noneGone: 'Belum ada riwayat.', zipAll: 'Unduh semua ({s})', zipStep: 'Menyiapkan {n} dari {m}…', guestNothing: 'Belum ada berkas yang bisa dilihat.',
   // Notifikasi
@@ -125,7 +126,7 @@ export default {
   outDevice: 'Keluar dari perangkat ini', outDeviceHint: 'Perangkat lain tetap masuk',
   outAll: 'Keluar dari semua perangkat', outAllHint: 'Semua perangkat wajib memakai password lagi', 
   // Redesain simpanaa
-  brandLine: 'BRANKAS DOKUMEN & GARANSI', managedBy: 'Dikelola oleh', poweredBy: 'Didukung oleh', more: 'Lainnya', sideSlim: 'Ciutkan menu',
+  brandLine: 'BRANKAS DOKUMEN & GARANSI', more: 'Lainnya', sideSlim: 'Ciutkan menu',
   sideWide: 'Lebarkan menu', ofSize: '{a} dari {b}', langAsk: 'Ganti bahasa sekarang?', langUpload: 'Unggahan masih berjalan dan akan berhenti, karena halaman perlu dimuat ulang.', langForm: 'Isian yang belum disimpan akan hilang, karena halaman perlu dimuat ulang.',
   langGo: 'Ganti bahasa', search: 'Cari', searchTitle: 'Hasil pencarian', searchValues: 'Cari pilihan', searchFile: 'Cari nama file',
   searchShares: 'Cari nama link', searchActivity: 'Cari nama berkas', filterSort: 'Filter & urutkan', filterOf: 'Filter {name}', pickAll: 'Semua',

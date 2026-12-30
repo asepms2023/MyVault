@@ -35,13 +35,14 @@ export function NoticeTabs({ sTab, vCounts, onPick }) {
   )
 }
 
-export function NoticeRow({ vItem, onOpen, onMark, onRemove }) {
+export function NoticeRow({ vItem, onOpen, onMark, onRemove, bPicked, onPick }) {
   const { t, sLang } = usePrefs()
   const bMany = vItem.Kind === 'PARTNER_TRASHED' && vItem.Count > 1
   const sKey = bMany ? 'nPARTNER_TRASHED_MANY' : vItem.Kind === 'SHARE_DOWNLOADED' && !vItem.Item ? 'nSHARE_DOWNLOADED_ALL' : `n${vItem.Kind}`
   const sMark = t(vItem.Read ? 'markNew' : 'markRead')
   return (
     <li className={vItem.Read ? '' : 'new'}>
+      {onPick && <label className="notice-pick"><input type="checkbox" className="big-check" aria-label={t('pickNotice')} checked={bPicked} onChange={() => onPick(vItem.Id)} /></label>}
       <button type="button" onClick={() => onOpen(vItem)} className="bell-item">
         <span className="bell-icon"><Icon sName={vKINDS[vItem.Kind]?.[0] ?? 'bell'} /></span>
         <span className="min-w-0 flex-1 break-words">

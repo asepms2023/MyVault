@@ -19,6 +19,8 @@ router = APIRouter(prefix="/api/notices", tags=["notice"])
 class RemoveIn(BaseModel):
     ids: list[int] = Field(default=[], max_length=100)
     old: bool = False  # semua dari bulan-bulan sebelum bulan ini
+    tab: Literal["", "all", "new", "read"] = ""  # "Pilih semua": seluruh isi tab ini, bukan hanya satu halaman
+    upTo: int = 0  # nomor terbaru yang sudah terlihat; notifikasi yang masuk sesudahnya tidak ikut terhapus
 
 
 class MarkIn(BaseModel):
@@ -47,4 +49,4 @@ def mark(vBody: MarkIn, vSession: Session = Depends(get_session)):
 
 @router.post("/remove")
 def remove(vBody: RemoveIn, vSession: Session = Depends(get_session)):
-    return res(1, tr("OK"), {"Done": notice_service.remove(get_db(), vSession.iUserId, vBody.ids, vBody.old)})
+    return res(1, tr("OK"), {"Done": notice_service.remove(get_db(), vSession.iUserId, vBody.ids, vBody.old, vBody.tab, vBody.upTo)})
